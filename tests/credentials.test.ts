@@ -9,6 +9,7 @@ import {
   PASSWORD_MAX,
   PASSWORD_MIN,
   firstInvalid,
+  passwordError,
   validateCredentials,
 } from "../lib/credentials";
 import { friendlyError } from "../lib/errors";
@@ -171,4 +172,30 @@ test("inline messages agree with the text shown for the backend error codes", ()
   assert.equal(schema.email.maxLength, EMAIL_MAX);
   assert.equal(schema.password.minLength, PASSWORD_MIN);
   assert.equal(schema.password.maxLength, PASSWORD_MAX);
+});
+
+// The deletion dialog confirms the signed-in email's password through
+// /v1/auth/login, so its check must accept exactly the schema's passwords.
+test("the deletion password check accepts exactly what the login schema accepts", () => {
+  const email = "student@example.org";
+  for (const password of passwords)
+    assert.equal(
+      passwordError(password) === undefined,
+      login({ email, password }),
+      JSON.stringify(password),
+    );
+  assert.equal(passwordError(""), CREDENTIAL_MESSAGES.passwordMissing);
+  assert.equal(passwordError("short"), CREDENTIAL_MESSAGES.passwordLength);
+  assert.equal(
+    passwordError("x".repeat(PASSWORD_MAX + 1)),
+    CREDENTIAL_MESSAGES.passwordLength,
+  );
+  // A blank password is what the backend refuses with BAD_REQUEST on delete.
+  assert.equal(
+    CREDENTIAL_MESSAGES.passwordMissing,
+    friendlyError("delete", {
+      error: { code: "BAD_REQUEST" },
+      response: { status: 400 },
+    }),
+  );
 });

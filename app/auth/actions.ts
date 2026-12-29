@@ -3,7 +3,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { activeSession, save } from "../../lib/api/active";
 import { studyApi } from "../../lib/api/client";
-import { firstInvalid, validateCredentials } from "../../lib/credentials";
+import {
+  firstInvalid,
+  passwordError,
+  validateCredentials,
+} from "../../lib/credentials";
 import { friendlyError } from "../../lib/errors";
 async function block(message: string) {
   const deadline = message.match(/Restore before (\S+)$/)?.[1];
@@ -110,6 +114,8 @@ export async function logout() {
 }
 
 export async function requestDeletion(_: string, form: FormData) {
+  const invalid = passwordError(String(form.get("password") ?? ""));
+  if (invalid) return invalid;
   try {
     const active = await activeSession();
     if (!active) return "Sign in again before deleting your account.";

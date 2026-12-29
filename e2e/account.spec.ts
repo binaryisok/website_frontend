@@ -167,3 +167,38 @@ test("account screen shows the profile, sign-in, data, session and danger zone",
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/auth$/);
 });
+
+// The deletion password is checked inline against the login password schema,
+// so nothing the backend would refuse with BAD_REQUEST is sent.
+test("delete dialog checks the password inline and sends nothing while invalid", async ({
+  page,
+}) => {
+  await signup(page);
+  await page.goto("/settings");
+  // The profile loads through a server action POST, so listen after it shows.
+  const open = page.getByRole("button", { name: "Delete account" });
+  await expect(open).toBeVisible();
+  const posts: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts.push(request.url());
+  });
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Confirm account deletion" });
+  const password = dialog.getByLabel("Confirm password");
+  const confirm = dialog.getByRole("button", { name: "Confirm delete" });
+  await confirm.click();
+  await expect(password).toBeFocused();
+  await expect(password).toHaveAttribute("aria-invalid", "true");
+  await expect(password).toHaveAccessibleDescription("Enter your password.");
+  await password.fill("short");
+  await confirm.click();
+  await expect(password).toHaveAccessibleDescription(
+    "Enter a password of 12 to 128 characters.",
+  );
+  // Fixing the field clears its message without another submit.
+  await password.fill("x".repeat(12));
+  await expect(password).toHaveAttribute("aria-invalid", "false");
+  await expect(dialog.getByText("Enter a password of")).toHaveCount(0);
+  expect(posts).toEqual([]);
+  await expect(dialog).toBeVisible();
+});

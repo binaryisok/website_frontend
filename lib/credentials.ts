@@ -36,6 +36,17 @@ export const CREDENTIAL_FIELDS: CredentialField[] = [
 const length = (value: string) => Array.from(value).length;
 
 /**
+ * The password check alone, for the account deletion dialog, which confirms
+ * the signed-in email's password through /v1/auth/login. Undefined when valid.
+ */
+export function passwordError(password: string) {
+  const size = length(password);
+  if (!size) return CREDENTIAL_MESSAGES.passwordMissing;
+  if (size < PASSWORD_MIN || size > PASSWORD_MAX)
+    return CREDENTIAL_MESSAGES.passwordLength;
+}
+
+/**
  * Checks the values as the form sends them: the email is trimmed and the
  * password is not. `adult` is only checked when registering.
  */
@@ -51,10 +62,8 @@ export function validateCredentials(input: {
   else if (length(email) > EMAIL_MAX)
     errors.email = CREDENTIAL_MESSAGES.emailLength;
   else if (!EMAIL.test(email)) errors.email = CREDENTIAL_MESSAGES.emailFormat;
-  const password = length(input.password);
-  if (!password) errors.password = CREDENTIAL_MESSAGES.passwordMissing;
-  else if (password < PASSWORD_MIN || password > PASSWORD_MAX)
-    errors.password = CREDENTIAL_MESSAGES.passwordLength;
+  const password = passwordError(input.password);
+  if (password) errors.password = password;
   if (input.register && !input.adult) errors.adult = CREDENTIAL_MESSAGES.adult;
   return errors;
 }

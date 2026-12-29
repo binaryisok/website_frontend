@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { accountProfile, logout, requestDeletion } from "../app/auth/actions";
 import { initials, planLabel, type Plan } from "../lib/account";
+import { PASSWORD_MAX, passwordError } from "../lib/credentials";
 
 type Profile = { email: string; plan: Plan };
 const card = "overflow-hidden rounded-md border border-border bg-surface";
@@ -32,6 +33,9 @@ function DeleteAccount() {
   const dialog = useRef<HTMLDialogElement>(null);
   const password = useRef<HTMLInputElement>(null);
   const [error, action, pending] = useActionState(requestDeletion, "");
+  // Checked inline against the login password schema, so a password the
+  // backend can only refuse with BAD_REQUEST is never sent.
+  const [invalid, setInvalid] = useState<string>();
   return (
     <section
       aria-labelledby="delete-title"
@@ -68,7 +72,18 @@ function DeleteAccount() {
         aria-describedby="confirm-help"
         className="mb-0 w-full max-w-none rounded-b-none rounded-t-lg border-x-0 border-b-0 border-t border-border bg-surface-2 p-5 text-text sm:m-auto sm:max-w-md sm:rounded-lg sm:border"
       >
-        <form action={action} className="flex flex-col gap-4">
+        <form
+          action={action}
+          className="flex flex-col gap-4"
+          noValidate
+          onSubmit={(event) => {
+            const found = passwordError(password.current?.value ?? "");
+            setInvalid(found);
+            if (!found) return;
+            event.preventDefault();
+            password.current?.focus();
+          }}
+        >
           <div className="flex items-center justify-between gap-3">
             <h2 id="confirm-title" className="m-0 text-title-sm text-error">
               Confirm account deletion
@@ -104,10 +119,23 @@ function DeleteAccount() {
               ref={password}
               type="password"
               autoComplete="current-password"
-              required
+              maxLength={PASSWORD_MAX}
               name="password"
+              aria-invalid={Boolean(invalid)}
+              aria-describedby={invalid ? "confirm-password-error" : undefined}
+              onChange={(event) => {
+                if (invalid) setInvalid(passwordError(event.target.value));
+              }}
             />
           </label>
+          {invalid && (
+            <p
+              id="confirm-password-error"
+              className="-mt-2 text-body-sm text-error"
+            >
+              {invalid}
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => dialog.current?.close()}>
