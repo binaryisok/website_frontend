@@ -1,3 +1,4 @@
+import "server-only";
 import type { paths } from "./schema";
 import { cookies } from "next/headers";
 import { session, studyApi } from "./client";

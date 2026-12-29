@@ -1,14 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
-  const socket = new URL(
-    process.env.STUDY_SOCKET_ORIGIN ||
-      process.env.STUDY_API_URL ||
-      "http://127.0.0.1:3001",
-  );
-  socket.protocol = ["https:", "wss:"].includes(socket.protocol)
-    ? "wss:"
-    : "ws:";
   const dev = process.env.NODE_ENV === "development";
   const policy = [
     "default-src 'self'",
@@ -18,7 +10,7 @@ export function proxy(request: NextRequest) {
       (dev ? " 'unsafe-eval'" : ""),
     "style-src 'self' " + (dev ? "'unsafe-inline'" : "'nonce-" + nonce + "'"),
     "style-src-attr 'unsafe-inline'", // KaTeX positioning
-    "connect-src 'self' " + socket.origin,
+    "connect-src 'self'",
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
     "object-src 'none'",

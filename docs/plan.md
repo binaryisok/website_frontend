@@ -2,7 +2,7 @@
 
 ## Release status
 
-M0–M2 shipped. Registration includes web age attestation and Stitch tokens are installed. M3 chat now reports reconnect and busy states and restores failed questions. Voice capture handles interruptions and limits, and playback failures preserve text. Next steps are server-only tutor authentication and a Compose journey. The milestone descriptions below record scope.
+M0–M2 shipped. Registration includes web age attestation and Stitch tokens are installed. M3 chat now reports reconnect and busy states and restores failed questions. Voice capture handles interruptions and limits, and playback failures preserve text. The server authenticates the tutor socket with HTTP-only session cookies. The Compose journey remains. The milestone descriptions below record scope.
 
 ## M0 — build and deployment
 

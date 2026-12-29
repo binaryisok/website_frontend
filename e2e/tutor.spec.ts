@@ -152,3 +152,35 @@ test("denied microphone leaves text chat usable", async ({ page }) => {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("log")).toContainText("Second step.");
 });
+
+test("resume a truncated stream from the last displayed event", async ({
+  page,
+}) => {
+  await signup(page);
+  const cursors: number[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/tutor/stream"))
+      cursors.push(request.postDataJSON().conversation.cursor);
+  });
+  await page.evaluate(() => {
+    const original = window.fetch;
+    let interrupted = false;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (interrupted || !response.url.endsWith("/tutor/stream"))
+        return response;
+      interrupted = true;
+      const lines = (await response.text()).trim().split("\n");
+      const first = lines.findIndex(
+        (line) => JSON.parse(line).type === "delta",
+      );
+      return new Response(lines.slice(0, first + 1).join("\n") + "\n");
+    };
+  });
+  await page.getByLabel("Your question").fill("Why?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator('.answer[aria-busy="false"]')).toHaveText(
+    "First step. Second step.",
+  );
+  expect(cursors).toEqual([0, 1]);
+});

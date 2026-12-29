@@ -3,9 +3,9 @@ import { StudyNav } from "../../components/StudyNav";
 import { Answer } from "../../components/Answer";
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { checkSession, logout, tutorAccess } from "../auth/actions";
+import { checkSession, logout } from "../auth/actions";
 import { chat } from "../../lib/socket/state";
-import { streamTurn } from "../../lib/socket/transport";
+import { askTutor } from "../../lib/socket/browser";
 import {
   dictate,
   speechBuffer,
@@ -66,9 +66,9 @@ export default function Tutor() {
     window.speechSynthesis?.cancel();
     if (last) dispatch({ type: "stopped", id: last.id });
   }
-  async function ask(question: string, audio?: string) {
-    if (busy || writing || !question || listening || capture.current) return;
-    setBusy(true);
+  function ask(question: string, audio?: string) {
+    if (!email || busy || writing || !question || listening || capture.current)
+      return;
     setNotice("");
     setProgress("Connecting to the tutor…");
     window.speechSynthesis?.cancel();
@@ -82,17 +82,6 @@ export default function Tutor() {
       } catch {
         setNotice("Audio playback unavailable.");
       }
-    }
-    const access = await tutorAccess().catch(() => null);
-    if (!mounted.current) return;
-    setBusy(false);
-    if (!access) {
-      setNotice("Cannot reach your account. Try again.");
-      return;
-    }
-    if (access.email !== email) {
-      location.reload();
-      return;
     }
     const id = (last?.id ?? 0) + 1;
     if (!audio) setDraft("");
@@ -112,9 +101,8 @@ export default function Tutor() {
       if (!audio) setDraft((current) => current || question);
       dispatch({ type: "stopped", id });
     }
-    cancel.current = streamTurn(
-      access.url,
-      access.token,
+    cancel.current = askTutor(
+      email,
       conversation.current,
       audio
         ? { type: "voice", audio, client_message_id }
@@ -166,7 +154,6 @@ export default function Tutor() {
         }
       },
       failed,
-      undefined,
       setProgress,
     );
   }

@@ -16,10 +16,11 @@ The public GET /health endpoint reports process readiness. No credentials are re
 
 Set STUDY_API_URL to the backend origin on the Next server (default http://127.0.0.1:3001).
 Serve the frontend over HTTPS with the original protocol forwarded. Sign in at /auth.
-Set STUDY_SOCKET_ORIGIN when the browser needs a different public HTTPS origin
-for /v1/tutor. Configure the backend LLM service for live answers. Session cookies
-are HTTP-only. The short-lived access token is passed to the browser in memory
-for the WebSocket auth frame. The refresh token stays in its HTTP-only cookie.
+The browser sends turns to the same-origin /tutor/stream route. Next validates
+the session and opens the backend WebSocket at /v1/tutor. Set STUDY_SOCKET_ORIGIN
+on the server if the gateway has a different origin. Both tokens stay in
+HTTP-only cookies. Disable proxy buffering for the streaming response.
+Configure the backend LLM service for live answers.
 
 The gateway persists tutor events. This page keeps the conversation ID and cursor
 in memory, reconnects with the last processed event ID and retries the same turn

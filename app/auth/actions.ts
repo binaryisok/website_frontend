@@ -94,33 +94,6 @@ export async function logout() {
   redirect("/auth");
 }
 
-// Only the short-lived access token crosses into the browser for the auth frame.
-export async function tutorAccess() {
-  try {
-    const active = await activeSession();
-    if (active) {
-      const endpoint = new URL(
-        "/v1/tutor",
-        process.env.STUDY_SOCKET_ORIGIN ||
-          process.env.STUDY_API_URL ||
-          "http://127.0.0.1:3001",
-      );
-      endpoint.protocol =
-        endpoint.protocol === "https:" || endpoint.protocol === "wss:"
-          ? "wss:"
-          : "ws:";
-      return {
-        email: active.user.email,
-        url: endpoint.href,
-        token: active.access,
-      };
-    }
-  } catch {
-    return null;
-  }
-  redirect("/auth");
-}
-
 export async function requestDeletion(_: string, form: FormData) {
   try {
     const active = await activeSession();
