@@ -142,6 +142,12 @@
   .library button.icon:enabled:hover {
     @apply bg-surface-2 text-text;
   }
+  .learn button.primary {
+    @apply border-primary bg-primary text-on-primary;
+  }
+  .learn button.primary:enabled:hover {
+    @apply bg-primary underline;
+  }
   .tutor header button[type="submit"] {
     @apply bg-bg text-text-2 hover:underline;
   }

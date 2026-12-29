@@ -1,7 +1,7 @@
 import Link from "next/link";
 const tabs = [
   ["Today", "/dashboard", "M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M9 15h2"],
-  ["Learn", "/", "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"],
+  ["Learn", "/learn", "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"],
   [
     "Tutor",
     "/tutor",

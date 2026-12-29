@@ -35,6 +35,9 @@ export default function Home() {
         <Link className="block underline mb-4" href="/pyq">
           PYQ practice
         </Link>
+        <Link className="block underline mb-4" href="/learn">
+          Learn: Maxima and Minima
+        </Link>
         <Link className="block underline mb-4" href="/library">
           Library
         </Link>
