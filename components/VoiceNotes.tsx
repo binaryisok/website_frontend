@@ -10,8 +10,10 @@ export function VoicePrivacy() {
         Record up to 60 seconds. Choose Send recording to share audio with the
         tutor.
       </span>{" "}
-      Dictation may send audio to your browser’s speech service. Review the text
-      before sending.
+      <span id="dictation-privacy">
+        Dictation may send audio to your browser’s speech service. Review the
+        text before sending.
+      </span>
     </details>
   );
 }

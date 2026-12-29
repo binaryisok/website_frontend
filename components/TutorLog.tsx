@@ -48,6 +48,8 @@ export function TutorLog({
         ref={log}
         role="log"
         aria-label="Conversation"
+        // Keyboard users can scroll a long conversation once it has turns.
+        tabIndex={turns.length ? 0 : undefined}
         className="my-4 flex-auto max-h-[55dvh] overflow-auto space-y-4 empty:my-0 empty:flex-none"
       >
         {turns.map((turn) => (

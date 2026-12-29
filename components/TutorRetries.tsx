@@ -26,14 +26,14 @@ export function TutorRetries({
   return (
     <div className="mt-2 flex flex-wrap gap-2">
       {audio && (
-        <>
+        <div role="group" aria-label="Failed recording" className="contents">
           <button type="button" onClick={retryUpload}>
             Retry upload
           </button>
           <button type="button" onClick={discardRecording}>
             Discard recording
           </button>
-        </>
+        </div>
       )}
       {speech && (
         <button type="button" onClick={retrySpeech}>

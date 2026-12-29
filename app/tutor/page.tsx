@@ -396,22 +396,22 @@ export default function Tutor() {
         )}
       </main>
     );
+  const account = subject ? "JEE · " + subject.name : email;
   return (
     <main className="study tutor mx-auto my-0 flex min-h-[calc(100dvh-theme(spacing.8))] max-w-xl flex-col pb-20">
       <header className="flex items-center gap-3">
         <h1 className="m-0 text-title text-text">Tutor</h1>
+        {/* The name keeps the visible text so voice control users can say it. */}
         <Link
           href="/settings"
           title="Account settings"
-          aria-label="Account settings"
+          aria-label={"Account settings, " + account}
           className="chip min-w-0"
         >
           <span aria-hidden="true" data-account-dot className="text-text-3">
             ●
           </span>
-          <span className="truncate">
-            {subject ? "JEE · " + subject.name : email}
-          </span>
+          <span className="truncate">{account}</span>
         </Link>
         <form className="ml-auto" action={logout} onSubmit={forget}>
           <button
@@ -471,6 +471,7 @@ export default function Tutor() {
             type="button"
             disabled={busy || writing || recording}
             data-listening={listening}
+            aria-describedby="dictation-privacy"
             onClick={listen}
           >
             {listening ? "Cancel dictation" : "Dictate"}
