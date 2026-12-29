@@ -19,6 +19,8 @@ export interface paths {
         /** @description Private account.json download. Excludes authentication secrets and internal worker state. */
         200: {
           headers: {
+            "Content-Disposition"?: 'attachment; filename="account.json"';
+            "Cache-Control"?: "no-store";
             [name: string]: unknown;
           };
           content: {
@@ -139,6 +141,8 @@ export interface paths {
         /** @description Private account.json download. Excludes authentication secrets and internal worker state. */
         200: {
           headers: {
+            "Content-Disposition"?: 'attachment; filename="account.json"';
+            "Cache-Control"?: "no-store";
             [name: string]: unknown;
           };
           content: {

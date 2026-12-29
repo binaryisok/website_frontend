@@ -95,7 +95,12 @@ export function playback(idle: () => void = () => {}) {
     },
   };
 }
-export async function record(limit: () => void, interrupted: () => void) {
+export const recordingSeconds = 60;
+export async function record(
+  limit: () => void,
+  interrupted: () => void,
+  tick: (seconds: number) => void,
+) {
   const context = new AudioContext({ sampleRate: 16000 });
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -104,13 +109,24 @@ export async function record(limit: () => void, interrupted: () => void) {
     try {
       const input = context.createMediaStreamSource(stream);
       const processor = context.createScriptProcessor(4096, 1, 1);
-      const samples = new Float32Array(16000 * 55);
+      const samples = new Float32Array(16000 * recordingSeconds);
       let offset = 0;
       input.connect(processor);
       processor.connect(context.destination);
       const tracks = stream.getTracks();
       for (const track of tracks) track.onended = interrupted;
-      const timer = setTimeout(limit, 55000);
+      const started = performance.now();
+      const clock = setInterval(
+        () =>
+          tick(
+            Math.min(
+              recordingSeconds,
+              Math.floor((performance.now() - started) / 1000),
+            ),
+          ),
+        1000,
+      );
+      const timer = setTimeout(limit, recordingSeconds * 1000);
       processor.onaudioprocess = (e) => {
         const chunk = e.inputBuffer
           .getChannelData(0)
@@ -122,6 +138,7 @@ export async function record(limit: () => void, interrupted: () => void) {
 
       return (send: boolean) => {
         clearTimeout(timer);
+        clearInterval(clock);
         for (const track of tracks) track.onended = null;
         processor.onaudioprocess = null;
         processor.disconnect();

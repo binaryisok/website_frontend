@@ -272,3 +272,23 @@ test("socket construction failure releases the pending turn", async () => {
   await Promise.resolve();
   assert.deepEqual(errors, ["Connection closed. Try again."]);
 });
+
+test("a full minute fits the voice contract and relay body limit", () => {
+  const turn = {
+    type: "voice",
+    audio: encode(new Float32Array(16000 * 60)),
+    client_message_id: randomUUID(),
+  };
+  const valid = new Ajv().compile(clientSchema);
+  assert.ok(valid(turn));
+  assert.ok(
+    Buffer.byteLength(
+      JSON.stringify({
+        email: "student@example.org",
+        conversation: { id: randomUUID(), cursor: 0 },
+        turn,
+      }),
+    ) <= 2600000,
+  );
+  assert.equal(valid({ ...turn, audio: turn.audio + "AAAA" }), false);
+});

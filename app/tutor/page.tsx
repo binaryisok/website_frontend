@@ -10,6 +10,7 @@ import {
   dictate,
   speechBuffer,
   record,
+  recordingSeconds,
   playback,
 } from "../../lib/socket/audio";
 import { sets } from "../../lib/questions";
@@ -22,6 +23,7 @@ export default function Tutor() {
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
   const [saved, setSaved] = useState(false);
   const [playing, setPlaying] = useState(false);
   const capture = useRef<Awaited<ReturnType<typeof record>> | null>(null);
@@ -70,7 +72,7 @@ export default function Tutor() {
     if (!email || busy || writing || !question || listening || capture.current)
       return;
     setNotice("");
-    setProgress("Connecting to the tutor…");
+    setProgress(audio ? "Uploading recording…" : "Connecting to the tutor…");
     window.speechSynthesis?.cancel();
     player.current?.stop();
     player.current = null;
@@ -94,6 +96,7 @@ export default function Tutor() {
     if (!conversation.current.id) conversation.current.id = crypto.randomUUID();
     let index = 0,
       answer = "",
+      hasTranscript = false,
       hasAudio = false;
     function failed(message: string) {
       conversation.current = { id: "", cursor: 0 };
@@ -110,6 +113,8 @@ export default function Tutor() {
       (frame) => {
         switch (frame.type) {
           case "transcript":
+            if (frame.data.trim()) hasTranscript = true;
+            setProgress("Preparing voice reply…");
             dispatch({ type: "transcript", id, text: frame.data });
             break;
           case "delta":
@@ -133,6 +138,10 @@ export default function Tutor() {
             }
             break;
           case "done":
+            if (audio && !hasTranscript)
+              setNotice(
+                "No speech detected. Record again or type your question.",
+              );
             if (audio && !hasAudio && !muted.current)
               setNotice(
                 (old) =>
@@ -150,7 +159,11 @@ export default function Tutor() {
             dispatch({ type: "complete", id });
             break;
           case "failed":
-            failed("The tutor could not finish this answer. Try again.");
+            failed(
+              audio
+                ? "Voice provider failed. Record again or type your question."
+                : "The tutor could not finish this answer. Try again.",
+            );
         }
       },
       failed,
@@ -181,21 +194,27 @@ export default function Tutor() {
           const saved = capture.current?.(true) ?? "";
           capture.current = (send) => (send ? saved : "");
           setSaved(true);
-          setNotice("Recording stopped at 55 seconds. Send or discard it.");
+          setNotice("Recording stopped at 60 seconds. Send or discard it.");
         },
         () => {
           finishRecording(false);
           setNotice("Microphone disconnected. Reconnect it and record again.");
         },
+        setElapsed,
       );
       if (!mounted.current) {
         finish(false);
         return;
       }
       capture.current = finish;
+      setElapsed(0);
       setRecording(true);
-    } catch {
-      setNotice("Microphone unavailable. Allow access or type your question.");
+    } catch (error) {
+      setNotice(
+        error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Microphone unavailable. Permission denied. Allow microphone access in browser settings or type your question."
+          : "Microphone unavailable. Allow access or type your question.",
+      );
     } finally {
       setBusy(false);
     }
@@ -423,13 +442,18 @@ export default function Tutor() {
           <summary className="cursor-pointer">
             Voice privacy and recording limits
           </summary>
-          Record up to 55 seconds. Choose Send recording to share audio with the
+          Record up to 60 seconds. Choose Send recording to share audio with the
           tutor. Dictation may send audio to your browser’s speech service.
           Review the text before sending.
         </details>
         {recording && !saved && (
           <p role="status">
-            Recording… The microphone will stop after 55 seconds.
+            Recording… {elapsed} / {recordingSeconds} seconds{" "}
+            <progress
+              aria-label="Recording time"
+              value={elapsed}
+              max={recordingSeconds}
+            />
           </p>
         )}
         {writing && progress && <p role="status">{progress}</p>}

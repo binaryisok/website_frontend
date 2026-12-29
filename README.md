@@ -28,7 +28,7 @@ ID. Reloading starts a new conversation. Stop closes the socket and starts a fre
 conversation on the next question. The protocol has no cancel frame, so stopped
 turns may still count toward quota.
 
-Record voice captures up to 55 seconds of 16 kHz mono PCM. Choose Send recording
+Record voice captures up to 60 seconds of 16 kHz mono PCM. Choose Send recording
 or Discard. Replies use 24 kHz PCM. Dictation is a separate browser feature that
 may use a vendor speech service. The build generates semantic CSS variables from the Stitch token export.
 

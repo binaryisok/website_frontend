@@ -103,6 +103,7 @@ export interface paths {
         /** @description Worksheet job status */
         200: {
           headers: {
+            Vary?: "Accept";
             [name: string]: unknown;
           };
           content: {

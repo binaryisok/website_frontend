@@ -83,28 +83,7 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
 test("send microphone PCM and receive transcript and reply", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      document.body.dataset.played = String(this.buffer?.sampleRate);
-      start.apply(this, args);
-    };
-    // Supply real audio samples without depending on host sound hardware.
-    Object.defineProperty(navigator, "mediaDevices", {
-      configurable: true,
-      value: {
-        async getUserMedia() {
-          const context = new AudioContext({ sampleRate: 16000 });
-          const source = context.createOscillator();
-          const sink = context.createMediaStreamDestination();
-          source.connect(sink);
-          source.start();
-          await context.resume();
-          return sink.stream;
-        },
-      },
-    });
-  });
+  await microphone(page);
   await signup(page);
   async function sendVoice() {
     await page.getByText("Record voice", { exact: true }).click();
@@ -184,3 +163,94 @@ test("resume a truncated stream from the last displayed event", async ({
   );
   expect(cursors).toEqual([0, 1]);
 });
+
+async function microphone(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      document.body.dataset.played = String(this.buffer?.sampleRate);
+      start.apply(this, args);
+    };
+    // Supply real audio samples without depending on host sound hardware.
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: {
+        async getUserMedia() {
+          const context = new AudioContext({ sampleRate: 16000 });
+          const source = context.createOscillator();
+          const sink = context.createMediaStreamDestination();
+          source.connect(sink);
+          source.start();
+          await context.resume();
+          return sink.stream;
+        },
+      },
+    });
+  });
+}
+test("recording stops at 60 seconds and waits for consent", async ({
+  page,
+}) => {
+  await microphone(page);
+  await page.clock.install();
+  await signup(page);
+  await page.getByText("Record voice", { exact: true }).click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("max", "60");
+  await page.clock.fastForward(59000);
+  await expect(page.getByRole("status")).toContainText("59 / 60");
+  await page.clock.fastForward(1000);
+  await expect(page.getByRole("status")).toContainText("stopped at 60 seconds");
+  await expect(page.getByRole("log")).toBeEmpty();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByText("Record voice", { exact: true })).toBeEnabled();
+});
+
+for (const [result, message] of [
+  ["rejected", "upload rejected"],
+  ["empty", "No speech detected"],
+  ["failed", "Voice provider failed"],
+]) {
+  test("voice recovery: " + result, async ({ page }) => {
+    await microphone(page);
+    await signup(page);
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/tutor/stream", async (route) => {
+      const turn = route.request().postDataJSON().turn;
+      expect(turn.audio.length).toBeGreaterThan(0);
+      await wait;
+      if (result === "rejected") return route.fulfill({ status: 413 });
+      const events =
+        result === "empty"
+          ? [{ type: "transcript", data: " " }, { type: "done" }]
+          : [{ type: "failed" }];
+      await route.fulfill({
+        body: events
+          .map(
+            (event, i) =>
+              JSON.stringify({
+                ...event,
+                event_id: i + 1,
+                client_message_id: turn.client_message_id,
+              }) + "\n",
+          )
+          .join(""),
+      });
+    });
+    await page.getByText("Record voice", { exact: true }).click();
+    await expect(page.getByRole("progressbar")).toBeVisible();
+    await page.waitForTimeout(1100);
+    await page.getByRole("button", { name: "Send recording" }).click();
+    try {
+      await expect(page.getByRole("status")).toContainText(
+        "Uploading recording",
+      );
+    } finally {
+      release();
+    }
+    await expect(page.getByRole("status")).toContainText(message);
+    await expect(page.getByText("Record voice", { exact: true })).toBeEnabled();
+  });
+}

@@ -107,7 +107,11 @@ export function streamTurn(
   }
   function submit() {
     if (ready && !ended) {
-      progress("Waiting for the tutor…");
+      progress(
+        turn.type === "voice"
+          ? "Transcribing recording…"
+          : "Waiting for the tutor…",
+      );
       send(turn);
     }
   }
@@ -130,10 +134,16 @@ export function streamTurn(
           {
             QUOTA: "Daily tutor limit reached.",
             UNAUTHORIZED: "Session expired. Please sign in again.",
-            BAD_REQUEST: "Check your question and try again.",
+            BAD_REQUEST:
+              turn.type === "voice"
+                ? "Recording upload rejected. Record again or type your question."
+                : "Check your question and try again.",
             BUSY: "Tutor is busy. Try again shortly.",
             CONFLICT: "Turn conflict. Start a new conversation.",
-            INTERNAL_ERROR: "Tutor unavailable. Try again later.",
+            INTERNAL_ERROR:
+              turn.type === "voice"
+                ? "Voice provider unavailable. Try again later."
+                : "Tutor unavailable. Try again later.",
           }[frame.code],
         );
       }
