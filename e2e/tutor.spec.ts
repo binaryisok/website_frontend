@@ -334,7 +334,8 @@ for (const [result, message] of [
       await expect(answer).toContainText("Not finished");
       await expect(answer).toContainText("Record again closer");
       await expect(page.getByText("Retry upload")).toHaveCount(0);
-      await expect(page.getByText("Create worksheet")).toHaveCount(0);
+      // Follow-up links stay available after a failed turn (audit F4).
+      await expect(page.getByText("Create worksheet")).toBeVisible();
       const record = page.getByText("Record voice", { exact: true });
       await expect(record).toBeFocused();
       await record.click();

@@ -40,7 +40,10 @@
     border-color: var(--color-border-strong);
     border-radius: var(--radius-md);
   }
-  button:enabled:hover {
+  /* Only secondary buttons change surface on hover; primary buttons keep
+     their background so the on-primary label stays readable. */
+  button[type="button"]:enabled:hover,
+  button[type="reset"]:enabled:hover {
     background: var(--color-surface-3);
   }
   button:not([type]),
@@ -48,7 +51,8 @@
     background: var(--color-primary);
     color: var(--color-on-primary);
   }
-  button:not([type]):enabled:hover {
+  button:not([type]):enabled:hover,
+  button[type="submit"]:enabled:hover {
     text-decoration: underline;
   }
   [role="alert"] {

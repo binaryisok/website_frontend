@@ -410,7 +410,7 @@ export default function Tutor() {
         </form>
       </header>
       <TutorLog turns={turns} phase={state} retrySlow={retrySlow} />
-      {last?.status === "complete" && <FollowUps subject={subject} />}
+      {!writing && <FollowUps subject={subject} />}
       <PracticePrompts
         open={!last}
         disabled={busy || writing || listening || recording}
