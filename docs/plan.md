@@ -20,7 +20,27 @@ The connected registration, tutor and worksheet journey is implemented. The fron
 - **Accessibility at faba0ae** passed [verification and platform CI](https://github.com/binaryisok/website_frontend/actions/runs/52563861720). The new `e2e/accessibility.spec.ts` and the voice cases in `e2e/security.spec.ts` ran in Chromium against the integration stack.
 - **Local run at d16d68b** (Node 22.23.3, Docker 29.8.2, `INSTABOX_HEADLESS=1`): `npm test` exited 0. Prettier, ESLint, typecheck and the production build passed. The Node test runner reported 26 tests, 26 passed, 0 failed, 0 skipped. Playwright reported 37 of 37 passed in 11 files, including all 4 tests in `e2e/accessibility.spec.ts`. A flakiness check with `--repeat-each=3` reported 111 of 111 passed with no retries or flaky results. Lighthouse performance scores were 1.00 for `/dashboard` and 0.92 for `/tutor`, against a 0.75 budget. No fixes were needed. `tests/container.sh` and `tests/platform.sh` were not run locally.
 - **Main at d16d68b** passed both CI jobs in [run 52565006415](https://github.com/binaryisok/website_frontend/actions/runs/52565006415). The verify job reported 26 of 26 unit and contract tests and 37 of 37 Playwright tests passed. The CI dot reporter does not print file names. `playwright test --list` on the same commit lists 37 tests, including the 4 accessibility tests, and none are skipped or marked `only`, so the 37 passes include them. The platform job reported 1 of 1 passed.
-- **Unverified** areas include screen reader output (NVDA, JAWS, VoiceOver and TalkBack were not run, so live-region announcements are checked only as DOM roles), an automated audit such as axe (Lighthouse runs the performance category only), colour contrast of the Stitch tokens, and keyboard use on the other study screens. The tutor currently has no animations, so the reduced-motion rule is checked through computed styles rather than visible motion. Other unverified areas are live transcription and synthesis providers, physical microphone and speaker output, and browser behavior outside Chromium. The platform journey uses a deterministic model and the real PDF renderer. Voice recovery and annotated answer-script evaluation run in the separate integration suite with provider doubles.
+
+### Verified versus unverified at d16d68b
+
+**Verified** by a check that ran and passed on this commit, locally and in CI:
+
+- Formatting, lint, types, generated API client and tokens matching the pinned backend contracts (CI only for the upstream comparison), and the production build.
+- 26 unit and contract tests: API client, generated output, health, history, practice, socket transport and reducer, reconnect and worksheet.
+- 37 Chromium journeys against the integration stack with provider doubles: chat streaming, interruption and replay, voice capture, recovery and playback, session and cookie isolation, privacy export and deletion, PYQ practice, worksheet upload and annotated PDF, Stitch mobile screenshots, Lighthouse performance budgets and the 4 tutor accessibility tests. Repeated three times locally with no flaky results.
+- Platform journey in CI against the pinned backend with real orchestration, workers and PDF renderer and a deterministic model: registration, text answer, two optics questions, PDF contents, sign-out and protected tutor access.
+- Non-root production image smoke test (`tests/container.sh`), in CI only.
+
+**Unverified**:
+
+- Screen reader output. NVDA, JAWS, VoiceOver and TalkBack were not run, so live-region announcements are checked only as DOM roles.
+- An automated accessibility audit such as axe. Lighthouse runs the performance category only.
+- Colour contrast of the Stitch tokens, and keyboard use on study screens other than the tutor.
+- Visible reduced motion. The tutor has no animations, so the rule is checked through computed styles only.
+- Live transcription, synthesis and model providers. Voice recovery and answer-script evaluation run only against provider doubles.
+- Physical microphone and speaker output.
+- Browsers other than Chromium.
+- The platform harness and container smoke test on a local machine. Both ran only in CI.
 
 ## Reproduce the release checks
 
