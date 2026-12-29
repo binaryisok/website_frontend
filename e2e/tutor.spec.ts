@@ -11,6 +11,7 @@ test("signup, stream, interrupt, sign out and return", async ({ page }) => {
     await page.getByLabel(/Password/).fill(password);
   }
   await credentials();
+  await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(email)).toBeVisible();
   await page.getByRole("button", { name: /ball is thrown/ }).click();
@@ -61,6 +62,7 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
   await page.getByText("Create an account").click();
   await page.getByLabel("Email").fill(randomUUID() + "@example.org");
   await page.getByLabel(/Password/).fill(randomUUID());
+  await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
 
   await page.getByLabel("Read aloud").check();
@@ -100,6 +102,7 @@ test("send microphone PCM and receive transcript and reply", async ({
   await page.getByText("Create an account").click();
   await page.getByLabel("Email").fill(randomUUID() + "@example.org");
   await page.getByLabel(/Password/).fill(randomUUID());
+  await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByText("Record voice", { exact: true }).click();
   await expect(

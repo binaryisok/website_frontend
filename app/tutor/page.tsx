@@ -220,12 +220,17 @@ export default function Tutor() {
     <main className="study tutor mx-auto my-0 flex min-h-[calc(100dvh-theme(spacing.8))] max-w-xl flex-col pb-20">
       <header className="flex items-center gap-3">
         <h1 className="m-0 text-title text-text">Tutor</h1>
-        <span className="chip min-w-0">
+        <Link
+          href="/settings"
+          title="Account settings"
+          aria-label="Account settings"
+          className="chip min-w-0"
+        >
           <span className="text-warning">●</span>
           <span className="truncate">
             {subject ? "JEE · " + subject.name : email}
           </span>
-        </span>
+        </Link>
         <form className="ml-auto" action={logout}>
           <button
             type="submit"

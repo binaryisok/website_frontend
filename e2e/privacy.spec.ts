@@ -1,0 +1,93 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+test("registration requires explicit confirmation and links to retention", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByText("Retention notice").click();
+  await expect(page.getByText("What expires after 90 days")).toBeVisible();
+  await page.goto("/auth");
+  await page.getByText("Create an account").click();
+  await expect(
+    page.getByRole("link", { name: "Retention notice" }),
+  ).toHaveAttribute("href", "/retention");
+  await page.getByLabel("Email").fill(randomUUID() + "@example.org");
+  await page.getByLabel(/Password/).fill(randomUUID());
+  const submit = page.getByRole("button", { name: "Create account" });
+  await submit.click();
+  await expect(page.getByRole("checkbox")).toHaveJSProperty("checked", false);
+  await expect(page.locator("input:invalid")).toHaveCount(1);
+  await page
+    .getByRole("checkbox")
+    .evaluate((input) => input.removeAttribute("required"));
+  await submit.click();
+  await expect(page.locator("form").getByRole("alert")).toContainText(
+    "18 or older",
+  );
+});
+test("export, delete, blocked sign-in and restore", async ({
+  page,
+  context,
+}) => {
+  const email = randomUUID() + "@example.org",
+    password = randomUUID();
+  async function fill() {
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel(/Password/).fill(password);
+  }
+  async function download() {
+    const file = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export data" }).click();
+    const result = await file;
+    expect(result.suggestedFilename()).toBe("account.json");
+    const data = JSON.parse(await readFile(await result.path(), "utf8"));
+    expect(data.account.email).toBe(email);
+    return data.account;
+  }
+  await page.goto("/auth");
+  await page.getByText("Create an account").click();
+  await fill();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await page.goto("/");
+  await page.getByText("Account settings").click();
+  expect((await download()).pending_deletion).toBe(false);
+  await page.getByLabel("Confirm password").fill(randomUUID());
+  await page.getByText("Request deletion").click();
+  await expect(page.locator("form").getByRole("alert")).toBeVisible();
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByText("Request deletion").click();
+  const blocked = page.getByText("Account scheduled for deletion");
+  await expect(blocked).toBeVisible();
+  expect(
+    (await context.cookies()).some((c) =>
+      ["study-access", "study-refresh"].includes(c.name),
+    ),
+  ).toBe(false);
+  await page.reload();
+  await expect(blocked).toBeVisible();
+  await fill();
+  const account = await download();
+  expect(account.pending_deletion).toBe(true);
+  const date = new Date(
+    Date.parse(account.deletion_requested_at) + 30 * 86400000,
+  );
+  await expect(page.locator("time")).toHaveAttribute(
+    "datetime",
+    date.toISOString(),
+  );
+  await page.getByText("Use another account").click();
+  await expect(blocked).toHaveCount(0);
+  await context.clearCookies();
+  await page.reload();
+  await fill();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(blocked).toBeVisible();
+  await fill();
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await page.goto("/auth");
+  await expect(blocked).toHaveCount(0);
+});
