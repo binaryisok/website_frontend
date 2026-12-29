@@ -1,10 +1,9 @@
 "use client";
 import { StudyNav } from "../../components/StudyNav";
-import { Answer } from "../../components/Answer";
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { checkSession, logout } from "../auth/actions";
-import { chat } from "../../lib/socket/state";
+import { activity, chat, phase } from "../../lib/socket/state";
 import { askTutor } from "../../lib/socket/browser";
 import { dictate, record, playback } from "../../lib/socket/audio";
 import { RecordingTimer, VoicePrivacy } from "../../components/VoiceNotes";
@@ -14,6 +13,11 @@ import {
   subjectFor,
 } from "../../components/TutorSuggestions";
 import { useTutorFocus } from "../../components/useTutorFocus";
+import {
+  SLOW_MESSAGE,
+  TutorLog,
+  useSlowResponse,
+} from "../../components/TutorLog";
 
 export default function Tutor() {
   const [email, setEmail] = useState<string | null>();
@@ -40,17 +44,30 @@ export default function Tutor() {
   const [notice, setNotice] = useState("");
   const cancel = useRef(() => {});
   const mic = useRef(() => {});
-  const log = useRef<HTMLDivElement>(null);
+  const attempt = useRef<{ question: string; audio?: string }>({
+    question: "",
+  });
   const last = turns.at(-1);
   const subject = subjectFor(last?.question);
   const writing = last?.status === "writing";
+  const slow = useSlowResponse(activity(last));
+  const state = phase(last, slow);
   const { focusAfterRender, audioControls, leaveAudioControls, stopProps } =
     useTutorFocus(writing);
+  function loadSession() {
+    setEmail(undefined);
+    checkSession().then(
+      (user) => {
+        if (mounted.current) setEmail(user);
+      },
+      () => {
+        if (mounted.current) setEmail(null);
+      },
+    );
+  }
   useEffect(() => {
     mounted.current = true;
-    checkSession().then((user) => {
-      if (mounted.current) setEmail(user);
-    });
+    loadSession();
     return () => {
       mounted.current = false;
       capture.current?.(false);
@@ -61,9 +78,6 @@ export default function Tutor() {
       window.speechSynthesis?.cancel();
     };
   }, []);
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [turns]);
   function stopAudio() {
     leaveAudioControls();
     muted.current = true;
@@ -119,9 +133,24 @@ export default function Tutor() {
     stopAudio();
     if (last) dispatch({ type: "stopped", id: last.id });
   }
-  function ask(question: string, audio?: string) {
-    if (!email || busy || writing || !question || listening || capture.current)
+  // Abandon a slow answer and send the same question in a new conversation.
+  function retrySlow() {
+    const { question, audio } = attempt.current;
+    focusAfterRender("stop-answer");
+    stop();
+    ask(question, audio, true);
+  }
+  function ask(question: string, audio?: string, restart = false) {
+    if (
+      !email ||
+      busy ||
+      (writing && !restart) ||
+      !question ||
+      listening ||
+      capture.current
+    )
       return;
+    attempt.current = { question, audio };
     setRetryAudio("");
     setRetrySpeech("");
     setRetryQuestion("");
@@ -158,7 +187,7 @@ export default function Tutor() {
         setRetryQuestion(question);
         setDraft((current) => current || question);
       }
-      dispatch({ type: "stopped", id });
+      dispatch({ type: "failed", id, message });
     }
     cancel.current = askTutor(
       email,
@@ -325,13 +354,16 @@ export default function Tutor() {
       <main>
         {email === null ? (
           <>
-            <p>Study service unavailable.</p>
+            <p role="alert">Study service unavailable.</p>
+            <button type="button" onClick={loadSession}>
+              Try again
+            </button>{" "}
             <Link className="underline" href="/auth">
               Return to sign in
             </Link>
           </>
         ) : (
-          "Checking session…"
+          <p role="status">Checking session…</p>
         )}
       </main>
     );
@@ -359,35 +391,7 @@ export default function Tutor() {
           </button>
         </form>
       </header>
-      {!last && (
-        <p className="my-4 text-body-sm text-text-2">
-          Ask a JEE question or try a practice prompt. Check the tutor’s
-          reasoning. Reloading starts a new conversation.
-        </p>
-      )}
-      <div
-        ref={log}
-        role="log"
-        aria-label="Conversation"
-        className="my-4 flex-auto max-h-[55dvh] overflow-auto space-y-4 empty:my-0 empty:flex-none"
-      >
-        {turns.map((turn) => (
-          <article key={turn.id}>
-            <div className="panel question">{turn.question}</div>
-            <div
-              className="panel answer whitespace-pre-wrap"
-              aria-busy={turn.status === "writing"}
-            >
-              {turn.status === "complete" ? (
-                <Answer text={turn.answer} />
-              ) : (
-                turn.answer
-              )}
-              {turn.status === "stopped" && <small> · Stopped</small>}
-            </div>
-          </article>
-        ))}
-      </div>
+      <TutorLog turns={turns} phase={state} retrySlow={retrySlow} />
       {last?.status === "complete" && <FollowUps subject={subject} />}
       <PracticePrompts
         open={!last}
@@ -515,6 +519,7 @@ export default function Tutor() {
         {/* Stays mounted so screen readers announce changes to its text. */}
         <div role="status">
           {writing && progress && <p>{progress}</p>}
+          {state === "slow" && <p>{SLOW_MESSAGE}</p>}
           {notice && <p>{notice}</p>}
         </div>
         {retryAudio && !writing && (
