@@ -1,0 +1,82 @@
+{
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "access_token",
+        "conversation_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "auth",
+          "type": "string"
+        },
+        "access_token": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "conversation_id": {
+          "pattern": "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$",
+          "type": "string"
+        },
+        "last_event_id": {
+          "minimum": 0,
+          "maximum": 2147483647,
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "text",
+        "client_message_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "text",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "\\S",
+          "maxLength": 6000,
+          "type": "string"
+        },
+        "client_message_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "audio",
+        "client_message_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "voice",
+          "type": "string"
+        },
+        "audio": {
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "minLength": 4,
+          "maxLength": 2560000,
+          "type": "string"
+        },
+        "client_message_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

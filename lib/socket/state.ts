@@ -7,6 +7,7 @@ export type Turn = {
 };
 type Action =
   | { type: "start"; id: number; question: string }
+  | { type: "transcript"; id: number; text: string }
   | { type: "chunk"; id: number; index: number; text: string }
   | { type: "complete" | "stopped"; id: number };
 export function chat(turns: Turn[], action: Action): Turn[] {
@@ -26,6 +27,16 @@ export function chat(turns: Turn[], action: Action): Turn[] {
     ];
   }
   if (!last || last.id !== action.id || last.status !== "writing") return turns;
+  if (action.type === "transcript")
+    return [
+      ...turns.slice(0, -1),
+      {
+        ...last,
+        question:
+          (last.question === "Voice question" ? "" : last.question) +
+          action.text,
+      },
+    ];
   if (action.type === "chunk") {
     if (action.index !== last.next) return turns;
     return [

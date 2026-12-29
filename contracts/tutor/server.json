@@ -1,0 +1,180 @@
+{
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "conversation_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "ready",
+          "type": "string"
+        },
+        "conversation_id": {
+          "pattern": "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "client_message_id",
+        "event_id",
+        "type",
+        "data"
+      ],
+      "properties": {
+        "client_message_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "type": "string"
+        },
+        "event_id": {
+          "minimum": 1,
+          "maximum": 2147483647,
+          "type": "integer"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "const": "delta",
+              "type": "string"
+            },
+            {
+              "const": "transcript",
+              "type": "string"
+            },
+            {
+              "const": "audio",
+              "type": "string"
+            }
+          ]
+        },
+        "data": {
+          "maxLength": 1000000,
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "client_message_id",
+        "event_id",
+        "type"
+      ],
+      "properties": {
+        "client_message_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "type": "string"
+        },
+        "event_id": {
+          "minimum": 1,
+          "maximum": 2147483647,
+          "type": "integer"
+        },
+        "type": {
+          "const": "done",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "drain",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "client_message_id",
+        "event_id",
+        "type"
+      ],
+      "properties": {
+        "client_message_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "type": "string"
+        },
+        "event_id": {
+          "minimum": 1,
+          "maximum": 2147483647,
+          "type": "integer"
+        },
+        "type": {
+          "const": "failed",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "code",
+        "message",
+        "details",
+        "request_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "error",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "const": "BAD_REQUEST",
+              "type": "string"
+            },
+            {
+              "const": "UNAUTHORIZED",
+              "type": "string"
+            },
+            {
+              "const": "QUOTA",
+              "type": "string"
+            },
+            {
+              "const": "BUSY",
+              "type": "string"
+            },
+            {
+              "const": "CONFLICT",
+              "type": "string"
+            },
+            {
+              "const": "INTERNAL_ERROR",
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {}
+        },
+        "request_id": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

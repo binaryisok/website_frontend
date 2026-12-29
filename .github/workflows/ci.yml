@@ -22,8 +22,11 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: timeout 420 npx playwright install chromium
       - run: |
-          curl -fsSL https://raw.githubusercontent.com/binaryisok/website_backend/main/openapi.json | cmp contracts/openapi.json -
+          rev=$(git ls-remote https://github.com/binaryisok/website_backend.git refs/heads/main | cut -f1)
+          for file in openapi.json contracts/tutor/client.json contracts/tutor/server.json; do
+            curl -fsSL "https://raw.githubusercontent.com/binaryisok/website_backend/$rev/$file" | cmp "contracts/${file#contracts/}" -
+          done
           npm run generate
-          git diff --exit-code lib/api/schema.d.ts
+          git diff --exit-code lib/api
       - run: npm test
       - run: sh tests/container.sh

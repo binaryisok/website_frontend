@@ -1,4 +1,8 @@
-// The backend owns framing and resume semantics. Never replay requests here.
+import Ajv from "ajv";
+import schema from "../../contracts/tutor/server.json";
+import type { components } from "../api/frames";
+
+// Reopen the socket only. The protocol layer handles authentication and replay.
 export function connect(
   url: string,
   onFrame: (event: MessageEvent) => void,
@@ -17,7 +21,6 @@ export function connect(
     };
     active.onmessage = (event) => {
       if (!stopped && socket === active) {
-        retries = 0;
         onFrame(event);
       }
     };
@@ -51,66 +54,113 @@ export function connect(
   };
 }
 
-// Browser-only practice source until the service publishes its tutor protocol.
-export function streamText(
-  text: string,
-  emit: (index: number, chunk: string) => void,
-  done: () => void,
-) {
-  const chunks = text.match(/\S+\s*/g) ?? [];
-  let index = 0;
-  const timer = setInterval(() => {
-    if (index < chunks.length) {
-      emit(index, chunks[index]);
-      index++;
-    } else {
-      clearInterval(timer);
-      done();
-    }
-  }, 75);
-  return () => clearInterval(timer);
-}
+type Client = components["schemas"]["Client"];
+type Server = components["schemas"]["Server"];
+export type RequestTurn = Exclude<Client, { type: "auth" }>;
+export type Output = Extract<Server, { event_id: number }>;
+const valid = new Ajv().compile<Server>(schema);
 
-export function streamModel(
-  question: string,
-  history: LanguageModelMessage[],
-  emit: (index: number, text: string) => void,
-  done: () => void,
-  failed: () => void,
+export function streamTurn(
+  url: string,
+  token: string,
+  conversation: { id: string; cursor: number },
+  turn: RequestTurn,
+  receive: (frame: Output) => void,
+  failed: (message: string) => void,
+  open?: (url: string) => WebSocket,
 ) {
-  const controller = new AbortController();
-  const { signal } = controller;
-  async function run() {
-    const model = await LanguageModel.create({
-      signal,
-      initialPrompts: [
-        {
-          role: "system",
-          content:
-            "Tutor a JEE student in physics, chemistry and mathematics. Explain each step briefly in plain text. Give only a hint when requested.",
-        },
-        ...history,
-      ],
-    });
+  let ready = false,
+    ended = false,
+    attempts = 0;
+  let timeout: ReturnType<typeof setTimeout>,
+    retry: ReturnType<typeof setTimeout>;
+  function close() {
+    ended = true;
+    clearTimeout(timeout);
+    clearTimeout(retry);
+    socket.close();
+  }
+  function fail(message: string) {
+    if (ended) return;
+    close();
+    failed(message);
+  }
+  function arm() {
+    clearTimeout(timeout);
+    timeout = setTimeout(
+      () => fail("Tutor timed out. Please try again."),
+      60000,
+    );
+  }
+  function send(frame: Client) {
+    socket.send(JSON.stringify(frame));
+  }
+  function submit() {
+    if (ready && !ended) send(turn);
+  }
+  function handle({ data }: MessageEvent) {
     try {
-      const reader = model.promptStreaming(question, { signal }).getReader();
-      let index = 0;
-      while (!signal.aborted) {
-        const { done: finished, value } = await reader.read();
-        if (signal.aborted) return;
-        if (finished) {
-          if (index) done();
-          else failed();
+      const frame: unknown = JSON.parse(data);
+      if (!valid(frame)) throw Error();
+      if (frame.type === "drain") {
+        ready = false;
+        return;
+      }
+      if (frame.type === "error") {
+        if (frame.code === "BUSY" && attempts++ < 24) {
+          retry = setTimeout(submit, 2000);
           return;
         }
-        emit(index++, value);
+        return fail(
+          {
+            QUOTA: "Daily tutor limit reached.",
+            UNAUTHORIZED: "Session expired. Please sign in again.",
+            BAD_REQUEST: "Check your question and try again.",
+            BUSY: "Tutor is busy. Try again shortly.",
+            CONFLICT: "Turn conflict. Start a new conversation.",
+            INTERNAL_ERROR: "Tutor unavailable. Try again later.",
+          }[frame.code],
+        );
       }
-    } finally {
-      model.destroy();
+      if (frame.type === "ready") {
+        if (frame.conversation_id !== conversation.id || ready) throw Error();
+        ready = true;
+        submit();
+        return;
+      }
+      if (frame.event_id <= conversation.cursor) return;
+      if (
+        frame.event_id !== conversation.cursor + 1 ||
+        frame.client_message_id !== turn.client_message_id
+      )
+        throw Error();
+      conversation.cursor = frame.event_id;
+      arm();
+      if (frame.type === "done" || frame.type === "failed") close();
+      receive(frame);
+    } catch {
+      fail("Invalid tutor reply. Please retry.");
     }
   }
-  run().catch(() => {
-    if (!signal.aborted) failed();
-  });
-  return () => controller.abort();
+  const socket = connect(
+    url,
+    handle,
+    (status) => {
+      ready = false;
+      clearTimeout(retry);
+      if (status === "closed") fail("Connection closed. Try again.");
+      if (status === "online")
+        send({
+          type: "auth",
+          access_token: token,
+          conversation_id: conversation.id,
+          ...(conversation.cursor
+            ? { last_event_id: conversation.cursor }
+            : {}),
+        });
+    },
+    open,
+  );
+  arm();
+  return close;
 }

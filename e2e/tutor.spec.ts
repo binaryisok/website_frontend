@@ -30,24 +30,6 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
   page,
 }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, "LanguageModel", {
-      value: {
-        availability: async () => "available",
-        create: async () => ({
-          promptStreaming: () =>
-            new ReadableStream({
-              start(controller) {
-                controller.enqueue("First step. ");
-                setTimeout(() => {
-                  controller.enqueue("Second step. ");
-                  controller.close();
-                }, 900);
-              },
-            }),
-          destroy() {},
-        }),
-      },
-    });
     Object.defineProperty(window, "SpeechRecognition", {
       value: class {
         onresult?: (event: unknown) => void;
@@ -75,16 +57,36 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
   await page.getByLabel("Email").fill(randomUUID() + "@example.org");
   await page.getByLabel(/Password/).fill(randomUUID());
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByLabel("Use on-device AI").check();
+
   await page.getByLabel("Read aloud").check();
   await page.getByText("Dictate", { exact: true }).click();
   await expect(page.getByLabel("Your question")).toHaveValue("Explain gravity");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-spoken",
-    "First step.",
+    "First step. Second step.",
   );
   await page.getByText("Stop audio").click();
   await expect(page.getByRole("log")).toContainText("Second step.");
   await expect(page.locator("body")).not.toHaveAttribute("data-spoken", /.+/);
+});
+
+test("send microphone PCM and receive transcript and reply", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["microphone"]);
+  await page.goto("/auth");
+  await page.getByText("Create an account").click();
+  await page.getByLabel("Email").fill(randomUUID() + "@example.org");
+  await page.getByLabel(/Password/).fill(randomUUID());
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByText("Record voice", { exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Send recording" }),
+  ).toBeVisible();
+  await page.waitForTimeout(1100);
+  await page.getByRole("button", { name: "Send recording" }).click();
+  await expect(page.getByRole("log")).toContainText("Voice received");
+  await expect(page.getByRole("log")).toContainText("Voice answer");
 });

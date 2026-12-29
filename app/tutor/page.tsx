@@ -1,11 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { checkSession, logout } from "../auth/actions";
+import { checkSession, logout, tutorAccess } from "../auth/actions";
 import { chat } from "../../lib/socket/state";
-import { streamModel, streamText } from "../../lib/socket/transport";
-import { dictate, speechBuffer } from "../../lib/socket/audio";
-import { examples, explain } from "../../lib/tutor";
+import { streamTurn } from "../../lib/socket/transport";
+import {
+  dictate,
+  speechBuffer,
+  record,
+  playback,
+} from "../../lib/socket/audio";
+import { sets } from "../../lib/questions";
+const examples = Object.values(sets).flatMap((s) => s.questions);
 
 export default function Tutor() {
   const [email, setEmail] = useState<string | null>();
@@ -13,30 +19,28 @@ export default function Tutor() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
-  const [available, setAvailable] = useState(false);
-  const [ai, setAi] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const capture = useRef<Awaited<ReturnType<typeof record>> | null>(null);
+  const player = useRef<ReturnType<typeof playback> | null>(null);
+  const conversation = useRef({ id: "", cursor: 0 });
+  const mounted = useRef(false);
   const muted = useRef(false);
   const [voice, setVoice] = useState(false);
   const [notice, setNotice] = useState("");
   const cancel = useRef(() => {});
   const mic = useRef(() => {});
-  const previous = useRef<number | undefined>(undefined);
   const log = useRef<HTMLDivElement>(null);
   const last = turns.at(-1);
   const writing = last?.status === "writing";
   useEffect(() => {
-    let mounted = true;
-    if (typeof LanguageModel !== "undefined")
-      LanguageModel.availability()
-        .then((status) => {
-          if (mounted) setAvailable(status === "available");
-        })
-        .catch(() => {});
+    mounted.current = true;
     checkSession().then((user) => {
-      if (mounted) setEmail(user);
+      if (mounted.current) setEmail(user);
     });
     return () => {
-      mounted = false;
+      mounted.current = false;
+      capture.current?.(false);
+      player.current?.stop();
       cancel.current();
       mic.current();
       window.speechSynthesis?.cancel();
@@ -47,62 +51,127 @@ export default function Tutor() {
   }, [turns]);
   function stop() {
     cancel.current();
+    conversation.current = { id: "", cursor: 0 };
+    player.current?.stop();
+    player.current = null;
     window.speechSynthesis?.cancel();
     if (last) dispatch({ type: "stopped", id: last.id });
   }
-  async function ask(question: string) {
-    if (busy || writing || !question || listening) return;
+  async function ask(question: string, audio?: string) {
+    if (busy || writing || !question || listening || capture.current) return;
     setBusy(true);
     setNotice("");
     window.speechSynthesis?.cancel();
-    const user = await checkSession();
+    player.current?.stop();
+    player.current = null;
+    muted.current = false;
+    if (audio || voice) {
+      try {
+        player.current = playback();
+      } catch {
+        setNotice("Audio playback unavailable.");
+      }
+    }
+    const access = await tutorAccess().catch(() => null);
+    if (!mounted.current) return;
     setBusy(false);
-    if (!user) {
-      setNotice("Unable to check your session. Try again.");
+    if (!access) {
+      setNotice("Cannot reach your account. Try again.");
       return;
     }
-    if (user !== email) {
+    if (access.email !== email) {
       location.reload();
       return;
     }
     const id = (last?.id ?? 0) + 1;
-    muted.current = false;
-    const response = explain(question, previous.current);
-    if (!ai && response.index !== undefined) previous.current = response.index;
-    setDraft("");
+    if (!audio) setDraft("");
     dispatch({ type: "start", question, id });
     const read = speechBuffer((sentence) => {
-      if (muted.current) return;
-      const utterance = new SpeechSynthesisUtterance(sentence);
-      utterance.onerror = (e) => {
-        if (!["canceled", "interrupted"].includes(e.error))
-          setNotice("Read aloud unavailable.");
-      };
-      speechSynthesis.speak(utterance);
+      if (!muted.current && window.speechSynthesis)
+        speechSynthesis.speak(new SpeechSynthesisUtterance(sentence));
     });
-    const emit = (index: number, text: string) => {
-      dispatch({ type: "chunk", id, index, text });
-      if (voice) read(text);
-    };
-    const done = () => {
-      if (voice) read("", true);
-      dispatch({ type: "complete", id });
-    };
-    if (ai) {
-      const history = turns
-        .filter((t) => t.status === "complete")
-        .slice(-3)
-        .flatMap<LanguageModelMessage>((t) => [
-          { role: "user", content: t.question },
-          { role: "assistant", content: t.answer.slice(0, 2000) },
-        ]);
-      cancel.current = streamModel(question, history, emit, done, () => {
-        dispatch({ type: "stopped", id });
-        setNotice(
-          "On-device answer interrupted. Try again or switch to practice questions.",
-        );
+    const client_message_id = crypto.randomUUID();
+    if (!conversation.current.id) conversation.current.id = crypto.randomUUID();
+    let index = 0,
+      answer = "",
+      hasAudio = false;
+    function failed(message: string) {
+      conversation.current = { id: "", cursor: 0 };
+      setNotice(message);
+      dispatch({ type: "stopped", id });
+    }
+    cancel.current = streamTurn(
+      access.url,
+      access.token,
+      conversation.current,
+      audio
+        ? { type: "voice", audio, client_message_id }
+        : { type: "text", text: question, client_message_id },
+      (frame) => {
+        switch (frame.type) {
+          case "transcript":
+            dispatch({ type: "transcript", id, text: frame.data });
+            break;
+          case "delta":
+            answer += frame.data;
+            dispatch({ type: "chunk", id, index: index++, text: frame.data });
+            break;
+          case "audio":
+            if (!muted.current && player.current) {
+              player.current.push(frame.data);
+              hasAudio = true;
+            }
+            break;
+          case "done":
+            if (voice && !hasAudio) read(answer, true);
+            if (!answer)
+              dispatch({
+                type: "chunk",
+                id,
+                index: index++,
+                text: hasAudio ? "Voice reply" : "No text returned.",
+              });
+            dispatch({ type: "complete", id });
+            break;
+          case "failed":
+            failed("The tutor could not finish this answer. Try again.");
+        }
+      },
+      failed,
+    );
+  }
+  function finishRecording(send: boolean) {
+    const audio = capture.current?.(send);
+    capture.current = null;
+    setRecording(false);
+    if (send) {
+      if (audio) ask("Voice question", audio);
+      else setNotice("No audio recorded. Please try again.");
+    }
+  }
+  async function startRecording() {
+    setNotice("");
+    setBusy(true);
+    window.speechSynthesis?.cancel();
+    player.current?.stop();
+    player.current = null;
+    try {
+      const finish = await record(() => {
+        const saved = capture.current?.(true) ?? "";
+        capture.current = (send) => (send ? saved : "");
+        setNotice("Recording stopped at 55 seconds. Send or discard it.");
       });
-    } else cancel.current = streamText(response.text, emit, done);
+      if (!mounted.current) {
+        finish(false);
+        return;
+      }
+      capture.current = finish;
+      setRecording(true);
+    } catch {
+      setNotice("Microphone unavailable. Allow access or type your question.");
+    } finally {
+      setBusy(false);
+    }
   }
   function listen() {
     if (listening) {
@@ -155,21 +224,8 @@ export default function Tutor() {
       </header>
       <h1>Study tutor</h1>
       <p>
-        {ai
-          ? "Ask a JEE question. On-device AI can make mistakes."
-          : "Local practice · Ask about one of six examples, then ask for a hint or explanation."}{" "}
-        Chat clears on reload.
-        {available && (
-          <label className="block my-3">
-            <input
-              type="checkbox"
-              checked={ai}
-              disabled={writing || busy}
-              onChange={(e) => setAi(e.target.checked)}
-            />{" "}
-            Use on-device AI
-          </label>
-        )}
+        Ask a JEE question or try a practice prompt. Check the tutor’s
+        reasoning. Reloading starts a new conversation.
       </p>
       <div
         ref={log}
@@ -203,7 +259,7 @@ export default function Tutor() {
             <button
               key={q.prompt}
               className="text-sm text-left border p-3"
-              disabled={busy || writing || listening}
+              disabled={busy || writing || listening || recording}
               onClick={() => ask(q.prompt)}
             >
               {q.prompt}
@@ -233,11 +289,35 @@ export default function Tutor() {
               Stop answer
             </button>
           ) : (
-            <button disabled={!draft.trim() || busy || listening}>Send</button>
+            <button disabled={!draft.trim() || busy || listening || recording}>
+              Send
+            </button>
           )}
-          <button type="button" disabled={busy || writing} onClick={listen}>
+          <button
+            type="button"
+            disabled={busy || writing || recording}
+            onClick={listen}
+          >
             {listening ? "Cancel dictation" : "Dictate"}
           </button>
+          {recording ? (
+            <>
+              <button type="button" onClick={() => finishRecording(true)}>
+                Send recording
+              </button>
+              <button type="button" onClick={() => finishRecording(false)}>
+                Discard
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={busy || writing || listening}
+              onClick={startRecording}
+            >
+              Record voice
+            </button>
+          )}
           <label>
             <input
               type="checkbox"
@@ -254,12 +334,14 @@ export default function Tutor() {
             />{" "}
             Read aloud
           </label>
-          {voice && (
+          {(voice || player.current) && (
             <button
               type="button"
               onClick={() => {
                 muted.current = true;
-                speechSynthesis.cancel();
+                player.current?.stop();
+                player.current = null;
+                window.speechSynthesis?.cancel();
               }}
             >
               Stop audio
@@ -267,8 +349,9 @@ export default function Tutor() {
           )}
         </div>
         <small>
-          Dictation may send audio to your browser’s speech service. Review the
-          text before sending.
+          Record up to 55 seconds. Choose Send recording to share audio with the
+          tutor. Dictation may send audio to your browser’s speech service.
+          Review the text before sending.
         </small>
         {notice && <p role="status">{notice}</p>}
       </form>

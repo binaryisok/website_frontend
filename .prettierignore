@@ -6,3 +6,4 @@ test-results
 playwright-report
 AGENTS.md
 contracts/openapi.json
+contracts/tutor

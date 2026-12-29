@@ -4,7 +4,10 @@ export default defineConfig({
   testDir: "e2e",
   use: {
     baseURL,
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+    launchOptions: {
+      args: ["--use-fake-device-for-media-stream"],
+      executablePath: process.env.CHROMIUM_PATH,
+    },
   },
   webServer: [
     {

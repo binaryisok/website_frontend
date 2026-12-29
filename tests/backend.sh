@@ -1,11 +1,16 @@
 #!/bin/sh
 set -eu
 dir=$(mktemp -d)
-trap 'kill "${pid:-}" 2>/dev/null || true; docker rm -f "${db:-}" >/dev/null 2>&1 || true; rm -rf "$dir"' EXIT
+trap 'kill "${pid:-}" "${model:-}" 2>/dev/null || true; docker rm -f "${db:-}" >/dev/null 2>&1 || true; rm -rf "$dir"' EXIT
 trap 'exit' INT TERM
 git clone -q --no-checkout https://github.com/binaryisok/website_backend "$dir"
 git -C "$dir" checkout -q "$(cat contracts/revision)"
 cmp contracts/openapi.json "$dir/openapi.json"
+for name in client server; do cmp "contracts/tutor/$name.json" "$dir/contracts/tutor/$name.json"; done
+node tests/model.mjs &
+model=$!
+export LLM_URL=http://127.0.0.1:3198
+export LLM_HMAC_SECRET=$(openssl rand -hex 32)
 cd "$dir"
 npm ci --silent
 npm run build

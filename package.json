@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
-    "generate": "openapi-typescript contracts/openapi.json -o lib/api/schema.d.ts && prettier --write lib/api/schema.d.ts",
+    "generate": "node scripts/generate.mjs && prettier --write lib/api/*.d.ts",
     "prebuild": "npm run generate"
   },
   "repository": {
@@ -24,6 +24,7 @@
   },
   "homepage": "https://github.com/binaryisok/website_frontend#readme",
   "dependencies": {
+    "ajv": "^8.21.0",
     "next": "^15.5.31",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
@@ -32,12 +33,10 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.1",
-    "@types/dom-chromium-ai": "^0.0.18",
     "@types/dom-speech-recognition": "^0.0.12",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "autoprefixer": "^10.7.1",
     "eslint": "^9.39.5",
@@ -47,7 +46,8 @@
     "prettier": "^3.10.3",
     "tailwindcss": "^3.4.19",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "ws": "^8.23.4"
   },
   "private": true
 }

@@ -41,3 +41,88 @@ export function dictate(
     recognition.abort();
   };
 }
+
+export function encode(samples: Float32Array) {
+  const pcm = new DataView(new ArrayBuffer(samples.length * 2));
+  samples.forEach((v, i) =>
+    pcm.setInt16(
+      i * 2,
+      Math.max(-32768, Math.min(32767, Math.round(v * 32768))),
+      true,
+    ),
+  );
+  let data = "";
+  const bytes = new Uint8Array(pcm.buffer);
+  for (let i = 0; i < bytes.length; i += 8192)
+    data += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(data);
+}
+export function decode(data: string) {
+  const bytes = atob(data);
+  if (bytes.length % 2) throw Error("Incomplete PCM");
+  const samples = new Float32Array(bytes.length / 2);
+  for (let i = 0; i < samples.length; i++) {
+    const value = bytes.charCodeAt(2 * i) | (bytes.charCodeAt(2 * i + 1) << 8);
+    samples[i] = (value >= 32768 ? value - 65536 : value) / 32768;
+  }
+  return samples;
+}
+export function playback() {
+  const context = new AudioContext();
+  let next = 0;
+  return {
+    push(data: string) {
+      const samples = decode(data);
+      if (!samples.length) return;
+      const buffer = context.createBuffer(1, samples.length, 24000);
+      buffer.getChannelData(0).set(samples);
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      next = Math.max(next, context.currentTime + 0.01);
+      source.start(next);
+      next += buffer.duration;
+    },
+    stop() {
+      void context.close();
+    },
+  };
+}
+export async function record(limit: () => void) {
+  const context = new AudioContext({ sampleRate: 16000 });
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1 },
+    });
+    try {
+      const input = context.createMediaStreamSource(stream);
+      const processor = context.createScriptProcessor(4096, 1, 1);
+      const samples = new Float32Array(16000 * 55);
+      let offset = 0;
+      processor.onaudioprocess = (e) => {
+        const chunk = e.inputBuffer
+          .getChannelData(0)
+          .subarray(0, samples.length - offset);
+        samples.set(chunk, offset);
+        offset += chunk.length;
+        if (offset === samples.length) limit();
+      };
+      input.connect(processor);
+      processor.connect(context.destination);
+      return (send: boolean) => {
+        processor.onaudioprocess = null;
+        processor.disconnect();
+        input.disconnect();
+        stream.getTracks().forEach((track) => track.stop());
+        void context.close();
+        return send && offset ? encode(samples.subarray(0, offset)) : "";
+      };
+    } catch (error) {
+      stream.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
+  } catch (error) {
+    void context.close();
+    throw error;
+  }
+}

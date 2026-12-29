@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
-import { connect, streamText } from "../lib/socket/transport";
+import { connect, streamTurn } from "../lib/socket/transport";
 import { chat } from "../lib/socket/state";
 import { speechBuffer, dictate } from "../lib/socket/audio";
-import { examples, explain } from "../lib/tutor";
 
 test("reconnects after interruption without replay, disposes pending retry", async () => {
   const sockets: WebSocket[] = [];
@@ -30,16 +29,6 @@ test("reconnects after interruption without replay, disposes pending retry", asy
   await wait(15);
   assert.equal(sockets.length, 2);
   assert.deepEqual(statuses, ["retrying", "online", "retrying"]);
-});
-test("cancel suppresses queued chunks and completion", async () => {
-  let count = 0;
-  streamText(
-    "one two",
-    () => count++,
-    () => count++,
-  )();
-  await wait(100);
-  assert.equal(count, 0);
 });
 test("only ordered chunks for active turn are applied", () => {
   const start = chat([], { type: "start", question: "why", id: 1 });
@@ -76,10 +65,118 @@ test("mic denial survives end event", () => {
   assert.equal(errors.length, 1);
   assert.match(errors[0], /denied/);
 });
-test("all examples and follow-up hints resolve", () => {
-  examples.forEach((q, index) => {
-    assert.ok(explain(q.prompt).text.includes(q.solution));
-    assert.equal(explain("hint", index).index, index);
+
+import { encode, decode } from "../lib/socket/audio";
+import { randomUUID } from "node:crypto";
+import Ajv from "ajv";
+import clientSchema from "../contracts/tutor/client.json";
+test("PCM clips signed samples and preserves little-endian order", () => {
+  const audio = encode(Float32Array.from([-2, -0.5, 0, 0.5, 2]));
+  assert.equal(
+    Buffer.from(audio, "base64").toString("hex"),
+    "008000c000000040ff7f",
+  );
+  assert.deepEqual([...decode(audio)], [-1, -0.5, 0, 0.5, 32767 / 32768]);
+  assert.throws(() => decode("AA=="));
+});
+test("authenticates, resumes at the cursor and ignores duplicate events", async () => {
+  const sockets: WebSocket[] = [];
+  const valid = new Ajv().compile(clientSchema);
+  const sent: unknown[] = [],
+    received: number[] = [];
+  const conversation = { id: randomUUID(), cursor: 0 };
+  const token = randomUUID();
+  const turn = {
+    type: "text",
+    text: "why",
+    client_message_id: randomUUID(),
+  } as const;
+  const stop = streamTurn(
+    "ws://localhost",
+    token,
+    conversation,
+    turn,
+    (event) => received.push(event.event_id),
+    assert.fail,
+    () => {
+      const socket = {
+        readyState: 1,
+        close() {},
+        send(raw: string) {
+          const frame = JSON.parse(raw);
+          assert.ok(valid(frame));
+          sent.push(frame);
+        },
+      } as WebSocket;
+      sockets.push(socket);
+      return socket;
+    },
+  );
+  function ready() {
+    const active = sockets.at(-1)!;
+    active.onopen!(new Event("open"));
+    active.onmessage!(
+      new MessageEvent("message", {
+        data: JSON.stringify({
+          type: "ready",
+          conversation_id: conversation.id,
+        }),
+      }),
+    );
+  }
+  function send(event_id: number, type: string) {
+    sockets.at(-1)!.onmessage!(
+      new MessageEvent("message", {
+        data: JSON.stringify({
+          type,
+          event_id,
+          client_message_id: turn.client_message_id,
+          ...(type === "delta" ? { data: "text" } : {}),
+        }),
+      }),
+    );
+  }
+  ready();
+  send(1, "delta");
+  sockets[0].onclose!({ code: 1006 } as CloseEvent);
+  await wait(550);
+  ready();
+  send(1, "delta");
+  send(2, "done");
+  stop();
+  assert.deepEqual(sent[2], {
+    type: "auth",
+    access_token: token,
+    conversation_id: conversation.id,
+    last_event_id: 1,
   });
-  assert.equal(explain("unknown").index, undefined);
+  assert.deepEqual(sent[3], turn);
+  assert.deepEqual(received, [1, 2]);
+});
+test("a malformed server event closes the stream without moving its cursor", () => {
+  const conversation = { id: randomUUID(), cursor: 0 };
+  const socket = {
+    close() {},
+    readyState: 1,
+    send() {},
+  } as unknown as WebSocket;
+  let error = "";
+  streamTurn(
+    "ws://localhost",
+    randomUUID(),
+    conversation,
+    { type: "text", text: "why", client_message_id: randomUUID() },
+    () => assert.fail(),
+    (message) => {
+      error = message;
+    },
+    () => socket,
+  );
+  socket.onmessage!(
+    new MessageEvent("message", {
+      data: JSON.stringify({ type: "delta", event_id: 1 }),
+    }),
+  );
+  assert.match(error, /Invalid/);
+  assert.equal(conversation.cursor, 0);
 });
