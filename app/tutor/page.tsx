@@ -296,6 +296,11 @@ export default function Tutor() {
           <Link className="chip" href="/pyq">
             PYQ practice
           </Link>
+          {!subject && (
+            <Link className="chip" href="/evaluate">
+              Evaluate worksheet
+            </Link>
+          )}
           {subject && (
             <Link
               className="chip"

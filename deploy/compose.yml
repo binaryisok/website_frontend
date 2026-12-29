@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      - POSTGRES_PASSWORD
+    ports:
+      - "127.0.0.1::5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 45
+  api:
+    image: node:22-bookworm-slim
+    network_mode: host
+    working_dir: /api
+    volumes:
+      - ${API_BUILD:?}:/api:ro
+    environment:
+      - PORT=3199
+      - DATABASE_URL
+      - JWT_SECRET
+      - PDF_AUTH_KEY
+      - PDF_HMAC_SECRET
+      - LLM_HMAC_SECRET
+      - LLM_URL=http://127.0.0.1:3198
+      - PDF_URL=http://127.0.0.1:3198
+    command: ["sh", "-ec", "npm run migrate && exec node dist/src/server.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3199/v1/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  web:
+    image: node:22-bookworm-slim
+    network_mode: host
+    working_dir: /web
+    volumes:
+      - ../.next/standalone:/web:ro
+      - ../.next/static:/web/.next/static:ro
+    environment:
+      - STUDY_API_URL=http://127.0.0.1:3199
+      - PORT=3100
+      - HOSTNAME=127.0.0.1
+    command: ["node", "server.js"]
+    depends_on:
+      api:
+        condition: service_healthy

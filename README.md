@@ -2,7 +2,7 @@
 
 Web product: marketing, auth, tutor chat with voice, learn and roadmap, PYQ browser, assessments, evaluation viewer, share pages. Source: TotalEducationn/website_frontend (read-only).
 
-Stack: Next.js 15 App Router / TypeScript / Tailwind
+Stack: Next.js 16 App Router / TypeScript / Tailwind
 
 See AGENTS.md for the rules agents follow here, and docs/plan.md for the milestone plan.
 
@@ -37,8 +37,18 @@ and both tutor schemas into contracts/tutor/. Record the matching revision in
 contracts/revision and run npm run generate. CI compares the upstream files and
 generated types. Production builds regenerate them offline.
 
-Playwright requires Git, Docker, OpenSSL and network access. It builds the pinned
-backend in a temporary directory, starts it on port 3199 with disposable Postgres,
-and serves Next on port 3100. A test double on port 3198 replaces the upstream
-model. Chromium uses a simulated microphone and the dictation test simulates
-browser speech APIs.
+## Browser integration tests
+
+Playwright uses Linux host networking, Docker Compose v2 or newer, Git, OpenSSL
+and network access. After `npm run build`, run
+`npx playwright test e2e/study.spec.ts -g "attested signup"` to exercise the full
+registration, chat, worksheet and PDF journey. Run `npm test` for all checks
+including the production build and browser journeys.
+
+Playwright starts `tests/backend.sh`, which builds the pinned backend in a
+temporary directory, checks its contracts and supplies ephemeral secrets to
+`deploy/compose.yml`. Compose runs PostgreSQL, the gateway on 3199 and the
+standalone Next server on 3100. Leave ports 3100, 3198 and 3199 free.
+The local test double on 3198 supplies deterministic model and grading responses
+and renders PDFs with Chromium. Voice tests simulate microphone input and
+dictation. The harness tears down its containers and volumes on exit.

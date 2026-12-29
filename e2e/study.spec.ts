@@ -2,18 +2,18 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFParse } from "pdf-parse";
 import { signup } from "./account";
-test("signup to completed first tutor answer", async ({ page }) => {
+test("attested signup, tutor answer, worksheet upload and annotated PDF", async ({
+  page,
+}) => {
   await signup(page);
   await page.getByLabel("Your question").fill("Explain acceleration");
   await page.getByRole("button", { name: "Send" }).click();
   const reply = page.getByRole("log").locator('[aria-busy="false"]');
   await expect(reply).toContainText("First step. Second step.");
-});
-test("upload a script and download the annotated PDF", async ({ page }) => {
-  await signup(page);
-  await page.goto("/evaluate");
+  await page.getByRole("link", { name: "Evaluate worksheet" }).click();
+  await expect(page).toHaveURL(/\/evaluate$/);
   await page.getByLabel(/Answer script/).setInputFiles({
-    name: "solution.txt",
+    name: "worksheet.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("Force = 6"),
   });
