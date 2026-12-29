@@ -254,3 +254,42 @@ for (const [result, message] of [
     await expect(page.getByText("Record voice", { exact: true })).toBeEnabled();
   });
 }
+
+for (const status of [401, 410]) {
+  test(
+    "lost session " +
+      status +
+      " preserves the draft and retries in a fresh conversation",
+    async ({ page }) => {
+      await signup(page);
+      const conversations: string[] = [];
+      await page.route("**/tutor/stream", (route) => {
+        conversations.push(route.request().postDataJSON().conversation.id);
+        return conversations.length === 1
+          ? route.fulfill({ status })
+          : route.continue();
+      });
+      const question = page.getByLabel("Your question");
+      await question.fill("Why does gravity accelerate objects?");
+      await page.getByRole("button", { name: "Send" }).click();
+      await expect(page.getByRole("status")).toContainText(
+        status === 401 ? "Session expired" : "session is gone",
+      );
+      if (status === 401)
+        await expect(
+          page.getByRole("link", { name: "Sign in again" }),
+        ).toHaveAttribute("href", "/auth");
+      await expect(question).toHaveValue(
+        "Why does gravity accelerate objects?",
+      );
+      await question.fill("Next question");
+      await page.getByRole("button", { name: "Retry question" }).click();
+      const answer = page.locator(".answer").last();
+      await expect(answer).toHaveText("First step.");
+      await expect(answer).toHaveAttribute("aria-busy", "true");
+      await expect(answer).toHaveText("First step. Second step.");
+      await expect(question).toHaveValue("Next question");
+      expect(new Set(conversations).size).toBe(2);
+    },
+  );
+}

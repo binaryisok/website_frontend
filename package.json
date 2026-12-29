@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Web product: marketing, auth, tutor chat with voice, learn and roadmap, PYQ browser, assessments, evaluation viewer, share pages. Source: TotalEducationn/website_frontend (read-only).",
   "scripts": {
-    "test": "prettier --check . && npm run lint && npm run typecheck && tsx --test tests/*.test.ts && npm run build && playwright test",
+    "test": "prettier --check . && npm run lint && npm run typecheck && tsx --test tests/*.test.ts tests/*.test.mjs && npm run build && playwright test",
     "dev": "next dev",
     "start": "cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
     "build": "next build",

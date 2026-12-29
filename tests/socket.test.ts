@@ -292,3 +292,22 @@ test("a full minute fits the voice contract and relay body limit", () => {
   );
   assert.equal(valid({ ...turn, audio: turn.audio + "AAAA" }), false);
 });
+
+test("an expired session close asks for sign-in without replaying the question", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const open = t.mock.fn(() => ({ close() {} }) as WebSocket);
+  const errors: string[] = [];
+  streamTurn(
+    "ws://localhost",
+    randomUUID(),
+    { id: randomUUID(), cursor: 0 },
+    { type: "text", text: "Why?", client_message_id: randomUUID() },
+    () => assert.fail(),
+    (message) => errors.push(message),
+    open,
+  );
+  open.mock.calls[0].result!.onclose!({ code: 4401 } as CloseEvent);
+  t.mock.timers.tick(120000);
+  assert.equal(open.mock.callCount(), 1);
+  assert.deepEqual(errors, ["Tutor session expired. Retry or sign in again."]);
+});

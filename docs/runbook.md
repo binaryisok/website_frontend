@@ -11,7 +11,7 @@ Pass these variables at startup. No credentials belong in the image.
 | Variable                          | Meaning                                                                                                                                                                                                                           |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | STUDY_API_URL                     | Server-side website_backend origin, default `http://127.0.0.1:3001`. Omit paths including `/v1`. Loopback inside Docker points to the frontend itself. Use a reachable service name on a shared network or a public HTTPS origin. |
-| STUDY_SOCKET_ORIGIN               | Browser-reachable tutor origin, defaults to STUDY_API_URL. Set this separately for private backend DNS. HTTPS becomes `wss://` with path `/v1/tutor`.                                                                             |
+| STUDY_SERVER_SOCKET_ORIGIN        | Server-reachable tutor origin, defaults to STUDY_API_URL. Only set this for a separate socket gateway. HTTPS becomes `wss://` with path `/v1/tutor`.                                                                              |
 | HOSTNAME, PORT                    | Container listener, defaults to `0.0.0.0` and `3000`. Adjust the mapping if PORT changes.                                                                                                                                         |
 | NODE_ENV, NEXT_TELEMETRY_DISABLED | Image defaults to `production` and `1`.                                                                                                                                                                                           |
 
@@ -24,7 +24,7 @@ Copy the digest from the GitHub release. If GHCR requires access, use `docker lo
 ```sh
 cat > frontend.env <<'ENV'
 STUDY_API_URL=https://api.example.org
-STUDY_SOCKET_ORIGIN=https://api.example.org
+STUDY_SERVER_SOCKET_ORIGIN=https://api.example.org
 ENV
 image=ghcr.io/binaryisok/website_frontend@sha256:REPLACE_WITH_DIGEST
 docker pull "$image"

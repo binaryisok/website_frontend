@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     return new Response(null, { status: 401 });
   const endpoint = new URL(
     "/v1/tutor",
-    process.env.STUDY_SOCKET_ORIGIN ||
+    process.env.STUDY_SERVER_SOCKET_ORIGIN ||
       process.env.STUDY_API_URL ||
       "http://127.0.0.1:3001",
   );

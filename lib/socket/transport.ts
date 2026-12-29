@@ -5,7 +5,7 @@ import type { components } from "../api/frames";
 export function connect(
   url: string,
   onFrame: (event: MessageEvent) => void,
-  onStatus: (status: "online" | "retrying" | "closed") => void,
+  onStatus: (status: "online" | "retrying" | "closed" | "expired") => void,
   open = (url: string) => new WebSocket(url),
   delay = 500,
 ) {
@@ -33,12 +33,11 @@ export function connect(
     };
     active.onclose = (event) => {
       if (stopped || socket !== active) return;
-      if (
-        event.code === 1000 ||
-        event.code === 1008 ||
-        event.code >= 4000 ||
-        retries >= 4
-      ) {
+      if (event.code === 4401 || event.code === 4404) {
+        onStatus("expired");
+        return;
+      }
+      if (event.code === 1008 || event.code >= 4000 || retries >= 4) {
         onStatus("closed");
         return;
       }
@@ -133,13 +132,14 @@ export function streamTurn(
         return fail(
           {
             QUOTA: "Daily tutor limit reached.",
-            UNAUTHORIZED: "Session expired. Please sign in again.",
+            UNAUTHORIZED: "Tutor session expired. Retry or sign in again.",
             BAD_REQUEST:
               turn.type === "voice"
                 ? "Recording upload rejected. Record again or type your question."
                 : "Check your question and try again.",
             BUSY: "Tutor is busy. Try again shortly.",
-            CONFLICT: "Turn conflict. Start a new conversation.",
+            CONFLICT:
+              "This tutor session is gone. Retry to start a new conversation.",
             INTERNAL_ERROR:
               turn.type === "voice"
                 ? "Voice provider unavailable. Try again later."
@@ -176,6 +176,8 @@ export function streamTurn(
       clearTimeout(retry);
       if (status === "retrying")
         progress("Reconnecting to resume your answer…");
+      if (status === "expired")
+        fail("Tutor session expired. Retry or sign in again.");
       if (status === "closed") fail("Connection closed. Try again.");
       if (status === "online")
         send({

@@ -23,10 +23,13 @@ export function askTutor(
           body: JSON.stringify({ email, conversation, turn }),
           signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
         });
-        if (response.status === 401) {
-          location.reload();
-          return;
-        }
+        if (signal.aborted) return;
+        if (response.status === 401)
+          return failed("Session expired. Sign in again, then retry.");
+        if ([404, 409, 410].includes(response.status))
+          return failed(
+            "This tutor session is gone. Retry to start a new conversation.",
+          );
         if (turn.type === "voice" && !response.ok)
           return failed(
             response.status >= 500
@@ -42,6 +45,7 @@ export function askTutor(
         try {
           while (!signal.aborted) {
             const { done, value } = await reader.read();
+            if (signal.aborted) return;
             if (done) break;
             const lines = (pending + value).split("\n");
             pending = lines.pop()!;

@@ -26,6 +26,7 @@ test("committed client declarations match regeneration from the pinned contracts
     "accounts",
     "study",
     "tutor",
+    "voice",
     "frames",
   ]) {
     const file = "lib/api/" + stem + ".d.ts";

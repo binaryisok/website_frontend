@@ -33,6 +33,7 @@ export default function Tutor() {
   const muted = useRef(false);
   const [voice, setVoice] = useState(false);
   const [progress, setProgress] = useState("");
+  const [retryQuestion, setRetryQuestion] = useState("");
   const [notice, setNotice] = useState("");
   const cancel = useRef(() => {});
   const mic = useRef(() => {});
@@ -71,6 +72,7 @@ export default function Tutor() {
   function ask(question: string, audio?: string) {
     if (!email || busy || writing || !question || listening || capture.current)
       return;
+    setRetryQuestion("");
     setNotice("");
     setProgress(audio ? "Uploading recording…" : "Connecting to the tutor…");
     window.speechSynthesis?.cancel();
@@ -86,7 +88,8 @@ export default function Tutor() {
       }
     }
     const id = (last?.id ?? 0) + 1;
-    if (!audio) setDraft("");
+    if (!audio)
+      setDraft((current) => (current.trim() === question ? "" : current));
     dispatch({ type: "start", question, id });
     const read = speechBuffer((sentence) => {
       if (!muted.current && window.speechSynthesis)
@@ -101,7 +104,10 @@ export default function Tutor() {
     function failed(message: string) {
       conversation.current = { id: "", cursor: 0 };
       setNotice(message);
-      if (!audio) setDraft((current) => current || question);
+      if (!audio) {
+        setRetryQuestion(question);
+        setDraft((current) => current || question);
+      }
       dispatch({ type: "stopped", id });
     }
     cancel.current = askTutor(
@@ -175,6 +181,7 @@ export default function Tutor() {
     capture.current = null;
     setRecording(false);
     setSaved(false);
+    setRetryQuestion("");
     setNotice("");
     if (send) {
       if (audio) ask("Voice question", audio);
@@ -182,6 +189,7 @@ export default function Tutor() {
     }
   }
   async function startRecording() {
+    setRetryQuestion("");
     setNotice("");
     setBusy(true);
     window.speechSynthesis?.cancel();
@@ -231,6 +239,7 @@ export default function Tutor() {
       return;
     }
     window.speechSynthesis?.cancel();
+    setRetryQuestion("");
     setNotice("");
     setListening(true);
     mic.current = dictate(
@@ -458,6 +467,20 @@ export default function Tutor() {
         )}
         {writing && progress && <p role="status">{progress}</p>}
         {notice && <p role="status">{notice}</p>}
+        {retryQuestion && !writing && (
+          <button
+            type="button"
+            disabled={busy || listening || recording}
+            onClick={() => ask(retryQuestion)}
+          >
+            Retry question
+          </button>
+        )}
+        {/sign in again/i.test(notice) && (
+          <a className="chip" href="/auth" target="_blank" rel="noopener">
+            Sign in again
+          </a>
+        )}
       </form>
       <StudyNav active="Tutor" />
     </main>

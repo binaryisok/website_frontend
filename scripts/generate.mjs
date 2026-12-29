@@ -16,6 +16,7 @@ const paths = Object.entries(spec.paths);
 function group(path) {
   if (path.startsWith("/v1/auth/")) return "auth";
   if (path.startsWith("/v1/account")) return "accounts";
+  if (path.endsWith("/voice") || path.endsWith("/audio")) return "voice";
   if (path.startsWith("/v1/tutor")) return "tutor";
   return "study";
 }
@@ -25,7 +26,7 @@ const { TutorClientFrame, TutorServerFrame, ...httpSchemas } =
   spec.components.schemas;
 if (!TutorClientFrame || !TutorServerFrame)
   throw Error("Missing v2 socket components");
-for (const name of ["auth", "accounts", "tutor", "study"]) {
+for (const name of ["auth", "accounts", "tutor", "voice", "study"]) {
   await generate(name, {
     ...spec,
     components: { ...spec.components, schemas: httpSchemas },
