@@ -21,7 +21,7 @@ Source of truth: [`../tokens.json`](../tokens.json). This document explains the 
 | `surface-2` | `#1D222A` | `#F3F1EC` | Composer, menus, raised bars (elevation 2) |
 | `surface-3` | `#252B35` | `#EAE7E0` | Dialogs, hover fill (elevation 3) |
 | `border` | `#2E3540` | `#DAD6CD` | 1px dividers and card outlines |
-| `border-strong` | `#3D4552` | `#BFBAB0` | Inputs, focused containers |
+| `border-strong` | `#7C8594` | `#7C8594` | Input and control outlines, focused containers (3:1 or more) |
 | `text` | `#E6E8EB` | `#1C1F24` | Primary text and math ink |
 | `text-2` | `#A9B0BB` | `#4A5260` | Secondary text, metadata |
 | `text-3` | `#8E949E` | `#5B6472` | Hints and placeholders only; never body copy |
@@ -35,7 +35,7 @@ Each status color has a `*-container` tint for backgrounds (for example a deduct
 
 ### Measured contrast (WCAG 2.x)
 
-Ranges are the lowest and highest ratio across `bg`, `surface`, `surface-2` and `surface-3`. `tests/contrast.test.ts` recomputes every pair from `tokens.json` and fails below 4.5:1 for text or 3:1 for the focus ring.
+Ranges are the lowest and highest ratio across `bg`, `surface`, `surface-2` and `surface-3`. `tests/contrast.test.ts` recomputes every pair from `tokens.json` and fails below 4.5:1 for text or 3:1 for the focus ring, `border-strong` and the question palette states.
 
 | Pair | Dark | Light |
 |---|---|---|
@@ -48,8 +48,11 @@ Ranges are the lowest and highest ratio across `bg`, `surface`, `surface-2` and 
 | on-primary / on-secondary / on-error on their fill | 8.3 / 8.0 / 7.5 | 5.9 / 5.7 / 5.7 |
 | status text on its `*-container` | 7.1 to 9.2 | 4.8 to 5.0 |
 | focus-ring on surfaces (3:1 needed) | 6.8 to 9.0 | 4.8 to 5.9 |
+| border-strong on surfaces (3:1 needed) | 3.8 to 5.1 | 3.0 to 3.7 |
+| palette-state colors on surfaces (3:1 needed) | 3.8 to 9.9 | 3.0 to 6.1 |
+| math text on `math.highlight` over `bg`, `surface`, `surface-2`, `math.block-bg` | 7.3 to 11.9 | 4.5 to 14.8 |
 
-All text pairs pass AA (4.5:1). The audit on 29 December 2026 found dark `text-3` at 3.8:1 on `surface-3` and the light secondary, success, warning, error and Chemistry colors between 3.9:1 and 4.4:1 on `surface-2`, `surface-3` and their containers. Dark `text-3` now uses `neutral.400` and those light colors are darker by about 8% luminance. `text-disabled` (2.1 to 3.1) is exempt as inactive UI and must not carry information. `border` (1.2 to 1.5) and `border-strong` (1.5 to 2.0) are below the 3:1 non-text contrast of WCAG 1.4.11, so an input or control must not rely on its border alone to be found. Primary text in dark mode sits near 15:1 on purpose. Pure white on black (21:1) causes halation for astigmatic readers during long sessions.
+All text pairs pass AA (4.5:1). The audit on 29 December 2026 found dark `text-3` at 3.8:1 on `surface-3` and the light secondary, success, warning, error and Chemistry colors between 3.9:1 and 4.4:1 on `surface-2`, `surface-3` and their containers. Dark `text-3` now uses `neutral.400` and those light colors are darker by about 8% luminance. `text-disabled` (2.1 to 3.1) is exempt as inactive UI and must not carry information. A second audit on 30 December 2026 checked the non-text colors against WCAG 1.4.11. `border-strong` measured 1.5 to 2.0, so text inputs, whose outline is their only boundary, could not be found; both themes now use `neutral.500`. Light `palette-state.not-visited` (2.5 to 3.1) also moved to `neutral.500`. Light `math.highlight` dropped from 12% to 8% primary because `math.annotation` on it fell to 4.3:1 over `surface-2` and `math.block-bg`. `border` (1.2 to 1.5) stays a decorative divider, so no input or control may use it as its only outline. Text on the browser `selection` tint is not covered, since the highlight is a transient user action. Primary text in dark mode sits near 15:1 on purpose. Pure white on black (21:1) causes halation for astigmatic readers during long sessions.
 
 ### Subject colors
 
@@ -106,7 +109,7 @@ KaTeX's default 1.21em scale overpowers Inter. These tokens fix that and keep fo
 | `math.display-padding-x` | 16px | Display blocks scroll horizontally inside this padding |
 | `math.step-gap` | 12px | Gap between numbered solution steps |
 | `color.*.math.ink` | = `text` | KaTeX inherits `currentColor`; never hard-code black |
-| `color.*.math.highlight` | primary at 15% (dark) or 12% (light) | Background on the term the tutor or voice is currently explaining; radius `xs` |
+| `color.*.math.highlight` | primary at 15% (dark) or 8% (light) | Background on the term the tutor or voice is currently explaining; radius `xs` |
 | `color.*.math.annotation` | warning hue | Used via `\color` for terms the tutor calls out. At most one highlighted term per step. |
 | `color.*.math.error` | error hue | `errorColor` option for unparsable TeX |
 

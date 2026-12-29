@@ -43,7 +43,7 @@ Theme switching works through CSS variables on `<html data-theme="dark|light">`.
   --color-surface-2: 29 34 42;        /* #1D222A */
   --color-surface-3: 37 43 53;        /* #252B35 */
   --color-border: 46 53 64;           /* #2E3540 */
-  --color-border-strong: 61 69 82;    /* #3D4552 */
+  --color-border-strong: 124 133 148; /* #7C8594 */
   --color-text: 230 232 235;          /* #E6E8EB */
   --color-text-2: 169 176 187;        /* #A9B0BB */
   --color-text-3: 142 148 158;        /* #8E949E */
@@ -93,7 +93,7 @@ Theme switching works through CSS variables on `<html data-theme="dark|light">`.
   --color-surface-2: 243 241 236;     /* #F3F1EC */
   --color-surface-3: 234 231 224;     /* #EAE7E0 */
   --color-border: 218 214 205;        /* #DAD6CD */
-  --color-border-strong: 191 186 176; /* #BFBAB0 */
+  --color-border-strong: 124 133 148; /* #7C8594 */
   --color-text: 28 31 36;             /* #1C1F24 */
   --color-text-2: 74 82 96;           /* #4A5260 */
   --color-text-3: 91 100 114;         /* #5B6472 */
@@ -120,12 +120,12 @@ Theme switching works through CSS variables on `<html data-theme="dark|light">`.
   --pal-answered: 28 117 73;
   --pal-not-answered: 188 52 42;
   --pal-marked: 122 63 209;
-  --pal-not-visited: 142 148 158;
+  --pal-not-visited: 124 133 148;
   --voice-listening: 14 115 104;
   --voice-speaking: 47 91 211;
   --voice-thinking: 91 100 114;
   --grade-paper: 255 255 255;
-  --math-highlight: rgb(47 91 211 / 0.12);
+  --math-highlight: rgb(47 91 211 / 0.08);
   --scan-filter: none;
   --shadow-1: 0 1px 2px rgb(28 31 36 / 0.06), 0 1px 3px rgb(28 31 36 / 0.04);
   --shadow-2: 0 2px 8px rgb(28 31 36 / 0.08);
@@ -266,7 +266,7 @@ There are three layers. M3 `ColorScheme`, `Typography` and `Shapes` cover the st
 // Dark
 val Bg_Dark = Color(0xFF0F1115);       val Surface_Dark = Color(0xFF161A20)
 val Surface2_Dark = Color(0xFF1D222A); val Surface3_Dark = Color(0xFF252B35)
-val Border_Dark = Color(0xFF2E3540);   val BorderStrong_Dark = Color(0xFF3D4552)
+val Border_Dark = Color(0xFF2E3540);   val BorderStrong_Dark = Color(0xFF7C8594)
 val Text_Dark = Color(0xFFE6E8EB);     val Text2_Dark = Color(0xFFA9B0BB)
 val Text3_Dark = Color(0xFF8E949E);    val TextDisabled_Dark = Color(0xFF555D69)
 val Primary_Dark = Color(0xFF8AB4FF);  val OnPrimary_Dark = Color(0xFF0B1A33)
@@ -282,7 +282,7 @@ val Physics_Dark = Color(0xFF7AA7FF);  val Chemistry_Dark = Color(0xFF5FD1A7); v
 // Light
 val Bg_Light = Color(0xFFFAF8F3);      val Surface_Light = Color(0xFFFFFFFF)
 val Surface2_Light = Color(0xFFF3F1EC); val Surface3_Light = Color(0xFFEAE7E0)
-val Border_Light = Color(0xFFDAD6CD);  val BorderStrong_Light = Color(0xFFBFBAB0)
+val Border_Light = Color(0xFFDAD6CD);  val BorderStrong_Light = Color(0xFF7C8594)
 val Text_Light = Color(0xFF1C1F24);    val Text2_Light = Color(0xFF4A5260)
 val Text3_Light = Color(0xFF5B6472);   val TextDisabled_Light = Color(0xFF8E949E)
 val Primary_Light = Color(0xFF2F5BD3); val OnPrimary_Light = Color(0xFFFFFFFF)
@@ -359,12 +359,12 @@ val LightStudyColors = StudyColors(
     success = Success_Light, successContainer = SuccessContainer_Light,
     warning = Warning_Light, warningContainer = WarningContainer_Light, info = Primary_Light,
     physics = Physics_Light, chemistry = Chemistry_Light, maths = Maths_Light,
-    mathInk = Text_Light, mathHighlight = Primary_Light.copy(alpha = 0.12f),
+    mathInk = Text_Light, mathHighlight = Primary_Light.copy(alpha = 0.08f),
     mathAnnotation = Warning_Light, mathBlockBg = Surface2_Light,
     gradeCorrect = Success_Light, gradePartial = Warning_Light, gradeWrong = Error_Light,
     gradeNote = Primary_Light, gradePaper = Color.White,
     srsAgain = Error_Light, srsHard = Warning_Light, srsGood = Primary_Light, srsEasy = Success_Light,
-    palAnswered = Success_Light, palNotAnswered = Error_Light, palMarked = MarkedViolet_Light, palNotVisited = TextDisabled_Light,
+    palAnswered = Success_Light, palNotAnswered = Error_Light, palMarked = MarkedViolet_Light, palNotVisited = BorderStrong_Light,
     voiceListening = Secondary_Light, voiceSpeaking = Primary_Light, voiceThinking = Text3_Light,
     scanDim = 1f,
 )

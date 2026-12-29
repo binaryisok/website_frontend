@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 // WCAG 2.2 AA contrast audit of the Stitch token theme. Text pairs need
-// 4.5:1 (1.4.3) and the focus ring needs 3:1 against adjacent colours
-// (1.4.11). Disabled text is exempt under 1.4.3. Borders are decorative and
-// are reported separately in design-system/design-system.md.
+// 4.5:1 (1.4.3). Non-text indicators need 3:1 against adjacent colours
+// (1.4.11): the focus ring, `border-strong` (the outline of inputs and
+// controls) and the question palette states. Disabled text is exempt under
+// 1.4.3, and `border` is a decorative divider that no control relies on.
 
 type Token = { $value?: string } & Record<string, unknown>;
 const tokens = JSON.parse(readFileSync("design-system/tokens.json", "utf8"));
@@ -30,6 +31,25 @@ function luminance(hex: string) {
     channel(parseInt(hex.slice(i, i + 2), 16)),
   );
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// Composites a #rrggbbaa overlay onto an opaque colour.
+function over(overlay: string, base: string) {
+  assert.match(overlay, /^#[0-9a-f]{8}$/i, overlay + " must be translucent");
+  const alpha = parseInt(overlay.slice(7, 9), 16) / 255;
+  return (
+    "#" +
+    [1, 3, 5]
+      .map((i) => {
+        const [top, bottom] = [overlay, base].map((hex) =>
+          parseInt(hex.slice(i, i + 2), 16),
+        );
+        return Math.round(top * alpha + bottom * (1 - alpha))
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("")
+  );
 }
 
 function contrast(a: string, b: string) {
@@ -80,6 +100,15 @@ const nested = [
   "voice.speaking",
   "voice.thinking",
 ];
+// Non-text indicators that need 3:1 on every surface.
+const indicators = [
+  "focus-ring",
+  "border-strong",
+  "palette-state.answered",
+  "palette-state.not-answered",
+  "palette-state.marked",
+  "palette-state.not-visited",
+];
 
 for (const theme of ["dark", "light"]) {
   const colors = tokens.color[theme];
@@ -95,11 +124,38 @@ for (const theme of ["dark", "light"]) {
     };
     for (const bg of surfaces) {
       for (const fg of [...text, ...nested]) check(fg, bg, 4.5);
-      check("focus-ring", bg, 3);
     }
     for (const [fg, bg] of filled) check(fg, bg, 4.5);
     check("math.ink", "math.block-bg", 4.5);
     check("math.annotation", "math.block-bg", 4.5);
+    assert.deepEqual(failures, []);
+  });
+
+  test(theme + " theme meets WCAG AA non-text contrast", () => {
+    const failures: string[] = [];
+    for (const bg of surfaces)
+      for (const fg of indicators) {
+        const ratio = contrast(color(fg), color(bg));
+        if (ratio < 3)
+          failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)}:1 < 3:1`);
+      }
+    assert.deepEqual(failures, []);
+  });
+
+  test(theme + " math highlight keeps math text at 4.5:1", () => {
+    // Highlighted terms sit in tutor answers, lessons and math blocks.
+    const failures: string[] = [];
+    for (const bg of ["bg", "surface", "surface-2", "math.block-bg"])
+      for (const fg of ["math.ink", "math.annotation"]) {
+        const ratio = contrast(
+          color(fg),
+          over(color("math.highlight"), color(bg)),
+        );
+        if (ratio < 4.5)
+          failures.push(
+            `${fg} on math.highlight over ${bg}: ${ratio.toFixed(2)}:1`,
+          );
+      }
     assert.deepEqual(failures, []);
   });
 }
@@ -111,7 +167,13 @@ test("generated CSS ships the audited token values", () => {
     ["dark", dark],
     ["light", light],
   ] as const) {
-    for (const name of [...surfaces, ...text, ...filled.flat(), "focus-ring"]) {
+    for (const name of [
+      ...surfaces,
+      ...text,
+      ...filled.flat(),
+      "focus-ring",
+      "border-strong",
+    ]) {
       const value = resolve(tokens.color[theme][name].$value).toLowerCase();
       assert.match(
         block,
@@ -126,4 +188,6 @@ test("contrast follows the WCAG relative luminance formula", () => {
   assert.equal(contrast("#000000", "#ffffff"), 21);
   assert.equal(contrast("#777777", "#777777"), 1);
   assert.equal(contrast("#767676", "#ffffff").toFixed(2), "4.54");
+  assert.equal(over("#ffffff80", "#000000"), "#808080");
+  assert.equal(over("#2f5bd300", "#faf8f3"), "#faf8f3");
 });
