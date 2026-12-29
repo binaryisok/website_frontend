@@ -13,19 +13,16 @@ async function generate(name, schema) {
   );
 }
 const paths = Object.entries(spec.paths);
-for (const [name, auth] of [
-  ["accounts", true],
-  ["study", false],
-]) {
+function group(path) {
+  if (path.startsWith("/v1/auth/") || path.startsWith("/v1/account"))
+    return "accounts";
+  if (path.startsWith("/v1/tutor")) return "tutor";
+  return "study";
+}
+for (const name of ["accounts", "tutor", "study"]) {
   await generate(name, {
     ...spec,
-    paths: Object.fromEntries(
-      paths.filter(
-        ([path]) =>
-          (path.startsWith("/v1/auth/") || path.startsWith("/v1/account")) ===
-          auth,
-      ),
-    ),
+    paths: Object.fromEntries(paths.filter(([path]) => group(path) === name)),
   });
 }
 await generate("frames", {
