@@ -108,6 +108,15 @@ export interface paths {
           };
         };
         /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ApiError"];
+          };
+        };
+        /** @description Default Response */
         "4XX": {
           headers: {
             [name: string]: unknown;
@@ -236,6 +245,15 @@ export interface paths {
               /** @enum {string} */
               status: "queued" | "running" | "succeeded" | "failed";
             };
+          };
+        };
+        /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ApiError"];
           };
         };
         /** @description Default Response */
@@ -370,6 +388,15 @@ export interface paths {
               /** @enum {string} */
               status: "queued" | "running" | "succeeded" | "failed";
             };
+          };
+        };
+        /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ApiError"];
           };
         };
         /** @description Default Response */
