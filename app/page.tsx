@@ -35,6 +35,9 @@ export default function Home() {
         <Link className="block underline mb-4" href="/pyq">
           PYQ practice
         </Link>
+        <Link className="block underline mb-4" href="/library">
+          Library
+        </Link>
         <Link className="block underline mb-4" href="/evaluate">
           Evaluate an answer
         </Link>

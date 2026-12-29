@@ -127,6 +127,21 @@
   .option input:checked + span {
     @apply bg-primary text-on-primary;
   }
+  .library [role="tab"] {
+    @apply relative min-h-11 rounded-none border-0 bg-bg px-0 text-label text-text-2;
+  }
+  .library [role="tab"]:enabled:hover {
+    @apply bg-bg text-text;
+  }
+  .library [role="tab"][aria-selected="true"] {
+    @apply text-primary shadow-[inset_0_-2px_0_var(--color-primary)];
+  }
+  .library button.icon {
+    @apply grid size-11 place-items-center rounded-full border-0 bg-bg p-0 text-text-2;
+  }
+  .library button.icon:enabled:hover {
+    @apply bg-surface-2 text-text;
+  }
   .tutor header button[type="submit"] {
     @apply bg-bg text-text-2 hover:underline;
   }
