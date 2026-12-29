@@ -1,0 +1,90 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+test("signup, stream, interrupt, sign out and return", async ({ page }) => {
+  const email = randomUUID() + "@example.org",
+    password = randomUUID();
+  await page.goto("/tutor");
+  await page.getByText("Create an account").click();
+  async function credentials() {
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel(/Password/).fill(password);
+  }
+  await credentials();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole("button", { name: /ball is thrown/ }).click();
+  await expect(page.getByRole("log")).toContainText("At the top");
+  await expect(page.getByRole("log")).toContainText("Answer: 20 m.");
+  await page.getByLabel("Your question").fill("explain momentum");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByText("Stop answer").click();
+  await expect(page.getByRole("log")).toContainText("Stopped");
+  await page.getByText("Sign out").click();
+  await credentials();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByRole("log")).toBeEmpty();
+});
+
+test("dictation can be reviewed and streamed AI speech can be stopped", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "LanguageModel", {
+      value: {
+        availability: async () => "available",
+        create: async () => ({
+          promptStreaming: () =>
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue("First step. ");
+                setTimeout(() => {
+                  controller.enqueue("Second step. ");
+                  controller.close();
+                }, 900);
+              },
+            }),
+          destroy() {},
+        }),
+      },
+    });
+    Object.defineProperty(window, "SpeechRecognition", {
+      value: class {
+        onresult?: (event: unknown) => void;
+        onend?: () => void;
+        start() {
+          this.onresult?.({ results: [[{ transcript: "Explain gravity" }]] });
+          this.onend?.();
+        }
+        abort() {}
+      },
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        speak: (utterance: SpeechSynthesisUtterance) => {
+          document.body.dataset.spoken = utterance.text;
+        },
+        cancel: () => {
+          delete document.body.dataset.spoken;
+        },
+      },
+    });
+  });
+  await page.goto("/auth");
+  await page.getByText("Create an account").click();
+  await page.getByLabel("Email").fill(randomUUID() + "@example.org");
+  await page.getByLabel(/Password/).fill(randomUUID());
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Use on-device AI").check();
+  await page.getByLabel("Read aloud").check();
+  await page.getByText("Dictate", { exact: true }).click();
+  await expect(page.getByLabel("Your question")).toHaveValue("Explain gravity");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-spoken",
+    "First step.",
+  );
+  await page.getByText("Stop audio").click();
+  await expect(page.getByRole("log")).toContainText("Second step.");
+  await expect(page.locator("body")).not.toHaveAttribute("data-spoken", /.+/);
+});

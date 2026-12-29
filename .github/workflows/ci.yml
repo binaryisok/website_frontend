@@ -16,9 +16,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Install Chromium for Playwright
-        run: |
-          export DEBIAN_FRONTEND=noninteractive
-          timeout 420 npx playwright install --with-deps chromium || npx playwright install chromium
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: timeout 420 npx playwright install chromium
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/binaryisok/website_backend/main/openapi.json | cmp contracts/openapi.json -
+          npm run generate
+          git diff --exit-code lib/api/schema.d.ts
       - run: npm test
       - run: sh tests/container.sh

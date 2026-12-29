@@ -22,6 +22,9 @@ export default function Home() {
           </Link>
         ))}
       </div>
+      <Link className="block underline mb-4" href="/tutor">
+        Study tutor →
+      </Link>
       <Link className="block underline mb-4" href="/review">
         My review
       </Link>

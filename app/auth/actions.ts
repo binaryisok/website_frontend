@@ -1,0 +1,74 @@
+"use server";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { session, studyApi } from "../../lib/api/client";
+import type { paths } from "../../lib/api/schema";
+
+async function save(
+  tokens: paths["/v1/auth/login"]["post"]["responses"][200]["content"]["application/json"],
+) {
+  const jar = await cookies();
+  const options = {
+    httpOnly: true,
+    secure: (await headers()).get("x-forwarded-proto") === "https",
+    sameSite: "lax" as const,
+    path: "/",
+  };
+  jar.set("study-access", tokens.access_token, options);
+  jar.set("study-refresh", tokens.refresh_token, options);
+}
+export async function authenticate(_: string, form: FormData) {
+  try {
+    const api = studyApi();
+    const options = {
+      body: {
+        email: String(form.get("email")).trim(),
+        password: String(form.get("password")),
+      },
+    };
+    const result =
+      form.get("mode") === "register"
+        ? await api.POST("/v1/auth/register", options)
+        : await api.POST("/v1/auth/login", options);
+    if (!result.data)
+      return result.error?.message || "Check your email and password.";
+    await save(result.data);
+  } catch {
+    return "Cannot reach the study service. Try again.";
+  }
+  redirect("/tutor");
+}
+async function current() {
+  const jar = await cookies();
+  return session(
+    studyApi(),
+    jar.get("study-access")?.value,
+    jar.get("study-refresh")?.value,
+  );
+}
+export async function checkSession() {
+  try {
+    const active = await current();
+    if (active?.tokens) await save(active.tokens);
+    if (active) return active.user.email;
+  } catch {
+    return null;
+  }
+  redirect("/auth");
+}
+export async function logout() {
+  const jar = await cookies();
+  try {
+    const active = await current();
+    if (active)
+      await studyApi().POST("/v1/auth/logout", {
+        headers: { Authorization: "Bearer " + active.access },
+      });
+  } catch {
+    /* Local sign-out must also work offline. */
+  } finally {
+    jar.delete("study-access");
+    jar.delete("study-refresh");
+  }
+  redirect("/auth");
+}

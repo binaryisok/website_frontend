@@ -6,8 +6,17 @@ export default defineConfig({
     baseURL,
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
-  webServer: {
-    command: "PORT=3100 HOSTNAME=127.0.0.1 npm start",
-    url: baseURL,
-  },
+  webServer: [
+    {
+      command: "sh tests/backend.sh",
+      url: "http://127.0.0.1:3199/v1/health",
+      timeout: 120000,
+      gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
+    },
+    {
+      command:
+        "STUDY_API_URL=http://127.0.0.1:3199 PORT=3100 HOSTNAME=127.0.0.1 npm start",
+      url: baseURL,
+    },
+  ],
 });
