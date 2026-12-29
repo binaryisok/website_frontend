@@ -2,47 +2,34 @@
 
 ## Release status
 
-M0–M2 shipped. Registration includes web age attestation and Stitch tokens are installed. M3 chat now reports reconnect and busy states and restores failed questions. Voice capture handles interruptions and limits, and playback failures preserve text. The server authenticates the tutor socket with HTTP-only session cookies. The Compose journey now covers attested registration through chat, worksheet submission and PDF content verification. The milestone descriptions below record scope.
+The connected registration, tutor and worksheet journey is implemented. The frontend tracks the backend revision in [contracts/revision](../contracts/revision). The build generates the TypeScript API client and socket declarations from that revision and CSS variables from the Stitch export. CI checks the upstream contracts and generated output.
 
-## M0 — build and deployment
+| Area                  | Delivered                                                                                                                                                                        | Verification                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chat                  | Partial answers, ordered event replay, busy and reconnect notices, cancellation and draft recovery                                                                               | Transport and reducer tests, Chromium interruption and truncated response replay                                                                     |
+| Voice                 | Record, send or discard 16 kHz mono PCM, display transcripts, play 24 kHz replies and retain text on playback failure                                                            | PCM and scheduling tests, simulated microphone, permission denial and playback failure in Chromium                                                   |
+| Session               | The Next server authenticates the backend WebSocket. Both session cookies are HTTP-only and secure in production. Browser code receives conversation events and status messages. | Chromium checks cookies, storage, DOM, response bodies and outgoing socket frames. The relay rejects cross-site submissions and browser auth frames. |
+| Worksheet             | One signed-in journey from explicit adult confirmation through chat and a text worksheet to an annotated PDF                                                                     | Playwright parses the download and checks the submitted answer and grading feedback.                                                                 |
+| Release documentation | Reproduction steps and integration boundaries below                                                                                                                              | Formatting and CI                                                                                                                                    |
 
-Commit `chore: bootstrap Next.js app and production checks`. Deliver Next 15 App Router, strict TypeScript, Tailwind, ESLint, Prettier, lockfile, environment example, standalone non-root image and GET /health. CI on every push and PR.
-Files — app/{layout,page}.tsx, app/globals.css, app/health/route.ts, root tool configs, Dockerfile, .github/workflows/ci.yml, tests and e2e.
-Tests — format, lint, typecheck, unit response contract, production build, Chromium home and HTTP health smoke, built image HTTP smoke.
+## Reproduce the release checks
 
-## M1 — guest practice
+Use Node 22, Linux Docker Compose v2 or newer, Git, OpenSSL and Chromium. Run `npm ci`, `npx playwright install chromium` and `npm test`. The suite covers formatting, lint, types, unit and contract checks, production build, Playwright and Lighthouse. Run `sh tests/container.sh` for the non-root production image smoke test.
 
-Commit `feat: add subject practice and worked solutions`. Deliver landing page with subject selection, original single-choice Physics, Chemistry and Mathematics sets, one submission per item, answer feedback with reasoning, progress, final score and retry. Label samples distinctly from PYQs.
-Files — app/page.tsx, app/practice/[subject]/page.tsx, components/Practice.tsx, lib/{questions,practice}.ts.
-Tests — validate IDs, choices and keys, scoring and boundaries, unknown route, keyboard submission, wrong and correct feedback, completion and restart in Chromium.
+After building, run `npx playwright test e2e/study.spec.ts -g "attested signup"` to repeat only the connected worksheet journey. Playwright starts [the integration stack](../deploy/compose.yml) through [tests/backend.sh](../tests/backend.sh), checks the backend contracts, migrates disposable Postgres and cleans up the Compose project on exit. The Next server uses port 3100, the gateway uses 3199 and the model and PDF doubles use 3198.
 
-## M2 — personal review
+The doubles supply deterministic answers and grading and render the submitted HTML with Chromium. Live provider availability, physical microphones and speaker output need separate verification. Worksheet input currently accepts plain text up to 8000 bytes.
 
-Commit `feat: save completed attempts and review missed questions`. Keep completed runs on this browser, show subject results, offer targeted retry of latest misses per subject and clear history. Preserve original progress until retry finishes. Explain storage limits. No account required.
-Files — lib/history.ts, components/{History,Practice}.tsx, app/review/page.tsx, tests/history.test.ts and e2e/review.spec.ts.
-Tests — malformed, obsolete and unavailable storage, subject separation, retry merge, empty and perfect states, reload persistence, retry through resolution and confirmed reset.
+## Milestones
 
-## M3 — connected onboarding and tutor
+- **M0–M2 shipped.** Production checks, guest subject practice, local history and targeted review are available.
+- **M3 connected.** Registration, login, logout, text and voice tutor are available. The session relay at `/tutor/stream` forwards validated turns over `/v1/tutor`. The browser retains the conversation ID and event cursor in memory. A reload starts over. Stop closes the stream. The protocol has no cancel frame, so upstream work may still count toward quota.
+- **M4 partial.** Sample paper practice and scoring are available. Roadmaps, spaced review, searchable papers and resumable timed assessments remain open.
+- **M5 partial.** Text evaluation, annotated PDF download and sharing of sample practice results are available. Generated worksheets, rubric views, job cancellation and scoped share revocation remain open.
 
-Commit `feat: connect accounts and tutor sessions`. Gate on versioned website_backend OpenAPI and socket protocol plus Stitch export. Pin revision, generate client in build, check drift in CI. Apply tokens, implement signup, login, logout, authenticated first question, text streaming, cancellation and voice controls.
-Files — contracts/, scripts/generate, lib/api/, lib/socket/{transport,state,audio}.ts, app/{auth,tutor}/, styles/tokens.css.
-Tests — schema and error envelope fixtures, session expiry, transport reconnect, state ordering, audio buffering and mic denial units, protocol replay and Playwright signup to first answer and chat against disposable backend.
+## Release checks and remaining risks
 
-## M4 — curriculum and question bank
-
-Commit `feat: integrate learning roadmap and paper practice`. Deliver lessons, mastery, spaced review, PYQ filters, search and timed assessments with resume through generated client.
-Files — app/{learn,roadmap,flashcards,pyq,assessments}/, lib/study/, components/math/.
-Tests — scheduling and timer units, pagination and submission contracts, formula accessibility, reload during assessment, Playwright search to graded attempt and lesson completion.
-
-## M5 — grading and distribution
-
-Commit `feat: deliver evaluation viewer worksheets and sharing`. Upload scripts, follow job states, display rubric and feedback, generate worksheets, export PDF and support scoped public links.
-Files — app/{evaluate,worksheets,share}/, lib/jobs/, components/evaluation/, e2e/.
-Tests — job transitions, failures and cancellation, contract validation, access revocation, Playwright evaluation and PDF download with content checks, mobile and keyboard regression across all journeys.
-
-## Release risks
-
-- Contract drift or missing design exports can delay M3. Block dependent integrations until upstream artifacts exist. Never infer payloads or access service databases.
-- Storage can be denied, evicted or shared. Store bounded anonymous answer indexes only, validate on read and allow deletion. Never persist credentials in study data.
-- Browser audio, long jobs and math layout vary by device. Exercise permission failures, interrupted sessions and narrow viewports before release.
-- Keep secrets in environment only. Use disposable test services over versioned HTTP. This frontend owns no database or queue. Split source modules before 600 lines.
+- Keep the socket schemas and OpenAPI document at the same backend revision. The separate `/v1/tutor/ws` protocol is outside this integration. Test any protocol migration against replay, voice and cancellation before switching endpoints.
+- Use HTTPS and disable response buffering for the tutor stream. The browser sends same-origin POSTs. Configure the API and optional socket origin on the Next server.
+- Keep guest practice independent of account credentials. Store bounded answer indexes only and handle unavailable storage.
+- For M4, cover scheduling, timer boundaries, accessible formula rendering and reload during an assessment. For M5, cover cancellation, failure recovery, share revocation and keyboard use on narrow screens.
