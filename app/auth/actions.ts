@@ -77,6 +77,15 @@ export async function checkSession() {
   }
   redirect("/auth");
 }
+export async function accountProfile() {
+  try {
+    const active = await activeSession();
+    if (active) return { email: active.user.email, plan: active.user.plan };
+  } catch {
+    return null;
+  }
+  redirect("/auth");
+}
 export async function logout() {
   const jar = await cookies();
   try {

@@ -38,7 +38,7 @@ test("export, delete, blocked sign-in and restore", async ({
   }
   async function download() {
     const file = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export data" }).click();
+    await page.getByRole("button", { name: /^Export (my )?data$/ }).click();
     const result = await file;
     expect(result.suggestedFilename()).toBe("account.json");
     const exported = await readFile(await result.path(), "utf8");
@@ -64,11 +64,13 @@ test("export, delete, blocked sign-in and restore", async ({
   await page.goto("/");
   await page.getByText("Account settings").click();
   expect((await download()).pending_deletion).toBe(false);
-  await page.getByLabel("Confirm password").fill(randomUUID());
-  await page.getByText("Request deletion").click();
-  await expect(page.locator("form").getByRole("alert")).toBeVisible();
-  await page.getByLabel("Confirm password").fill(password);
-  await page.getByText("Request deletion").click();
+  await page.getByRole("button", { name: "Delete account" }).click();
+  const confirm = page.getByRole("dialog");
+  await confirm.getByLabel("Confirm password").fill(randomUUID());
+  await confirm.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(confirm.getByRole("alert")).toBeVisible();
+  await confirm.getByLabel("Confirm password").fill(password);
+  await confirm.getByRole("button", { name: "Confirm delete" }).click();
   const blocked = page.getByText("Account scheduled for deletion");
   await expect(blocked).toBeVisible();
   expect(

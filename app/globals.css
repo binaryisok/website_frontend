@@ -155,6 +155,21 @@
   .learn button.primary:enabled:hover {
     @apply bg-primary underline;
   }
+  .account button.row {
+    @apply flex w-full items-center justify-between gap-4 rounded-none border-0 bg-surface p-4 text-left text-body font-normal text-text;
+  }
+  .account button.row:enabled:hover {
+    @apply bg-surface-2 no-underline;
+  }
+  .account button.danger {
+    @apply border-error bg-surface text-error;
+  }
+  .account button.danger:enabled:hover {
+    @apply bg-error-container no-underline;
+  }
+  .account dialog::backdrop {
+    background: var(--color-scrim);
+  }
   .tutor header button[type="submit"] {
     @apply bg-bg text-text-2 hover:underline;
   }

@@ -1,0 +1,206 @@
+"use client";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { accountProfile, logout, requestDeletion } from "../app/auth/actions";
+import { initials, planLabel, type Plan } from "../lib/account";
+
+type Profile = { email: string; plan: Plan };
+const card = "overflow-hidden rounded-md border border-border bg-surface";
+const group = "m-0 px-1 text-label text-text-2";
+
+function Group({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <h2 id={id} className={group}>
+        {title}
+      </h2>
+      <div className={card}>{children}</div>
+    </section>
+  );
+}
+
+function DeleteAccount() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [error, action, pending] = useActionState(requestDeletion, "");
+  return (
+    <section
+      aria-labelledby="delete-title"
+      className="flex flex-col gap-3 rounded-md border border-error bg-surface p-4"
+    >
+      <h2 id="delete-title" className="m-0 text-title-sm text-error">
+        Delete account
+      </h2>
+      <p className="text-body-sm text-text-2">
+        Permanently removes your progress. Export your data first. You will
+        confirm with your password.
+      </p>
+      <button
+        type="button"
+        className="danger self-start"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        Delete account
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-help"
+        className="w-full max-w-md rounded-lg border border-border bg-surface-2 p-5 text-text"
+      >
+        <form action={action} className="flex flex-col gap-4">
+          <h2 id="confirm-title" className="m-0 text-title-sm text-error">
+            Confirm account deletion
+          </h2>
+          <p id="confirm-help" className="text-body-sm text-text-2">
+            This signs you out on all devices. You have 30 days to restore your
+            account before permanent deletion.
+          </p>
+          <label className="flex flex-col gap-1 text-label text-text-2">
+            Confirm password
+            <input
+              className="panel w-full text-body text-text"
+              type="password"
+              autoComplete="current-password"
+              required
+              name="password"
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => dialog.current?.close()}>
+              Cancel
+            </button>
+            <button type="submit" className="danger" disabled={pending}>
+              {pending ? "Requesting deletion…" : "Confirm delete"}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  );
+}
+
+export default function Account() {
+  const [profile, setProfile] = useState<Profile | null>();
+  useEffect(() => {
+    void accountProfile().then(setProfile);
+  }, []);
+  return (
+    <main className="account mx-auto flex max-w-2xl flex-col gap-6 px-4">
+      <header className="flex items-center gap-3">
+        <Link
+          href="/"
+          aria-label="Back to study desk"
+          className="grid size-11 place-items-center rounded-full text-text hover:bg-surface-2"
+        >
+          <svg
+            aria-hidden
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 12H5m6-6-6 6 6 6" />
+          </svg>
+        </Link>
+        <h1 className="m-0 text-title-lg text-text">Account</h1>
+      </header>
+      {profile ? (
+        <>
+          <section
+            aria-labelledby="profile-email"
+            className="flex items-center gap-4 rounded-md border border-border bg-surface p-4"
+          >
+            <span
+              aria-hidden
+              className="grid size-12 shrink-0 place-items-center rounded-full border border-border bg-surface-2 text-title-sm text-primary"
+            >
+              {initials(profile.email)}
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="profile-email"
+                className="m-0 break-all text-title-sm text-text"
+              >
+                {profile.email}
+              </h2>
+              <p className="text-body-sm text-text-2">
+                {planLabel(profile.plan)}
+              </p>
+            </div>
+          </section>
+          <Group id="sign-in" title="Sign-in">
+            <div className="flex flex-col gap-0.5 p-4">
+              <span className="text-label text-text-2">Email</span>
+              <span className="break-all text-body text-text">
+                {profile.email}
+              </span>
+            </div>
+          </Group>
+          <Group id="data" title="Data">
+            <form action="/settings/export" method="get">
+              <button
+                type="submit"
+                className="row"
+                aria-labelledby="export-label"
+                aria-describedby="export-help"
+              >
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span id="export-label">Export my data</span>
+                  <span id="export-help" className="text-body-sm text-text-2">
+                    Account and study data as a JSON file
+                  </span>
+                </span>
+                <svg
+                  aria-hidden
+                  className="shrink-0 text-text-2"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+                </svg>
+              </button>
+            </form>
+          </Group>
+          <Group id="session" title="Session">
+            <form action={logout}>
+              <button type="submit" className="row">
+                Sign out
+              </button>
+            </form>
+          </Group>
+          <DeleteAccount />
+          <Link className="text-label" href="/retention">
+            Retention notice
+          </Link>
+        </>
+      ) : (
+        <p role={profile === null ? "alert" : "status"}>
+          {profile === null
+            ? "Service unavailable. Please try again."
+            : "Checking session…"}
+        </p>
+      )}
+    </main>
+  );
+}

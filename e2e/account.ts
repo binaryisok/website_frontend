@@ -9,6 +9,7 @@ export async function signup(page: Page) {
   await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(email)).toBeVisible();
+  return email;
 }
 // Simulated microphone and playback probe for voice journeys.
 export async function microphone(page: Page) {
