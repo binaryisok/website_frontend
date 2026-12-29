@@ -1,3 +1,5 @@
+import Ajv from "ajv";
+import standalone from "ajv/dist/standalone/index.js";
 import { readFile, writeFile } from "node:fs/promises";
 import openapiTS, { astToString } from "openapi-typescript";
 const read = async (name) =>
@@ -68,4 +70,11 @@ await writeFile(
 }
 [data-theme="light"] { ${theme("light")} }
 `,
+);
+
+// Compile before bundling so the browser never needs unsafe-eval.
+const ajv = new Ajv({ code: { source: true } });
+await writeFile(
+  "lib/api/server-validator.cjs",
+  standalone(ajv, ajv.compile(await read("tutor/server"))),
 );

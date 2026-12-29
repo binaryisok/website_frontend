@@ -1,5 +1,4 @@
-import Ajv from "ajv";
-import schema from "../../contracts/tutor/server.json";
+import validate from "../api/server-validator.cjs";
 import type { components } from "../api/frames";
 
 // Reopen the socket only. The protocol layer handles authentication and replay.
@@ -58,7 +57,9 @@ type Client = components["schemas"]["Client"];
 type Server = components["schemas"]["Server"];
 export type RequestTurn = Exclude<Client, { type: "auth" }>;
 export type Output = Extract<Server, { event_id: number }>;
-const valid = new Ajv().compile<Server>(schema);
+function valid(value: unknown): value is Server {
+  return validate(value);
+}
 
 export function streamTurn(
   url: string,

@@ -8,3 +8,4 @@ AGENTS.md
 contracts/openapi.json
 contracts/tutor
 design-system
+lib/api/server-validator.cjs

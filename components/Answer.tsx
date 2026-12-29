@@ -1,4 +1,5 @@
-import { memo } from "react";
+"use client";
+import { memo, useRef, useEffect } from "react";
 import katex from "katex";
 import "katex/contrib/mhchem";
 
@@ -12,20 +13,35 @@ export const Answer = memo(function Answer({ text }: { text: string }) {
           if (i % 2 === 0 || part.length > 4096) return part;
           const displayMode = part.startsWith("$$") || part.startsWith("\\[");
           const width = displayMode || part.startsWith("\\") ? 2 : 1;
-          try {
-            const html = katex.renderToString(part.slice(width, -width), {
-              displayMode,
-              trust: false,
-              strict: "ignore",
-              maxSize: 20,
-              maxExpand: 500,
-              output: "htmlAndMathml",
-            });
-            return <span key={i} dangerouslySetInnerHTML={{ __html: html }} />;
-          } catch {
-            return part;
-          }
+          return <Formula key={i} {...{ part, width, displayMode }} />;
         })}
     </>
   );
 });
+function Formula({
+  part,
+  width,
+  displayMode,
+}: {
+  part: string;
+  width: number;
+  displayMode: boolean;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const node = ref.current!;
+    try {
+      katex.render(part.slice(width, -width), node, {
+        displayMode,
+        trust: false,
+        strict: "error",
+        maxSize: 20,
+        maxExpand: 500,
+        output: "htmlAndMathml",
+      });
+    } catch {
+      node.textContent = part;
+    }
+  }, [part, width, displayMode]);
+  return <span ref={ref} />;
+}

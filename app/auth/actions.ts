@@ -1,5 +1,5 @@
 "use server";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { session, studyApi } from "../../lib/api/client";
 import type { paths } from "../../lib/api/schema";
@@ -10,7 +10,7 @@ async function save(
   const jar = await cookies();
   const options = {
     httpOnly: true,
-    secure: (await headers()).get("x-forwarded-proto") === "https",
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
   };

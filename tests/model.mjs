@@ -76,6 +76,14 @@ server.on("connection", (socket) => {
       send("done");
       return;
     }
+    if (frame.text === "markup test") {
+      send(
+        "delta",
+        String.raw`<img src=x onerror=alert(1)> $\href{javascript:alert(1)}{link}$ $\includegraphics{x}$ $x^2$`,
+      );
+      send("done");
+      return;
+    }
     const ball = frame.text.includes("ball is thrown");
     send("delta", ball ? "At the top, $v = 0$. " : "First step. ");
     setTimeout(() => {
