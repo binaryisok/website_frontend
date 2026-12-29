@@ -1,5 +1,7 @@
+import { routeMetadata } from "../../lib/metadata";
 import Link from "next/link";
 import { Retention } from "../../components/Retention";
+export const metadata = routeMetadata("/retention");
 export default function Notice() {
   return (
     <main className="mx-auto max-w-xl space-y-5 leading-relaxed">

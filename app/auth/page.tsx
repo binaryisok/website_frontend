@@ -1,5 +1,7 @@
+import { routeMetadata } from "../../lib/metadata";
 import { cookies } from "next/headers";
 import Auth from "./Auth";
+export const metadata = routeMetadata("/auth");
 export default async function Page({
   searchParams,
 }: {

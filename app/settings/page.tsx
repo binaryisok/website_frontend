@@ -1,5 +1,6 @@
+import { routeMetadata } from "../../lib/metadata";
 import Account from "../../components/Account";
-export const metadata = { title: "Account · JEE Practice" };
+export const metadata = routeMetadata("/settings");
 export default function Page() {
   return <Account />;
 }

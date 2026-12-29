@@ -1,5 +1,7 @@
+import { routeMetadata } from "../lib/metadata";
 import Link from "next/link";
 import { sets } from "../lib/questions";
+export const metadata = routeMetadata("/");
 export default function Home() {
   return (
     <>

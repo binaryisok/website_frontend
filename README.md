@@ -12,6 +12,13 @@ Run `npm test` for formatting, lint, types, unit tests, production build and bro
 Run `sh tests/container.sh` with Docker for the production image smoke test.
 The public GET /health endpoint reports process readiness. No credentials are required.
 
+## Page metadata
+
+Each route sets its title, description, Open Graph and Twitter card tags from `lib/metadata.ts`.
+Set STUDY_SITE_URL to the public origin (for example https://jee.example.org) on the Next server
+to add canonical links and og:url. Without it, or with a value that is not a plain http or https
+origin, those absolute URLs are omitted. Signed-in pages and share pages are marked noindex.
+
 ## Accounts and tutor
 
 Set STUDY_API_URL to the backend origin on the Next server (default http://127.0.0.1:3001).

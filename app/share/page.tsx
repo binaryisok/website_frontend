@@ -1,6 +1,8 @@
+import { routeMetadata } from "../../lib/metadata";
 import { notFound } from "next/navigation";
 import { Paper } from "../../components/Paper";
 import { quiz } from "../../lib/pyq";
+export const metadata = routeMetadata("/share");
 export default async function Share({
   searchParams,
 }: {

@@ -3,7 +3,10 @@ import "@fontsource-variable/inter";
 import "../styles/tokens.css";
 import "katex/dist/katex.min.css";
 import "./globals.css";
-export const metadata = { title: "JEE Practice" };
+import { rootMetadata } from "../lib/metadata";
+export function generateMetadata() {
+  return rootMetadata();
+}
 export default async function Layout({
   children,
 }: {
