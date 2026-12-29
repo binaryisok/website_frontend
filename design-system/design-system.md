@@ -24,35 +24,39 @@ Source of truth: [`../tokens.json`](../tokens.json). This document explains the 
 | `border-strong` | `#3D4552` | `#BFBAB0` | Inputs, focused containers |
 | `text` | `#E6E8EB` | `#1C1F24` | Primary text and math ink |
 | `text-2` | `#A9B0BB` | `#4A5260` | Secondary text, metadata |
-| `text-3` | `#7C8594` | `#5B6472` | Hints and placeholders only; never body copy |
+| `text-3` | `#8E949E` | `#5B6472` | Hints and placeholders only; never body copy |
 | `primary` / `on-primary` | `#8AB4FF` / `#0B1A33` | `#2F5BD3` / `#FFFFFF` | Main action, links, selection, tutor "speaking" |
-| `secondary` / `on-secondary` | `#5FD4C4` / `#06302B` | `#0F7F73` / `#FFFFFF` | Secondary emphasis, voice "listening" |
-| `success` | `#6FCF97` | `#1E7F4F` | Correct, mastered, answered |
-| `warning` | `#F2C46D` | `#9A6700` | Partial credit, "hard", due soon |
-| `error` | `#FF8A80` | `#C2362B` | Wrong, deductions, destructive actions |
+| `secondary` / `on-secondary` | `#5FD4C4` / `#06302B` | `#0E7368` / `#FFFFFF` | Secondary emphasis, voice "listening" |
+| `success` | `#6FCF97` | `#1C7549` | Correct, mastered, answered |
+| `warning` | `#F2C46D` | `#8C5D00` | Partial credit, "hard", due soon |
+| `error` | `#FF8A80` | `#BC342A` | Wrong, deductions, destructive actions |
 
 Each status color has a `*-container` tint for backgrounds (for example a deduction row uses `error-container` with `error` text).
 
 ### Measured contrast (WCAG 2.x)
 
+Ranges are the lowest and highest ratio across `bg`, `surface`, `surface-2` and `surface-3`. `tests/contrast.test.ts` recomputes every pair from `tokens.json` and fails below 4.5:1 for text or 3:1 for the focus ring.
+
 | Pair | Dark | Light |
 |---|---|---|
-| text on bg | 15.4:1 | 15.6:1 |
-| text-2 on bg | 8.7:1 | 7.4:1 |
-| text-3 on surface | 4.7:1 | 6.0:1 |
-| primary on surface | 8.4:1 | 5.9:1 |
-| on-primary on primary | 8.3:1 | 5.9:1 |
-| success / warning / error on surface | 9.2 / 10.7 / 7.7 | 5.0 / 4.9 / 5.5 |
-| subject colors on surface | 7.3 to 9.3 | 4.9 to 6.1 |
+| text on surfaces | 11.6 to 15.4 | 13.4 to 16.5 |
+| text-2 on surfaces | 6.5 to 8.7 | 6.4 to 7.9 |
+| text-3 on surfaces | 4.7 to 6.2 | 4.8 to 6.0 |
+| primary on surfaces | 6.8 to 9.0 | 4.8 to 5.9 |
+| secondary / success / warning / error on surfaces | 6.2 to 11.6 | 4.6 to 5.7 |
+| subject colors on surfaces | 6.0 to 10.0 | 4.5 to 6.1 |
+| on-primary / on-secondary / on-error on their fill | 8.3 / 8.0 / 7.5 | 5.9 / 5.7 / 5.7 |
+| status text on its `*-container` | 7.1 to 9.2 | 4.8 to 5.0 |
+| focus-ring on surfaces (3:1 needed) | 6.8 to 9.0 | 4.8 to 5.9 |
 
-All text pairs pass AA (4.5:1). Primary text in dark mode sits near 15:1 on purpose. Pure white on black (21:1) causes halation for astigmatic readers during long sessions.
+All text pairs pass AA (4.5:1). The audit on 29 December 2026 found dark `text-3` at 3.8:1 on `surface-3` and the light secondary, success, warning, error and Chemistry colors between 3.9:1 and 4.4:1 on `surface-2`, `surface-3` and their containers. Dark `text-3` now uses `neutral.400` and those light colors are darker by about 8% luminance. `text-disabled` (2.1 to 3.1) is exempt as inactive UI and must not carry information. `border` (1.2 to 1.5) and `border-strong` (1.5 to 2.0) are below the 3:1 non-text contrast of WCAG 1.4.11, so an input or control must not rely on its border alone to be found. Primary text in dark mode sits near 15:1 on purpose. Pure white on black (21:1) causes halation for astigmatic readers during long sessions.
 
 ### Subject colors
 
 | Subject | Dark | Light |
 |---|---|---|
 | Physics | `#7AA7FF` | `#2B5FD9` |
-| Chemistry | `#5FD1A7` | `#17805E` |
+| Chemistry | `#5FD1A7` | `#157455` |
 | Mathematics | `#C59BFF` | `#7A3FD1` |
 
 Use subject colors only for small identifiers: chips, a 3px leading bar on cards, progress fills, mastery rings, roadmap node rings. Never use them for large fills or body text. Always show the subject name next to the color, since Physics blue sits close to `primary`.

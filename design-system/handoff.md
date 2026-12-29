@@ -46,7 +46,7 @@ Theme switching works through CSS variables on `<html data-theme="dark|light">`.
   --color-border-strong: 61 69 82;    /* #3D4552 */
   --color-text: 230 232 235;          /* #E6E8EB */
   --color-text-2: 169 176 187;        /* #A9B0BB */
-  --color-text-3: 124 133 148;        /* #7C8594 */
+  --color-text-3: 142 148 158;        /* #8E949E */
   --color-text-disabled: 85 93 105;   /* #555D69 */
   --color-primary: 138 180 255;       /* #8AB4FF */
   --color-on-primary: 11 26 51;       /* #0B1A33 */
@@ -102,26 +102,26 @@ Theme switching works through CSS variables on `<html data-theme="dark|light">`.
   --color-on-primary: 255 255 255;
   --color-primary-container: 232 239 253;   /* #E8EFFD */
   --color-on-primary-container: 36 73 176;  /* #2449B0 */
-  --color-secondary: 15 127 115;      /* #0F7F73 */
+  --color-secondary: 14 115 104;      /* #0E7368 */
   --color-on-secondary: 255 255 255;
   --color-secondary-container: 226 244 241; /* #E2F4F1 */
-  --color-success: 30 127 79;         /* #1E7F4F */
+  --color-success: 28 117 73;         /* #1C7549 */
   --color-success-container: 227 243 234;   /* #E3F3EA */
-  --color-warning: 154 103 0;         /* #9A6700 */
+  --color-warning: 140 93 0;          /* #8C5D00 */
   --color-warning-container: 251 240 217;   /* #FBF0D9 */
-  --color-error: 194 54 43;           /* #C2362B */
+  --color-error: 188 52 42;           /* #BC342A */
   --color-on-error: 255 255 255;
   --color-error-container: 251 230 227;     /* #FBE6E3 */
   --color-info: 47 91 211;
   --color-focus: 47 91 211;
   --color-physics: 43 95 217;         /* #2B5FD9 */
-  --color-chemistry: 23 128 94;       /* #17805E */
+  --color-chemistry: 21 116 85;       /* #157455 */
   --color-maths: 122 63 209;          /* #7A3FD1 */
-  --pal-answered: 30 127 79;
-  --pal-not-answered: 194 54 43;
+  --pal-answered: 28 117 73;
+  --pal-not-answered: 188 52 42;
   --pal-marked: 122 63 209;
   --pal-not-visited: 142 148 158;
-  --voice-listening: 15 127 115;
+  --voice-listening: 14 115 104;
   --voice-speaking: 47 91 211;
   --voice-thinking: 91 100 114;
   --grade-paper: 255 255 255;
@@ -268,7 +268,7 @@ val Bg_Dark = Color(0xFF0F1115);       val Surface_Dark = Color(0xFF161A20)
 val Surface2_Dark = Color(0xFF1D222A); val Surface3_Dark = Color(0xFF252B35)
 val Border_Dark = Color(0xFF2E3540);   val BorderStrong_Dark = Color(0xFF3D4552)
 val Text_Dark = Color(0xFFE6E8EB);     val Text2_Dark = Color(0xFFA9B0BB)
-val Text3_Dark = Color(0xFF7C8594);    val TextDisabled_Dark = Color(0xFF555D69)
+val Text3_Dark = Color(0xFF8E949E);    val TextDisabled_Dark = Color(0xFF555D69)
 val Primary_Dark = Color(0xFF8AB4FF);  val OnPrimary_Dark = Color(0xFF0B1A33)
 val PrimaryContainer_Dark = Color(0xFF1A2742); val OnPrimaryContainer_Dark = Color(0xFFB9D1FF)
 val Secondary_Dark = Color(0xFF5FD4C4); val OnSecondary_Dark = Color(0xFF06302B)
@@ -287,13 +287,13 @@ val Text_Light = Color(0xFF1C1F24);    val Text2_Light = Color(0xFF4A5260)
 val Text3_Light = Color(0xFF5B6472);   val TextDisabled_Light = Color(0xFF8E949E)
 val Primary_Light = Color(0xFF2F5BD3); val OnPrimary_Light = Color(0xFFFFFFFF)
 val PrimaryContainer_Light = Color(0xFFE8EFFD); val OnPrimaryContainer_Light = Color(0xFF2449B0)
-val Secondary_Light = Color(0xFF0F7F73); val OnSecondary_Light = Color(0xFFFFFFFF)
+val Secondary_Light = Color(0xFF0E7368); val OnSecondary_Light = Color(0xFFFFFFFF)
 val SecondaryContainer_Light = Color(0xFFE2F4F1)
-val Success_Light = Color(0xFF1E7F4F); val SuccessContainer_Light = Color(0xFFE3F3EA)
-val Warning_Light = Color(0xFF9A6700); val WarningContainer_Light = Color(0xFFFBF0D9)
-val Error_Light = Color(0xFFC2362B);   val OnError_Light = Color(0xFFFFFFFF)
+val Success_Light = Color(0xFF1C7549); val SuccessContainer_Light = Color(0xFFE3F3EA)
+val Warning_Light = Color(0xFF8C5D00); val WarningContainer_Light = Color(0xFFFBF0D9)
+val Error_Light = Color(0xFFBC342A);   val OnError_Light = Color(0xFFFFFFFF)
 val ErrorContainer_Light = Color(0xFFFBE6E3)
-val Physics_Light = Color(0xFF2B5FD9); val Chemistry_Light = Color(0xFF17805E); val Maths_Light = Color(0xFF7A3FD1)
+val Physics_Light = Color(0xFF2B5FD9); val Chemistry_Light = Color(0xFF157455); val Maths_Light = Color(0xFF7A3FD1)
 val MarkedViolet_Light = Color(0xFF7A3FD1)
 ```
 
