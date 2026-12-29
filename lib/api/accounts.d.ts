@@ -22,7 +22,10 @@ export interface paths {
             /** Format: email */
             email: string;
             password: string;
-            /** @enum {boolean} */
+            /**
+             * @description Required explicit confirmation that the registrant is 18 or older. Missing or invalid attestation or client_surface returns 422.
+             * @enum {boolean}
+             */
             age_attested: true;
             /** @enum {string} */
             client_surface: "web" | "android";
@@ -39,6 +42,15 @@ export interface paths {
             "application/json": {
               accepted: boolean;
             };
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ApiError"];
           };
         };
         /** @description Default Response */
@@ -327,6 +339,15 @@ export interface paths {
               access_token: string;
               refresh_token: string;
             };
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ApiError"];
           };
         };
         /** @description Default Response */
