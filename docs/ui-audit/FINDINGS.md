@@ -2,6 +2,29 @@
 
 Audited on 30 December 2026 at frontend `65837fa` against backend `6c2d32a` (the pin in `contracts/revision`). The stack was started with `deploy/platform/run.sh` from that backend revision, using the same harness setup as `tests/platform.sh` and `KEEP_STACK=1`. The platform smoke test passed before and after the audit. Chromium 154 ran headless at 1280×800.
 
+## Round two
+
+Re-walked on 31 December 2026 at frontend `ccdf839` against the same backend pin `6c2d32a`. The stack was started with `deploy/platform/run.sh` from that revision with `E2E_NO_BUILD=1` and `KEEP_STACK=1`, reusing the images already built on the host, because the data disk had 450 MB free. The backend smoke checks in `e2e.sh` all passed. The frontend container held an older image, so it was stopped and the production build of `ccdf839` (`next build`, standalone server) served port 13000 with `STUDY_API_URL` and `STUDY_SOCKET_ORIGIN` set to the gateway on port 18080. `PLATFORM_URL=http://127.0.0.1:13000 npx playwright test e2e/worksheet.spec.ts` passed against that server. System Chromium ran headless at 1280×800.
+
+The screenshots in [web/](web/) are from this round. 15 of 17 steps passed. Step 11 passes now that F4 is fixed. Steps 10 (F2) and 14 (F5) still fail, as the first round predicted. The only console error was the `/favicon.ico` 404 (F10). Commit `67ef000` (inline worksheet validation, step progress and PDF retry) landed on main after this walk, so `11-worksheet-form.png` to `13-worksheet-pdf-ready.png` predate it. Its diff keeps the field styling and the Download worksheet PDF chip that F8 describes. The fake-llm log again shows `POST /v1/audio/transcriptions` answered with 404.
+
+| ID  | Round one | Round two                                                                                                                                                                                       |
+| --- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | Open      | Fixed, confirmed: in `04-register-without-attestation.png` the hovered Create account keeps its dark label on the primary background, underlined.                                               |
+| F2  | Blocked   | Still blocked in website_backend: the status reads "Voice provider failed. Retry the upload, record again or type your question."                                                               |
+| F3  | Open      | Fixed, confirmed: in `10-voice-reply.png` the failed voice turn reads "Not finished" with the error, and no "Stopped".                                                                          |
+| F4  | Open      | Fixed, confirmed: in `10-voice-reply.png` the PYQ practice, Create worksheet and Evaluate worksheet links show after the failed turn, and step 11 opens the worksheet form from the link.       |
+| F5  | Open      | Open: `14-back-to-tutor.png` shows an empty tutor after Back to tutor.                                                                                                                          |
+| F6  | Open      | Open: `05-attest-checked.png` still shows the native bubble over Create account after the box is checked.                                                                                       |
+| F7  | Open      | Open: `09-voice-recording.png` still shows the grey and green browser `<progress>` bar.                                                                                                         |
+| F8  | Open      | Open: `11-worksheet-form.png` and `13-worksheet-pdf-ready.png` are unchanged: square borderless fields, no underline on Back to tutor, no bottom navigation, small Download worksheet PDF chip. |
+| F9  | Open      | Open: `06-registered.png`, Read aloud checkbox still sits above the label baseline.                                                                                                             |
+| F10 | Open      | Open: `/favicon.ico` still returns 404.                                                                                                                                                         |
+| F11 | Open      | Open: the account dot is still amber.                                                                                                                                                           |
+| F12 | Open      | Open: `01-landing.png` now links Library, Tests, Learn and Account settings, but still has no Sign in or Create account link.                                                                   |
+| F13 | New       | Open, see below.                                                                                                                                                                                |
+| F14 | New       | Open, see below.                                                                                                                                                                                |
+
 Every step has a full-page screenshot in [web/](web/). File names are `NN-step.png` in walk order.
 
 ## How to repeat
@@ -9,9 +32,11 @@ Every step has a full-page screenshot in [web/](web/). File names are `NN-step.p
 1. Start the platform stack as in `tests/platform.sh`, but keep it running (`KEEP_STACK=1`), so the frontend is served on `http://127.0.0.1:13000`.
 2. Run `npx playwright test -c playwright.audit.config.ts`. Set `CHROMIUM_PATH` to use a system Chromium and `PLATFORM_URL` for another host.
 
-The spec in `e2e/audit/flows.audit.ts` walks the steps below, overwrites the screenshots and writes the failed expectations, console errors and responses with status 400 or higher to `test-results/ui-audit/observations.json`. A failed step is recorded as a soft failure so the remaining steps still run. While F2 and F5 are open, the run ends with failures in steps 10 and 14. Step 11 should pass now that F4 is fixed; this has not been rerun on the platform stack.
+The spec in `e2e/audit/flows.audit.ts` walks the steps below, overwrites the screenshots and writes the failed expectations, console errors and responses with status 400 or higher to `test-results/ui-audit/observations.json`. A failed step is recorded as a soft failure so the remaining steps still run. While F2 and F5 are open, the run ends with failures in steps 10 and 14. Step 11 passed in round two.
 
 ## Steps walked
+
+Results are from round two. Round one failed step 11 as well (F4).
 
 | Step | Screenshot                            | Result                                                                             |
 | ---- | ------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -24,8 +49,8 @@ The spec in `e2e/audit/flows.audit.ts` walks the steps below, overwrites the scr
 | 7    | `07-tutor-text-question.png`          | Pass                                                                               |
 | 8    | `08-tutor-text-answer.png`            | Pass: "Step 1: 2 + 2 = 4." streamed                                                |
 | 9    | `09-voice-recording.png`              | Pass: the simulated microphone records and the timer runs. See F7                  |
-| 10   | `10-voice-reply.png`                  | **Fail**, F2 and F3                                                                |
-| 11   | `11-worksheet-form.png`               | **Fail**: no Create worksheet link after the failed voice turn, F4; opened by URL  |
+| 10   | `10-voice-reply.png`                  | **Fail**, F2. Shown as Not finished with Retry upload (F3 fixed). See F13, F14     |
+| 11   | `11-worksheet-form.png`               | Pass: opened from Create worksheet after the failed voice turn (F4 fixed)          |
 | 12   | `12-worksheet-questions.png`          | Pass: 2 optics questions                                                           |
 | 13   | `13-worksheet-pdf-ready.png`          | Pass: `worksheet.pdf` downloaded. Its text holds both questions and the answer key |
 | 14   | `14-back-to-tutor.png`                | **Fail**: the conversation is gone, F5                                             |
@@ -55,3 +80,5 @@ The three highest-ranked defects that this repository can fix are F1, F3 and F4.
 | F10 | Open                      | Low      | `01-landing.png`                                      | Pages load without console errors.                                                                                         | Every page requests `/favicon.ico` and gets 404, which logs a console error. The app has no icon.                                                                                                                                                                                                                                                                                                                                                             |
 | F11 | Open                      | Low      | `06-registered.png`                                   | The dot before the account email shows connection state, or it is neutral.                                                 | `app/tutor/page.tsx` always colours the dot `text-warning` (amber), so a healthy session looks like a warning.                                                                                                                                                                                                                                                                                                                                                |
 | F12 | Open                      | Low      | `01-landing.png`                                      | The landing page links to sign-in or registration.                                                                         | The only route to `/auth` is "Study tutor →". The page has no Sign in or Create account link.                                                                                                                                                                                                                                                                                                                                                                 |
+| F13 | Open                      | Low      | `10-voice-reply.png`                                  | The Retry upload and Discard recording buttons are spaced like the other tutor controls.                                   | The two buttons touch with no gap. In `app/tutor/page.tsx` they render in a fragment directly under the status region, outside the flex row with gaps that holds Send, Dictate and Record voice.                                                                                                                                                                                                                                                              |
+| F14 | Open                      | Low      | `10-voice-reply.png`                                  | A failed turn with no answer text starts with its status.                                                                  | The answer bubble starts with "· Not finished": `components/TutorLog.tsx` always prefixes the status with " · ", which reads as a stray dot when the answer is empty. The same error text also appears twice, in the bubble and in the status line below the controls.                                                                                                                                                                                        |
