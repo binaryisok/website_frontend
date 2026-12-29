@@ -21,6 +21,37 @@ async function holdFirstTurn(page: Page) {
   };
 }
 
+// True for each CSS property of `selector` that resolves to its token variable.
+async function tokens(
+  page: Page,
+  selector: string,
+  expected: Record<string, string>,
+) {
+  return page.evaluate(
+    ([selector, expected]) => {
+      const root = getComputedStyle(document.documentElement);
+      const style = getComputedStyle(document.querySelector(selector)!);
+      const resolve = (name: string) => {
+        const probe = document.createElement("i");
+        probe.style.color = root.getPropertyValue(name);
+        document.body.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      };
+      return Object.fromEntries(
+        Object.entries(expected).map(([property, name]) => [
+          property,
+          style.getPropertyValue(property) === resolve(name),
+        ]),
+      );
+    },
+    [selector, expected] as const,
+  );
+}
+const allTrue = (map: Record<string, string>) =>
+  Object.fromEntries(Object.keys(map).map((key) => [key, true]));
+
 async function ask(page: Page, question: string) {
   await page.getByLabel("Your question").fill(question);
   await page.getByRole("button", { name: "Send" }).click();
@@ -31,6 +62,20 @@ test("empty state shows until the first question", async ({ page }) => {
   const empty = page.getByText("No questions yet.");
   await expect(empty).toBeVisible();
   await expect(page.getByRole("log")).toBeEmpty();
+  // Stitch 02-tutor-chat: a titled message card on the token surface.
+  const card = page.locator('[data-state="empty"]');
+  await expect(
+    card.getByRole("heading", { name: "Ask your first question", level: 2 }),
+  ).toBeVisible();
+  const surface = {
+    "background-color": "--color-surface",
+    "border-top-color": "--color-border-strong",
+    color: "--color-text",
+  };
+  expect(await tokens(page, '[data-state="empty"]', surface)).toEqual(
+    allTrue(surface),
+  );
+  await expect(card).toHaveCSS("border-top-left-radius", "10px");
   await expect(page.getByText("Practice questions")).toBeVisible();
   await ask(page, "Explain acceleration");
   await expect(empty).toHaveCount(0);
@@ -96,6 +141,17 @@ test("error state shows the failure and retries the question", async ({
   await expect(answers).toContainText("Not finished");
   await expect(answers).toContainText("Tutor unavailable. Please try again.");
   await expect(page.getByRole("status")).toContainText("Tutor unavailable");
+  // The error sits on the error container tint beside a glyph.
+  const row = answers.locator('[data-state="turn-error"]');
+  await expect(row).toHaveText("!Tutor unavailable. Please try again.");
+  await expect(row.locator('[data-glyph="error"]')).toBeVisible();
+  const tint = {
+    "background-color": "--color-error-container",
+    color: "--color-error",
+  };
+  expect(await tokens(page, '[data-state="turn-error"]', tint)).toEqual(
+    allTrue(tint),
+  );
   await page.getByRole("button", { name: "Retry question" }).click();
   await expect(answers.last()).toHaveText("First step. Second step.");
   await expect(answers.last()).toHaveAttribute("data-state", "complete");
@@ -115,6 +171,29 @@ test("session check failure can be retried", async ({ page }) => {
   await expect(page.getByRole("alert").getByText("Study service")).toHaveText(
     "Study service unavailable.",
   );
+  await expect(
+    page.getByRole("heading", { name: "Tutor", level: 1 }),
+  ).toBeVisible();
+  const card = page.locator('[data-state="session-error"]');
+  await expect(card.getByText(/could not check your sign-in/)).toBeVisible();
+  await expect(card.locator('[data-glyph="error"]')).toBeVisible();
+  await expect(
+    card.getByRole("link", { name: "Return to sign in" }),
+  ).toHaveAttribute("href", "/auth");
+  const styles = {
+    "background-color": "--color-surface",
+    "border-top-color": "--color-border-strong",
+  };
+  expect(await tokens(page, '[data-state="session-error"]', styles)).toEqual(
+    allTrue(styles),
+  );
+  const primary = {
+    "background-color": "--color-primary",
+    color: "--color-on-primary",
+  };
+  expect(
+    await tokens(page, '[data-state="session-error"] button', primary),
+  ).toEqual(allTrue(primary));
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("No questions yet.")).toBeVisible();
   expect(failures).toBe(2);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Answer } from "./Answer";
+import { TurnError, TutorEmpty } from "./TutorStates";
 import {
   SLOW_AFTER_MS,
   statusPrefix,
@@ -37,13 +38,7 @@ export function TutorLog({
   const last = turns.at(-1);
   return (
     <>
-      {phase === "empty" && (
-        <p data-state="empty" className="my-4 text-body-sm text-text-2">
-          No questions yet. Ask a JEE question or try a practice prompt. Check
-          the tutor’s reasoning. The conversation stays while you open other
-          study pages. Reloading or signing out starts a new one.
-        </p>
-      )}
+      {phase === "empty" && <TutorEmpty />}
       <div
         ref={log}
         role="log"
@@ -77,9 +72,7 @@ export function TutorLog({
               {turn.status === "failed" && (
                 <>
                   <small>{statusPrefix(turn)}Not finished</small>
-                  <span className="block mt-2 text-body-sm text-error">
-                    {turn.error}
-                  </span>
+                  <TurnError message={turn.error ?? ""} />
                 </>
               )}
               {turn === last && phase === "slow" && (

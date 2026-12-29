@@ -19,6 +19,7 @@ import {
   PracticePrompts,
   subjectFor,
 } from "../../components/TutorSuggestions";
+import { SessionFailure } from "../../components/TutorStates";
 import { useTutorFocus } from "../../components/useTutorFocus";
 import { TutorRetries } from "../../components/TutorRetries";
 import {
@@ -378,22 +379,19 @@ export default function Tutor() {
       },
     );
   }
+  if (email === null)
+    return (
+      <main className="study tutor mx-auto my-0 max-w-xl">
+        <header className="flex items-center gap-3">
+          <h1 className="m-0 text-title text-text">Tutor</h1>
+        </header>
+        <SessionFailure retry={loadSession} />
+      </main>
+    );
   if (!email)
     return (
       <main>
-        {email === null ? (
-          <>
-            <p role="alert">Study service unavailable.</p>
-            <button type="button" onClick={loadSession}>
-              Try again
-            </button>{" "}
-            <Link className="underline" href="/auth">
-              Return to sign in
-            </Link>
-          </>
-        ) : (
-          <p role="status">Checking session…</p>
-        )}
+        <p role="status">Checking session…</p>
       </main>
     );
   const account = subject ? "JEE · " + subject.name : email;
