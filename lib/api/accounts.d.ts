@@ -29,6 +29,8 @@ export interface paths {
                 /** Format: uuid */
                 id: string;
                 email: string;
+                email_verified_at: string | null;
+                pending_email: string | null;
                 role: string;
                 plan: string;
                 pending_deletion: boolean;
@@ -96,6 +98,17 @@ export interface paths {
                 /** Format: date-time */
                 day: string;
                 turns: number;
+              }[];
+              /** @description Product events, oldest first. */
+              analytics: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: uuid */
+                subject_id: string;
+                outcome: string | null;
+                /** Format: date-time */
+                created_at: string;
               }[];
             };
           };
@@ -151,6 +164,8 @@ export interface paths {
                 /** Format: uuid */
                 id: string;
                 email: string;
+                email_verified_at: string | null;
+                pending_email: string | null;
                 role: string;
                 plan: string;
                 pending_deletion: boolean;
@@ -218,6 +233,17 @@ export interface paths {
                 /** Format: date-time */
                 day: string;
                 turns: number;
+              }[];
+              /** @description Product events, oldest first. */
+              analytics: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: uuid */
+                subject_id: string;
+                outcome: string | null;
+                /** Format: date-time */
+                created_at: string;
               }[];
             };
           };

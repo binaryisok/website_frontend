@@ -136,7 +136,9 @@ export interface paths {
     get: {
       parameters: {
         query?: {
+          /** @description Opaque cursor from page.next_cursor. */
           cursor?: string;
+          /** @description Page size from 1 to 100. Defaults to 20. */
           limit?: string;
           mode?: "chat" | "voice";
         };
@@ -167,6 +169,7 @@ export interface paths {
               }[];
               page: {
                 has_more: boolean;
+                /** @description Present only when has_more is true. */
                 next_cursor?: string;
               };
             };
@@ -368,8 +371,10 @@ export interface paths {
     get: {
       parameters: {
         query?: {
+          /** @description Opaque cursor from page.next_cursor. */
           cursor?: string;
           after_event_id?: string;
+          /** @description Page size from 1 to 100. Defaults to 20. */
           limit?: string;
         };
         header?: never;
@@ -412,6 +417,7 @@ export interface paths {
               }[];
               page: {
                 has_more: boolean;
+                /** @description Present only when has_more is true. */
                 next_cursor?: string;
               };
             };
