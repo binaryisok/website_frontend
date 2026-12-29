@@ -177,6 +177,12 @@
   .review .deck:hover {
     @apply bg-surface-2 no-underline;
   }
+  .account dialog button.close {
+    @apply -mr-2 grid size-11 shrink-0 place-items-center rounded-full border-0 bg-surface-2 p-0 text-text-2;
+  }
+  .account dialog button.close:enabled:hover {
+    @apply bg-surface-3;
+  }
   .account dialog::backdrop {
     background: var(--color-scrim);
   }

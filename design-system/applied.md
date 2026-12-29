@@ -184,7 +184,7 @@ Gaps:
 
 ## 12. Account (`12-account`, J8-02)
 
-**Web: Applied.** Route `/settings`, file `components/Account.tsx`, with `lib/account.ts` and `app/settings/export/route.ts`. Tests: `tests/account.test.ts`, `e2e/account.spec.ts` and `e2e/privacy.spec.ts`.
+**Web: Applied.** Route `/settings`, file `components/Account.tsx`, with `lib/account.ts` and `app/settings/export/route.ts`. The sticky app bar, truncated profile line, grouped danger zone and the confirmation as a phone bottom sheet with a Close button follow the reference. Tests: `tests/account.test.ts`, `e2e/account.spec.ts` and `e2e/privacy.spec.ts`.
 
 Gaps:
 

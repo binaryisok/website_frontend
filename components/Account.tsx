@@ -30,37 +30,69 @@ function Group({
 
 function DeleteAccount() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const password = useRef<HTMLInputElement>(null);
   const [error, action, pending] = useActionState(requestDeletion, "");
   return (
     <section
       aria-labelledby="delete-title"
-      className="flex flex-col gap-3 rounded-md border border-error bg-surface p-4"
+      className="mt-2 flex flex-col gap-3 rounded-md border border-error bg-surface p-4"
     >
-      <h2 id="delete-title" className="m-0 text-title-sm text-error">
-        Delete account
-      </h2>
-      <p className="text-body-sm text-text-2">
-        Permanently removes your progress. Export your data first. You will
-        confirm with your password.
-      </p>
-      <button
-        type="button"
-        className="danger self-start"
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
-        Delete account
-      </button>
+      <div className="flex flex-col gap-1">
+        <h2 id="delete-title" className="m-0 text-title-sm text-error">
+          Delete account
+        </h2>
+        <p className="text-body-sm text-text-2">
+          Permanently removes your progress. Export your data first. You will
+          confirm with your password.
+        </p>
+      </div>
+      <div className="pt-1">
+        <button
+          type="button"
+          className="danger"
+          aria-haspopup="dialog"
+          onClick={() => {
+            dialog.current?.showModal();
+            // Start at the password, not the header's Close button.
+            password.current?.focus();
+          }}
+        >
+          Delete account
+        </button>
+      </div>
+      {/* A bottom sheet on phones and a centred dialog from 640px, as in the
+          reference. */}
       <dialog
         ref={dialog}
         aria-labelledby="confirm-title"
         aria-describedby="confirm-help"
-        className="w-full max-w-md rounded-lg border border-border bg-surface-2 p-5 text-text"
+        className="mb-0 w-full max-w-none rounded-b-none rounded-t-lg border-x-0 border-b-0 border-t border-border bg-surface-2 p-5 text-text sm:m-auto sm:max-w-md sm:rounded-lg sm:border"
       >
         <form action={action} className="flex flex-col gap-4">
-          <h2 id="confirm-title" className="m-0 text-title-sm text-error">
-            Confirm account deletion
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="confirm-title" className="m-0 text-title-sm text-error">
+              Confirm account deletion
+            </h2>
+            <button
+              type="button"
+              aria-label="Close"
+              className="close"
+              onClick={() => dialog.current?.close()}
+            >
+              <svg
+                aria-hidden
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
           <p id="confirm-help" className="text-body-sm text-text-2">
             This signs you out on all devices. You have 30 days to restore your
             account before permanent deletion.
@@ -69,6 +101,7 @@ function DeleteAccount() {
             Confirm password
             <input
               className="panel w-full text-body text-text"
+              ref={password}
               type="password"
               autoComplete="current-password"
               required
@@ -96,8 +129,8 @@ export default function Account() {
     void accountProfile().then(setProfile);
   }, []);
   return (
-    <main className="account mx-auto flex max-w-2xl flex-col gap-6 px-4">
-      <header className="flex items-center gap-3">
+    <main className="account mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-10 pt-2">
+      <header className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-bg px-4 py-3">
         <Link
           href="/"
           aria-label="Back to study desk"
@@ -134,11 +167,12 @@ export default function Account() {
             <div className="min-w-0">
               <h2
                 id="profile-email"
-                className="m-0 break-all text-title-sm text-text"
+                title={profile.email}
+                className="m-0 truncate text-title-sm text-text"
               >
                 {profile.email}
               </h2>
-              <p className="text-body-sm text-text-2">
+              <p className="truncate text-body-sm text-text-2">
                 {planLabel(profile.plan)}
               </p>
             </div>

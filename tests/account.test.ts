@@ -28,4 +28,11 @@ test("account screen uses design tokens only, with no ad-hoc colours", () => {
     assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, file);
     assert.doesNotMatch(source, /(?:bg|text|border)-\[/, file);
   }
+  // The account rules in the stylesheet follow the same restriction.
+  const rules = (
+    readFileSync("app/globals.css", "utf8").match(/\.account[^{]*\{[^}]*\}/g) ??
+    []
+  ).join("\n");
+  assert.match(rules, /\.account dialog button\.close/);
+  assert.doesNotMatch(rules, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|-\[/i);
 });

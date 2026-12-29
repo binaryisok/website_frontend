@@ -47,7 +47,7 @@ test("account screen shows the profile, sign-in, data, session and danger zone",
     const avatar = style('section[aria-labelledby="profile-email"] > span');
     const row = style("button.row");
     const danger = style('section[aria-labelledby="delete-title"]');
-    const button = style('section[aria-labelledby="delete-title"] > button');
+    const button = style('section[aria-labelledby="delete-title"] button');
     return {
       card: profile.backgroundColor === color("--color-surface"),
       border: profile.borderTopColor === color("--color-border"),
@@ -74,6 +74,33 @@ test("account screen shows the profile, sign-in, data, session and danger zone",
     outline: true,
   });
 
+  // Layout details from the reference: a sticky app bar, a truncated
+  // profile line with the full address in its title, and the Sign-in row
+  // still showing the whole address.
+  const layout = await page.evaluate(() => {
+    const header = getComputedStyle(document.querySelector("main > header")!);
+    const name = document.querySelector<HTMLElement>("#profile-email")!;
+    return {
+      sticky: header.position === "sticky" && header.top === "0px",
+      bar:
+        header.backgroundColor ===
+        getComputedStyle(document.body).backgroundColor,
+      ellipsis: getComputedStyle(name).textOverflow === "ellipsis",
+      title: name.title,
+    };
+  });
+  expect(layout).toEqual({
+    sticky: true,
+    bar: true,
+    ellipsis: true,
+    title: email,
+  });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(
+    page.getByRole("link", { name: "Back to study desk" }),
+  ).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 0));
+
   const file = page.waitForEvent("download");
   await exportButton.click();
   const download = await file;
@@ -95,6 +122,44 @@ test("account screen shows the profile, sign-in, data, session and danger zone",
   await page.keyboard.press("Enter");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+
+  // On a phone the dialog is a bottom sheet with a close button.
+  await open.click();
+  const sheet = await dialog.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      bottom: Math.round(window.innerHeight - box.bottom),
+      width: Math.round(box.width) === document.documentElement.clientWidth,
+      corners: style.borderBottomLeftRadius,
+    };
+  });
+  expect(sheet).toEqual({ bottom: 0, width: true, corners: "0px" });
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+
+  // From 640px it is a centred dialog with rounded corners.
+  await page.setViewportSize({ width: 1024, height: 884 });
+  await open.click();
+  const centred = await dialog.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      gap: Math.abs(box.top - (window.innerHeight - box.bottom)) <= 1,
+      width: Math.round(box.width) <= 448,
+      corners: getComputedStyle(element).borderBottomLeftRadius,
+    };
+  });
+  const tokens = JSON.parse(
+    await readFile("design-system/tokens.json", "utf8"),
+  );
+  expect(centred).toEqual({
+    gap: true,
+    width: true,
+    corners: tokens.radius.lg.$value + "px",
+  });
+  await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 
   await page.getByRole("button", { name: "Sign out" }).click();
