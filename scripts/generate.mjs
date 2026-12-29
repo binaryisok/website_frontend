@@ -20,7 +20,11 @@ for (const [name, auth] of [
   await generate(name, {
     ...spec,
     paths: Object.fromEntries(
-      paths.filter(([path]) => path.startsWith("/v1/auth/") === auth),
+      paths.filter(
+        ([path]) =>
+          (path.startsWith("/v1/auth/") || path.startsWith("/v1/account")) ===
+          auth,
+      ),
     ),
   });
 }

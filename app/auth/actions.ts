@@ -26,10 +26,12 @@ export async function authenticate(_: string, form: FormData) {
         password: String(form.get("password")),
       },
     };
-    const result =
-      form.get("mode") === "register"
-        ? await api.POST("/v1/auth/register", options)
-        : await api.POST("/v1/auth/login", options);
+    if (form.get("mode") === "register") {
+      const registration = await api.POST("/v1/auth/register", options);
+      if (!registration.data?.accepted)
+        return registration.error?.message || "Unable to register. Try again.";
+    }
+    const result = await api.POST("/v1/auth/login", options);
     if (!result.data)
       return result.error?.message || "Check your email and password.";
     await save(result.data);
