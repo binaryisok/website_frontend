@@ -1,5 +1,29 @@
 import { test, expect, chromium } from "@playwright/test";
 import { signup } from "./account";
+test("tutor fetches KaTeX only when an answer has a formula", async ({
+  page,
+}) => {
+  const scripts: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (response.url().includes("/_next/static/chunks/"))
+      scripts.push(response.text().catch(() => ""));
+  });
+  async function katexChunks() {
+    const bodies = await Promise.all(scripts);
+    return bodies.filter((body) => body.includes("KaTeX parse error")).length;
+  }
+  await signup(page);
+  await page.goto("/tutor");
+  await expect(
+    page.getByRole("button", { name: /ball is thrown/ }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(await katexChunks()).toBe(0);
+  await page.getByRole("button", { name: /ball is thrown/ }).click();
+  await expect(page.getByRole("log").locator("math")).toHaveCount(1);
+  expect(await katexChunks()).toBe(1);
+});
+
 test("Lighthouse budgets for dashboard and authenticated tutor", async ({
   baseURL,
 }) => {
