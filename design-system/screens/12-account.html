@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Account — JEE Prep</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#333539",
+            "on-surface-variant": "#c3c6d2",
+            "on-tertiary-fixed": "#261900",
+            "surface-container-low": "#1a1c20",
+            "background": "#111317",
+            "on-surface": "#e2e2e8",
+            "surface-container-lowest": "#0c0e12",
+            "primary-fixed": "#d7e3ff",
+            "secondary-fixed": "#83f6e5",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "tertiary-fixed": "#ffdea2",
+            "on-primary-container": "#0a4488",
+            "on-primary": "#002f65",
+            "outline": "#8d909c",
+            "secondary": "#65d9c9",
+            "secondary-container": "#1ba293",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#f3bf4f",
+            "inverse-primary": "#305ea3",
+            "tertiary": "#fcc757",
+            "on-tertiary": "#402d00",
+            "surface-container-high": "#282a2e",
+            "outline-variant": "#434751",
+            "surface-container-highest": "#333539",
+            "tertiary-container": "#deac3e",
+            "secondary-fixed-dim": "#65d9c9",
+            "inverse-on-surface": "#2f3035",
+            "on-secondary": "#003731",
+            "on-tertiary-container": "#5b4100",
+            "surface-bright": "#37393e",
+            "inverse-surface": "#e2e2e8",
+            "on-primary-fixed-variant": "#0d4689",
+            "primary-container": "#8ab4ff",
+            "surface": "#111317",
+            "surface-container": "#1e2024",
+            "error": "#ffb4ab",
+            "on-primary-fixed": "#001b3e",
+            "primary-fixed-dim": "#aac7ff",
+            "error-container": "#93000a",
+            "on-secondary-fixed": "#00201c",
+            "surface-tint": "#aac7ff",
+            "surface-dim": "#111317",
+            "on-background": "#e2e2e8",
+            "on-error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#005048",
+            "on-secondary-container": "#00302b",
+            "primary": "#b8d0ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "title-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-30 bg-surface w-full px-4 py-3 flex items-center gap-3">
+<button aria-label="Go back" class="w-10 h-10 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-150" onclick="history.back()" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="text-title-lg font-title-lg text-on-surface font-bold tracking-tight">Account</h1>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 pb-10 pt-2 flex flex-col gap-6">
+<!-- Profile Header Card -->
+<section class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-4">
+<div class="flex items-center gap-4 min-w-0">
+<div class="w-12 h-12 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="text-title-md font-title-md text-primary">AS</span>
+</div>
+<div class="min-w-0">
+<h2 class="text-title-md font-title-md text-on-surface truncate">Aarav Sharma</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant truncate">Class 12 · JEE Main + Advanced 2027</p>
+</div>
+</div>
+<button class="shrink-0 px-3 py-2 rounded-lg text-label-lg font-label-lg text-primary hover:bg-surface-container-high active:scale-95 transition-transform duration-150" onclick="openEditModal()" type="button">
+        Edit
+      </button>
+</section>
+<!-- Sign-in Section -->
+<section class="flex flex-col gap-2">
+<h3 class="text-label-md font-label-md text-on-surface-variant px-1">Sign-in</h3>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant">
+<!-- Row 1: Phone -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex flex-col gap-0.5 min-w-0">
+<span class="text-label-md font-label-md text-on-surface-variant">Phone</span>
+<span class="text-body-md font-body-md text-on-surface">+91 98•••• 4210</span>
+</div>
+<span class="material-symbols-outlined text-secondary shrink-0" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;" title="Verified">check_circle</span>
+</div>
+<!-- Row 2: Email -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex flex-col gap-0.5 min-w-0">
+<span class="text-label-md font-label-md text-on-surface-variant">Email</span>
+<span class="text-body-md font-body-md text-on-surface truncate">aarav@example.com</span>
+</div>
+</div>
+<!-- Row 3: Google Account -->
+<div class="p-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-body-md font-body-md text-on-surface truncate">Google account linked</span>
+</div>
+<button class="shrink-0 px-2.5 py-1.5 rounded-lg text-label-lg font-label-lg text-primary hover:bg-surface-container-high active:scale-95 transition-transform duration-150" onclick="showToast('Google account unlinked')" type="button">
+            Unlink
+          </button>
+</div>
+</div>
+</section>
+<!-- Data Section -->
+<section class="flex flex-col gap-2">
+<h3 class="text-label-md font-label-md text-on-surface-variant px-1">Data</h3>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<button class="w-full p-4 flex items-start justify-between gap-4 text-left hover:bg-surface-container-high active:scale-[0.99] transition-all duration-150" onclick="showToast('Preparing your data export (ZIP)...')" type="button">
+<div class="flex flex-col gap-1 min-w-0">
+<span class="text-body-md font-body-md text-on-surface">Export my data</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Lessons, tutor threads, evaluations and flashcards as a ZIP</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant shrink-0 mt-0.5" data-icon="download">download</span>
+</button>
+</div>
+</section>
+<!-- Session Section -->
+<section class="flex flex-col gap-2">
+<h3 class="text-label-md font-label-md text-on-surface-variant px-1">Session</h3>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<button class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high active:scale-[0.99] transition-all duration-150" onclick="showToast('Signed out of current session')" type="button">
+<span class="text-body-md font-body-md text-on-surface">Sign out</span>
+</button>
+</div>
+</section>
+<!-- Danger Zone Card -->
+<section class="mt-2 bg-surface-container-low border border-error rounded-xl p-4 flex flex-col gap-3">
+<div class="flex flex-col gap-1">
+<h3 class="text-title-md font-title-md text-error">Delete account</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Permanently removes your progress. Export your data first. You will confirm with an OTP.</p>
+</div>
+<div class="pt-1">
+<button class="px-4 py-2.5 rounded-lg border border-error text-label-lg font-label-lg text-error hover:bg-error-container hover:text-on-error-container active:scale-95 transition-all duration-150" onclick="openDeleteModal()" type="button">
+          Delete account
+        </button>
+</div>
+</section>
+</main>
+<!-- Edit Profile Bottom Sheet / Modal -->
+<div class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-surface-container-lowest/80 p-0 sm:p-4" id="editModal">
+<div class="w-full max-w-md bg-surface-container border-t sm:border border-outline-variant rounded-t-xl sm:rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h3 class="text-title-md font-title-md text-on-surface">Edit profile</h3>
+<button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high" onclick="closeEditModal()" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-3">
+<label class="flex flex-col gap-1.5">
+<span class="text-label-md font-label-md text-on-surface-variant">Full name</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2.5 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary" type="text" value="Aarav Sharma"/>
+</label>
+<label class="flex flex-col gap-1.5">
+<span class="text-label-md font-label-md text-on-surface-variant">Target exam</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2.5 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary" type="text" value="Class 12 · JEE Main + Advanced 2027"/>
+</label>
+</div>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 py-2.5 rounded-lg border border-outline-variant text-label-lg font-label-lg text-on-surface hover:bg-surface-container-high" onclick="closeEditModal()" type="button">Cancel</button>
+<button class="px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-container text-label-lg font-label-lg hover:opacity-90" onclick="closeEditModal(); showToast('Profile updated')" type="button">Save</button>
+</div>
+</div>
+</div>
+<!-- Delete Account OTP Modal -->
+<div class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-surface-container-lowest/80 p-0 sm:p-4" id="deleteModal">
+<div class="w-full max-w-md bg-surface-container border-t sm:border border-outline-variant rounded-t-xl sm:rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h3 class="text-title-md font-title-md text-error">Confirm account deletion</h3>
+<button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high" onclick="closeDeleteModal()" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Enter the 6-digit OTP sent to +91 98•••• 4210 to permanently delete your account.</p>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2.5 text-body-md font-body-md text-on-surface tracking-widest text-center focus:outline-none focus:border-error" maxlength="6" placeholder="000000" type="text"/>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 py-2.5 rounded-lg border border-outline-variant text-label-lg font-label-lg text-on-surface hover:bg-surface-container-high" onclick="closeDeleteModal()" type="button">Cancel</button>
+<button class="px-4 py-2.5 rounded-lg border border-error text-error text-label-lg font-label-lg hover:bg-error-container hover:text-on-error-container" onclick="closeDeleteModal(); showToast('Account deletion cancelled (demo)')" type="button">Confirm delete</button>
+</div>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-surface-container-high border border-outline-variant text-on-surface text-body-sm font-body-sm px-4 py-2.5 rounded-lg" id="toast">
+<span id="toastMessage"></span>
+</div>
+<script>
+    function openEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function openDeleteModal() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeDeleteModal() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+  </script>
+</body></html>

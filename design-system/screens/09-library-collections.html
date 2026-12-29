@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Library — JEE Prep</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#93000a",
+            "surface-container-highest": "#333539",
+            "surface-container-low": "#1a1c20",
+            "surface-container-high": "#282a2e",
+            "tertiary-container": "#deac3e",
+            "inverse-on-surface": "#2f3035",
+            "on-secondary-container": "#00302b",
+            "on-surface": "#e2e2e8",
+            "surface-container": "#1e2024",
+            "surface-container-lowest": "#0c0e12",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "surface-variant": "#333539",
+            "tertiary-fixed": "#ffdea2",
+            "inverse-surface": "#e2e2e8",
+            "primary-fixed-dim": "#aac7ff",
+            "outline-variant": "#434751",
+            "on-secondary-fixed": "#00201c",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed-variant": "#005048",
+            "on-error": "#690005",
+            "on-primary": "#002f65",
+            "secondary-fixed-dim": "#65d9c9",
+            "secondary": "#65d9c9",
+            "error": "#ffb4ab",
+            "on-tertiary": "#402d00",
+            "on-background": "#e2e2e8",
+            "on-primary-fixed-variant": "#0d4689",
+            "surface-tint": "#aac7ff",
+            "on-primary-fixed": "#001b3e",
+            "surface": "#111317",
+            "inverse-primary": "#305ea3",
+            "tertiary": "#fcc757",
+            "on-secondary": "#003731",
+            "outline": "#8d909c",
+            "surface-bright": "#37393e",
+            "on-error-container": "#ffdad6",
+            "primary-container": "#8ab4ff",
+            "surface-dim": "#111317",
+            "secondary-fixed": "#83f6e5",
+            "background": "#111317",
+            "on-surface-variant": "#c3c6d2",
+            "secondary-container": "#1ba293",
+            "primary": "#b8d0ff",
+            "on-tertiary-container": "#5b4100",
+            "primary-fixed": "#d7e3ff",
+            "on-primary-container": "#0a4488",
+            "tertiary-fixed-dim": "#f3bf4f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-sm": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .math-serif {
+      font-family: 'STIX Two Text', Georgia, serif;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-24 antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-surface">
+<div class="flex justify-between items-center w-full px-4 py-3">
+<h1 class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface dark:text-on-surface">Library</h1>
+<div class="flex items-center gap-2">
+<button aria-label="Search library" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-transform duration-150" id="search-toggle-btn" type="button">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-2 rounded-lg font-label-lg text-label-lg text-primary-container hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New collection</span>
+</button>
+</div>
+</div>
+<!-- Expandable Search Bar -->
+<div class="hidden px-4 pb-3" id="search-bar-container">
+<div class="flex items-center gap-2 bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2.5 focus-within:border-primary-container">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-transparent border-0 p-0 font-body-sm text-body-sm text-on-surface placeholder-on-surface-variant focus:ring-0" placeholder="Search saved questions, formulas, or collections..." type="text"/>
+</div>
+</div>
+<!-- Tab Row -->
+<nav aria-label="Library sections" class="flex items-center px-4 gap-6 bg-surface">
+<button class="library-tab relative py-2.5 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-tab="Bookmarks" type="button">
+        Bookmarks
+      </button>
+<button class="library-tab relative py-2.5 font-label-lg text-label-lg text-primary-container transition-colors" data-tab="Collections" type="button">
+        Collections
+        <span class="tab-indicator absolute bottom-0 left-0 right-0 h-0.5 bg-primary-container rounded-full"></span>
+</button>
+<button class="library-tab relative py-2.5 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-tab="Notes" type="button">
+        Notes
+      </button>
+<button class="library-tab relative py-2.5 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-tab="Downloads" type="button">
+        Downloads
+      </button>
+</nav>
+</header>
+<!-- Main Content -->
+<main class="px-4 pt-4 space-y-6 max-w-3xl mx-auto">
+<!-- Two-Column Grid of Collection Cards -->
+<section aria-label="Saved collections">
+<div class="grid grid-cols-2 gap-3 sm:gap-4">
+<!-- Card 1: Physics -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="space-y-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary">Physics</span>
+</div>
+<h2 class="font-title-sm text-title-sm text-on-surface leading-snug">Weak areas: Rotational motion</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">18 questions · 6 solved</p>
+<!-- Progress Bar (33%) -->
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 33%;"></div>
+</div>
+</div>
+<div class="pt-1 space-y-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Opened 2h ago</p>
+<button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg active:scale-95 transition-transform duration-150" type="button">
+              Practice
+            </button>
+</div>
+</article>
+<!-- Card 2: Chemistry -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="space-y-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-secondary">Chemistry</span>
+</div>
+<h2 class="font-title-sm text-title-sm text-on-surface leading-snug">Organic conversions</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">24 questions</p>
+</div>
+<div class="pt-1 space-y-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Opened yesterday</p>
+<button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg active:scale-95 transition-transform duration-150" type="button">
+              Practice
+            </button>
+</div>
+</article>
+<!-- Card 3: Mathematics -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="space-y-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-tertiary">Mathematics</span>
+</div>
+<h2 class="font-title-sm text-title-sm text-on-surface leading-snug">Definite Integrals PYQs 2015–2024</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">31 questions</p>
+</div>
+<div class="pt-1 space-y-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Opened 3d ago</p>
+<button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg active:scale-95 transition-transform duration-150" type="button">
+              Practice
+            </button>
+</div>
+</article>
+<!-- Card 4: Mixed Subjects -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="space-y-2.5">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary">Phy</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-secondary">Chem</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-tertiary">Math</span>
+</div>
+<h2 class="font-title-sm text-title-sm text-on-surface leading-snug">Mock 07 mistakes</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12 questions</p>
+</div>
+<div class="pt-1 space-y-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Opened 5d ago</p>
+<button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg active:scale-95 transition-transform duration-150" type="button">
+              Practice
+            </button>
+</div>
+</article>
+</div>
+</section>
+<!-- Recent Bookmarks Section -->
+<section aria-label="Recent bookmarks" class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Recent bookmarks</h2>
+<button class="font-label-md text-label-md text-primary-container hover:underline" type="button">View all</button>
+</div>
+<div class="space-y-2.5">
+<!-- Bookmark Row 1 -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="min-w-0 space-y-1">
+<span class="inline-block font-label-sm text-label-sm text-on-surface-variant">JEE Main 2023 · Shift 2</span>
+<p class="font-body-md text-body-md text-on-surface truncate">
+              Evaluate <span class="math-serif">∫<sub>0</sub><sup>1</sup> <i>x</i> <i>e</i><sup><i>x</i></sup> d<i>x</i></span>
+</p>
+</div>
+<button aria-label="Remove bookmark" class="bookmark-btn shrink-0 p-1.5 rounded-lg text-primary-container hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</article>
+<!-- Bookmark Row 2 -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="min-w-0 space-y-1">
+<span class="inline-block font-label-sm text-label-sm text-on-surface-variant">JEE Adv 2021 · Paper 1</span>
+<p class="font-body-md text-body-md text-on-surface truncate">
+              Find the moment of inertia of a solid sphere about...
+            </p>
+</div>
+<button aria-label="Remove bookmark" class="bookmark-btn shrink-0 p-1.5 rounded-lg text-primary-container hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</article>
+<!-- Bookmark Row 3 -->
+<article class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="min-w-0 space-y-1">
+<span class="inline-block font-label-sm text-label-sm text-on-surface-variant">JEE Main 2024 · Jan 29 S1</span>
+<p class="font-body-md text-body-md text-on-surface truncate">
+              If <span class="math-serif"><i>z</i><sub>1</sub>, <i>z</i><sub>2</sub></span> satisfy <span class="math-serif">|<i>z</i><sub>1</sub> + <i>z</i><sub>2</sub>| = ...</span>
+</p>
+</div>
+<button aria-label="Remove bookmark" class="bookmark-btn shrink-0 p-1.5 rounded-lg text-primary-container hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</article>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">today</span>
+<span class="font-label-sm text-label-sm mt-0.5">Today</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-sm text-label-sm mt-0.5">Learn</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-sm text-label-sm mt-0.5">Tutor</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">edit_note</span>
+<span class="font-label-sm text-label-sm mt-0.5">Practice</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">style</span>
+<span class="font-label-sm text-label-sm mt-0.5">Review</span>
+</a>
+</nav>
+<script>
+    // Toggle search bar
+    const searchToggleBtn = document.getElementById('search-toggle-btn');
+    const searchBarContainer = document.getElementById('search-bar-container');
+    searchToggleBtn.addEventListener('click', () => {
+      searchBarContainer.classList.toggle('hidden');
+      if (!searchBarContainer.classList.contains('hidden')) {
+        searchBarContainer.querySelector('input').focus();
+      }
+    });
+
+    // Tab switching
+    const tabs = document.querySelectorAll('.library-tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('text-primary-container');
+          t.classList.add('text-on-surface-variant');
+          const indicator = t.querySelector('.tab-indicator');
+          if (indicator) indicator.remove();
+        });
+        tab.classList.remove('text-on-surface-variant');
+        tab.classList.add('text-primary-container');
+        const indicator = document.createElement('span');
+        indicator.className = 'tab-indicator absolute bottom-0 left-0 right-0 h-0.5 bg-primary-container rounded-full';
+        tab.appendChild(indicator);
+      });
+    });
+
+    // Bookmark toggle
+    document.querySelectorAll('.bookmark-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isFilled = icon.style.fontVariationSettings.includes("'FILL' 1");
+        icon.style.fontVariationSettings = isFilled ? "'FILL' 0" : "'FILL' 1";
+        btn.classList.toggle('text-primary-container', !isFilled);
+        btn.classList.toggle('text-on-surface-variant', isFilled);
+      });
+    });
+  </script>
+</body></html>

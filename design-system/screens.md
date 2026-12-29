@@ -1,6 +1,6 @@
 # Screen inventory: web and Android
 
-All screens use the tokens in [`../tokens.json`](../tokens.json) and the components in [`design-system.md`](design-system.md). Screens are grouped by journey. Each screen has an ID (`J#-##`) used in tickets and in Stitch output. ★ marks the eight screens generated in [`../stitch-out/`](../stitch-out/manifest.json).
+All screens use the tokens in [`../tokens.json`](../tokens.json) and the components in [`design-system.md`](design-system.md). Screens are grouped by journey. Each screen has an ID (`J#-##`) used in tickets and in Stitch output. ★ marks the thirteen screens generated in [`screens/`](screens/manifest.json) by [`tools/generate-stitch.mjs`](tools/generate-stitch.mjs).
 
 **Platform columns.**
 
@@ -58,7 +58,7 @@ Shared navigation, plus the home screen that every journey starts from.
 | J3-01 ★ | Roadmap (by subject) | Segmented control for the subject, vertical node path, expandable chapter | Sidebar of chapters, path in the center, chapter detail pane on the right | Node states: locked, available, in progress, mastered. Weightage chip, lesson list with minutes and PYQ count, Resume. |
 | J3-02 | Weekly plan | List grouped by day, drag to reorder | Calendar week view | Lessons, practice and reviews per day. Missed items roll over. "Rebalance plan". |
 | J3-03 | Chapter overview | Screen | Page | Concepts, lesson list, mastery for each concept, PYQ frequency by year (bar chart), "Practice chapter", "Ask tutor about this chapter". |
-| J3-04 | Lesson reader | Scrolling reader at the `reading` style, sticky progress bar, end-of-section checks | Reader at 720px plus a table of contents sidebar | Text, KaTeX, diagrams, worked examples with the hint ladder, inline "Ask tutor" on selection. Remembers the scroll position. Offline download. |
+| J3-04 ★ | Lesson reader | Scrolling reader at the `reading` style, sticky progress bar, end-of-section checks | Reader at 720px plus a table of contents sidebar | Text, KaTeX, diagrams, worked examples with the hint ladder, inline "Ask tutor" on selection. Remembers the scroll position. Offline download. |
 | J3-05 | Lesson video / animation | Player with chapter markers | Same, picture-in-picture | Captions, 0.75 to 2× speed, notes at a timestamp. |
 | J3-06 | Concept check | Inline cards inside the lesson | Same | Two or three quick MCQs. Immediate feedback with an explanation. Feeds mastery. |
 | J3-07 | Lesson complete | Full-screen celebration (respects reduced motion) | Modal | Mastery change, cards added to SRS, next lesson, practice PYQs. |
@@ -75,14 +75,14 @@ Shared navigation, plus the home screen that every journey starts from.
 | J4-04 | Question detail (practice) | Question, options or numeric input, Check | Two columns on wide screens: question left, solution right after submit | Timer (optional), answer entry (MCQ single, MCQ multiple, numeric with a keypad, matrix match), Check, Solution, "Ask tutor", "Similar questions", Bookmark, Add to flashcards. |
 | J4-05 | Solution view | Expandable under the question | Right pane | Official answer key, step solution (KaTeX), common mistakes, time-taken comparison, "Explain differently" (opens tutor with context). |
 | J4-06 | Similar questions | Horizontal carousel or list | Preview pane list | Semantic neighbours with match strength. |
-| J4-07 | Bookmarks and collections | Tabbed list | Page | Custom collections, "Practice collection". |
+| J4-07 ★ | Bookmarks and collections | Tabbed list | Page | Custom collections, "Practice collection". |
 | J4-08 | Numeric answer keypad | Custom bottom keypad (digits, decimal, minus, backspace) | Physical keyboard plus an on-screen pad | Validates the format (integer or decimal places) as per the question. |
 
 ## J5: Assessment
 
 | ID | Screen | Android | Web | Contents and key states |
 |---|---|---|---|---|
-| J5-01 | Tests hub | Tabs: Recommended, Mocks, Chapter tests, Custom, History | Same, as a grid | Scheduled tests, past attempts with score. |
+| J5-01 ★ | Tests hub | Tabs: Recommended, Mocks, Chapter tests, Custom, History | Same, as a grid | Scheduled tests, past attempts with score. |
 | J5-02 | Custom test builder | Stepper: subjects, chapters, count, difficulty, time, marking scheme | Single form page with a live summary | Presets: "Weak areas 30 min", "Full Main mock". |
 | J5-03 | Test instructions | Screen | Page, styled after the NTA instructions page | Marking scheme, sections, palette legend, "I have read" checkbox, Start. Fullscreen request on web. |
 | J5-04 ★ | Test-taking (question) | Exam shell: no nav bar, timer, section tabs, question, options, action bar | NTA-style layout: question on the left, palette grid on the right, actions at the bottom | Question meta and marking, KaTeX stem, options or numeric keypad, Mark for review, Clear, Save & Next. States: last 5 minutes (the timer changes to `warning`, with no animation), autosave indicator, connection lost (keeps running locally and syncs later), app backgrounded (paused only for practice tests). |
@@ -112,7 +112,7 @@ AI grading of handwritten subjective answers and full answer scripts.
 
 | ID | Screen | Android | Web | Contents and key states |
 |---|---|---|---|---|
-| J7-01 | Review home | Due count, estimated minutes, Start; decks list with due counts | Same, plus a calendar heatmap | Daily limit status, "All caught up" empty state with the next due time. |
+| J7-01 ★ | Review home | Due count, estimated minutes, Start; decks list with due counts | Same, plus a calendar heatmap | Daily limit status, "All caught up" empty state with the next due time. |
 | J7-02 ★ | Review session | Full-screen card. Tap to flip. Four grade buttons with intervals in thumb reach. | Centered card; keys Space (flip) and 1 to 4 (grade) | Progress, deck chip, KaTeX and `\ce{}` rendering, source link, undo the last grade, edit card, suspend. Reduced motion uses a crossfade instead of the flip. |
 | J7-03 | Session complete | Screen | Modal | Cards reviewed, retention, time, next due, "Review mistakes again". |
 | J7-04 | Deck detail | Card list with search and state (new, learning, review, suspended) | Table | Bulk suspend, move, delete. |
@@ -124,7 +124,7 @@ AI grading of handwritten subjective answers and full answer scripts.
 | ID | Screen | Android | Web | Contents and key states |
 |---|---|---|---|---|
 | J8-01 | Settings index | Grouped list | Sidebar of sections plus a detail pane | Sections as below. |
-| J8-02 | Account | Name, phone, email, linked Google, sign out, delete account (confirm with OTP) | Same | Deleting the account warns about data loss and offers export first. |
+| J8-02 ★ | Account | Name, phone, email, linked Google, sign out, delete account (confirm with OTP) | Same | Deleting the account warns about data loss and offers export first. |
 | J8-03 | Exam and plan | Target exam, attempt year, daily hours, study days, rebalance | Same | Changes regenerate the roadmap after confirmation. |
 | J8-04 | Appearance and reading | Theme (system, dark, light), text size preview with KaTeX sample, reduced motion, high contrast | Same | The live preview shows a solution step at the chosen size. |
 | J8-05 | Tutor and voice | Tutor style (Socratic or direct), language (English, Hindi, Hinglish), voice, speech rate, auto-read answers, push-to-talk vs. open mic | Same | "Test voice" button. |
@@ -137,7 +137,7 @@ AI grading of handwritten subjective answers and full answer scripts.
 
 ## Priority screens (Stitch)
 
-These eight screens were chosen because they carry the most product risk and the densest use of math rendering:
+The first eight screens were chosen because they carry the most product risk and the densest use of math rendering. Screens 9 to 13 add the entry screen of each remaining section:
 
 | # | ID | Screen | Why it was chosen |
 |---|---|---|---|
@@ -149,3 +149,8 @@ These eight screens were chosen because they carry the most product risk and the
 | 6 | J5-04 | Test-taking | Highest-stakes screen; must match the CBT conventions students know |
 | 7 | J6-07 | Annotated review | Hardest layout: scan, overlay and rubric linked together |
 | 8 | J7-02 | Flashcard review | Highest-frequency daily screen |
+| 9 | J4-07 | Library (bookmarks and collections) | Entry to saved questions and collections |
+| 10 | J3-04 | Lesson reader | Long-form reading with KaTeX, worked examples and concept checks |
+| 11 | J5-01 | Tests hub | Entry to mocks, scheduled tests and past attempts |
+| 12 | J8-02 | Account | Sign-in methods, data export and account deletion |
+| 13 | J7-01 | Flashcards review home | Due count, retention and decks before a review session |

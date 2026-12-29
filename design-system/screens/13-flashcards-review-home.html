@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Review - JEE Spaced Repetition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary": "#402d00",
+            "surface-container": "#1e2024",
+            "secondary": "#65d9c9",
+            "outline-variant": "#434751",
+            "primary-fixed-dim": "#aac7ff",
+            "secondary-fixed": "#83f6e5",
+            "tertiary-fixed": "#ffdea2",
+            "on-tertiary-fixed": "#261900",
+            "on-surface-variant": "#c3c6d2",
+            "on-secondary-fixed": "#00201c",
+            "on-secondary-container": "#00302b",
+            "surface-bright": "#37393e",
+            "surface-container-low": "#1a1c20",
+            "error-container": "#93000a",
+            "on-error-container": "#ffdad6",
+            "surface-container-lowest": "#0c0e12",
+            "on-surface": "#e2e2e8",
+            "on-secondary": "#003731",
+            "surface-container-highest": "#333539",
+            "on-error": "#690005",
+            "on-primary-fixed": "#001b3e",
+            "surface-tint": "#aac7ff",
+            "surface": "#111317",
+            "surface-dim": "#111317",
+            "primary-container": "#8ab4ff",
+            "on-primary-fixed-variant": "#0d4689",
+            "background": "#111317",
+            "surface-variant": "#333539",
+            "primary-fixed": "#d7e3ff",
+            "surface-container-high": "#282a2e",
+            "on-background": "#e2e2e8",
+            "inverse-primary": "#305ea3",
+            "tertiary-fixed-dim": "#f3bf4f",
+            "on-tertiary-container": "#5b4100",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "error": "#ffb4ab",
+            "outline": "#8d909c",
+            "inverse-surface": "#e2e2e8",
+            "primary": "#b8d0ff",
+            "on-primary-container": "#0a4488",
+            "inverse-on-surface": "#2f3035",
+            "secondary-container": "#1ba293",
+            "on-primary": "#002f65",
+            "tertiary-container": "#deac3e",
+            "on-secondary-fixed-variant": "#005048",
+            "secondary-fixed-dim": "#65d9c9",
+            "tertiary": "#fcc757"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "title-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased min-h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface dark:bg-surface">
+<div class="max-w-md mx-auto flex justify-between items-center w-full px-4 py-3">
+<h1 class="font-title-lg text-title-lg font-bold tracking-tight text-on-surface dark:text-on-surface">Review</h1>
+<button aria-label="Settings" class="p-2 -mr-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-transform duration-150 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-24 space-y-4">
+<!-- Hero Card -->
+<section class="bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-4">
+<div class="space-y-1">
+<p class="font-headline-sm text-headline-sm text-on-surface">38 cards due · ~9 min</p>
+</div>
+<button class="w-full min-h-[48px] px-4 rounded-xl bg-primary-container text-on-primary-fixed font-label-lg text-label-lg font-semibold flex items-center justify-center active:scale-95 transition-transform duration-150" type="button">
+        Start review
+      </button>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center">
+        Daily limit: 38 of 150 reviews · 12 new cards left
+      </p>
+</section>
+<!-- Retention Row -->
+<section class="bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-on-surface">
+          7-day retention <span class="text-secondary">87%</span>
+</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Last 4 weeks</span>
+</div>
+<!-- 4-week calendar heatmap (4 rows x 7 columns) -->
+<div aria-label="4-week review activity heatmap" class="grid grid-cols-7 gap-1.5">
+<!-- Week 1 -->
+<div class="h-4 rounded bg-secondary/25"></div>
+<div class="h-4 rounded bg-secondary/50"></div>
+<div class="h-4 rounded bg-surface-container-high"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary/50"></div>
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/25"></div>
+<!-- Week 2 -->
+<div class="h-4 rounded bg-secondary/50"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/25"></div>
+<div class="h-4 rounded bg-surface-container-high"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary/50"></div>
+<!-- Week 3 -->
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/50"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/25"></div>
+<div class="h-4 rounded bg-secondary/50"></div>
+<!-- Week 4 -->
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/50"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+<div class="h-4 rounded bg-secondary"></div>
+<div class="h-4 rounded bg-secondary/80"></div>
+</div>
+</section>
+<!-- Suggested Cards Banner -->
+<section class="bg-surface-container-high border border-outline-variant rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+<p class="font-body-sm text-body-sm text-on-surface">
+        Suggested cards from tutor: 6 to review
+      </p>
+<button class="font-label-lg text-label-lg text-primary-container shrink-0 active:scale-95 transition-transform duration-150" type="button">
+        Accept
+      </button>
+</section>
+<!-- Decks Section -->
+<section class="space-y-3">
+<h2 class="font-title-md text-title-md text-on-surface px-1">Decks</h2>
+<div class="space-y-3">
+<!-- Deck 1 -->
+<a class="block bg-surface-container-low border border-outline-variant rounded-xl p-4 hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center justify-between gap-3">
+<div class="space-y-2 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm">
+                  Chemistry
+                </span>
+<span class="font-label-md text-label-md text-on-surface">14 due</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">
+                Organic Chemistry · Named reactions
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                4 new · 3 learning · 7 review
+              </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant shrink-0">chevron_right</span>
+</div>
+</a>
+<!-- Deck 2 -->
+<a class="block bg-surface-container-low border border-outline-variant rounded-xl p-4 hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center justify-between gap-3">
+<div class="space-y-2 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">
+                  Physics
+                </span>
+<span class="font-label-md text-label-md text-on-surface">9 due</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">
+                Physics formulas: Electrostatics
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                2 new · 2 learning · 5 review
+              </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant shrink-0">chevron_right</span>
+</div>
+</a>
+<!-- Deck 3 -->
+<a class="block bg-surface-container-low border border-outline-variant rounded-xl p-4 hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center justify-between gap-3">
+<div class="space-y-2 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-sm text-label-sm">
+                  Mathematics
+                </span>
+<span class="font-label-md text-label-md text-on-surface">11 due</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">
+                Calculus identities
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                3 new · 3 learning · 5 review
+              </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant shrink-0">chevron_right</span>
+</div>
+</a>
+<!-- Deck 4 -->
+<a class="block bg-surface-container-low border border-outline-variant rounded-xl p-4 hover:bg-surface-container transition-colors" href="#">
+<div class="flex items-center justify-between gap-3">
+<div class="space-y-2 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm">
+                  Chemistry
+                </span>
+<span class="font-label-md text-label-md text-on-surface">4 due</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">
+                Inorganic: d-block trends
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                1 new · 1 learning · 2 review
+              </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant shrink-0">chevron_right</span>
+</div>
+</a>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container dark:bg-surface-container">
+<div class="max-w-md mx-auto flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">today</span>
+<span class="font-label-sm text-label-sm mt-0.5">Today</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-sm text-label-sm mt-0.5">Learn</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-sm text-label-sm mt-0.5">Tutor</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">edit_note</span>
+<span class="font-label-sm text-label-sm mt-0.5">Practice</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">style</span>
+<span class="font-label-sm text-label-sm mt-0.5">Review</span>
+</a>
+</div>
+</nav>
+</body></html>

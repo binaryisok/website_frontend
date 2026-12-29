@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tests - JEE Prep</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#333539",
+            "tertiary-container": "#deac3e",
+            "on-tertiary-fixed": "#261900",
+            "surface-bright": "#37393e",
+            "on-tertiary-container": "#5b4100",
+            "on-background": "#e2e2e8",
+            "surface-tint": "#aac7ff",
+            "on-primary-container": "#0a4488",
+            "inverse-surface": "#e2e2e8",
+            "secondary-container": "#1ba293",
+            "on-surface": "#e2e2e8",
+            "on-primary-fixed-variant": "#0d4689",
+            "outline": "#8d909c",
+            "on-secondary": "#003731",
+            "tertiary-fixed-dim": "#f3bf4f",
+            "surface-container-lowest": "#0c0e12",
+            "secondary": "#65d9c9",
+            "error": "#ffb4ab",
+            "primary-container": "#8ab4ff",
+            "surface-container": "#1e2024",
+            "on-secondary-fixed": "#00201c",
+            "secondary-fixed-dim": "#65d9c9",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "inverse-primary": "#305ea3",
+            "surface-container-low": "#1a1c20",
+            "surface-container-high": "#282a2e",
+            "primary-fixed-dim": "#aac7ff",
+            "on-error-container": "#ffdad6",
+            "on-tertiary": "#402d00",
+            "surface-container-highest": "#333539",
+            "background": "#111317",
+            "tertiary-fixed": "#ffdea2",
+            "inverse-on-surface": "#2f3035",
+            "on-primary-fixed": "#001b3e",
+            "surface": "#111317",
+            "primary": "#b8d0ff",
+            "on-secondary-fixed-variant": "#005048",
+            "outline-variant": "#434751",
+            "tertiary": "#fcc757",
+            "surface-dim": "#111317",
+            "primary-fixed": "#d7e3ff",
+            "secondary-fixed": "#83f6e5",
+            "on-surface-variant": "#c3c6d2",
+            "error-container": "#93000a",
+            "on-secondary-container": "#00302b",
+            "on-primary": "#002f65",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "title-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-surface w-full">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-3xl mx-auto">
+<h1 class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface dark:text-on-surface">Tests</h1>
+<button class="bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-xl px-4 py-2.5 flex items-center gap-1.5 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Build custom test</span>
+</button>
+</div>
+<!-- Scrollable Tab Row -->
+<nav aria-label="Test categories" class="w-full max-w-3xl mx-auto overflow-x-auto no-scrollbar px-4">
+<div class="flex items-center gap-6 min-w-max">
+<button class="tab-btn py-2.5 font-title-sm text-title-sm text-primary border-b-2 border-primary-container transition-colors" data-tab="recommended" type="button">
+          Recommended
+        </button>
+<button class="tab-btn py-2.5 font-title-sm text-title-sm text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-colors" data-tab="mocks" type="button">
+          Mocks
+        </button>
+<button class="tab-btn py-2.5 font-title-sm text-title-sm text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-colors" data-tab="chapter" type="button">
+          Chapter tests
+        </button>
+<button class="tab-btn py-2.5 font-title-sm text-title-sm text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-colors" data-tab="custom" type="button">
+          Custom
+        </button>
+<button class="tab-btn py-2.5 font-title-sm text-title-sm text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-colors" data-tab="history" type="button">
+          History
+        </button>
+</div>
+</nav>
+</header>
+<!-- Main Content -->
+<main class="max-w-3xl mx-auto px-4 pt-4 flex flex-col gap-4">
+<!-- Scheduled Card -->
+<section aria-labelledby="scheduled-heading" class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant" id="scheduled-heading">Scheduled</span>
+<button aria-label="Toggle reminder" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" id="reminder-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+</div>
+<p class="font-title-md text-title-md text-on-surface leading-snug">
+        JEE Main Mock 08 · Sunday 9:00 AM · 3 h · 75 questions · 300 marks
+      </p>
+<div class="pt-1">
+<button class="bg-surface-container-low border border-outline-variant text-on-surface font-label-lg text-label-lg rounded-xl px-4 py-2.5 hover:bg-surface-container-high active:scale-95 transition-all" type="button">
+          View instructions
+        </button>
+</div>
+</section>
+<!-- Recommended for you Card -->
+<section aria-labelledby="recommended-heading" class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<span class="font-label-md text-label-md text-on-surface-variant" id="recommended-heading">Recommended for you</span>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-lg text-title-lg text-on-surface">Weak areas 30 min</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Covering Rotational motion, Chemical equilibrium and Definite integrals.
+        </p>
+</div>
+<!-- Subject Chips -->
+<div class="flex flex-wrap items-center gap-2 pt-0.5">
+<span class="rounded-full bg-surface-container-high text-primary font-label-md text-label-md px-3 py-1">
+          Physics
+        </span>
+<span class="rounded-full bg-surface-container-high text-secondary font-label-md text-label-md px-3 py-1">
+          Chemistry
+        </span>
+<span class="rounded-full bg-surface-container-high text-tertiary font-label-md text-label-md px-3 py-1">
+          Mathematics
+        </span>
+</div>
+<div class="pt-1">
+<button class="bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-xl px-6 py-2.5 active:scale-95 transition-transform duration-150" type="button">
+          Start
+        </button>
+</div>
+</section>
+<!-- Recent attempts Section -->
+<section aria-labelledby="recent-heading" class="flex flex-col gap-3 pt-2">
+<h2 class="font-title-md text-title-md text-on-surface" id="recent-heading">Recent attempts</h2>
+<div class="flex flex-col gap-3">
+<!-- Attempt 1 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-3">
+<div class="flex flex-col gap-1 min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">JEE Main Mock 07 · 182/300 · 94.1 percentile</span>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<svg aria-hidden="true" fill="none" height="18" viewbox="0 0 44 18" width="44">
+<polyline points="2,14 12,11 22,12 32,6 42,4" stroke="#65d9c9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></polyline>
+</svg>
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#analyse-1">Analyse</a>
+</div>
+</div>
+<!-- Attempt 2 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-3">
+<div class="flex flex-col gap-1 min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Chapter test: Thermodynamics · 36/48</span>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<svg aria-hidden="true" fill="none" height="18" viewbox="0 0 44 18" width="44">
+<polyline points="2,13 12,9 22,10 32,7 42,5" stroke="#8ab4ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></polyline>
+</svg>
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#analyse-2">Analyse</a>
+</div>
+</div>
+<!-- Attempt 3 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-3">
+<div class="flex flex-col gap-1 min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">JEE Adv 2019 Paper 1 · 121/180</span>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<svg aria-hidden="true" fill="none" height="18" viewbox="0 0 44 18" width="44">
+<polyline points="2,15 12,13 22,8 32,9 42,6" stroke="#fcc757" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></polyline>
+</svg>
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#analyse-3">Analyse</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-0 w-full z-50 bg-surface-container dark:bg-surface-container flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#today">
+<span class="material-symbols-outlined text-[22px]">today</span>
+<span class="font-label-sm text-label-sm mt-0.5">Today</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#learn">
+<span class="material-symbols-outlined text-[22px]">menu_book</span>
+<span class="font-label-sm text-label-sm mt-0.5">Learn</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#tutor">
+<span class="material-symbols-outlined text-[22px]">mic</span>
+<span class="font-label-sm text-label-sm mt-0.5">Tutor</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#practice">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">edit_note</span>
+<span class="font-label-sm text-label-sm mt-0.5">Practice</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#review">
+<span class="material-symbols-outlined text-[22px]">style</span>
+<span class="font-label-sm text-label-sm mt-0.5">Review</span>
+</a>
+</nav>
+<script>
+    // Scrollable tab row interaction
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => {
+          b.classList.remove('text-primary', 'border-primary-container');
+          b.classList.add('text-on-surface-variant', 'border-transparent');
+        });
+        btn.classList.remove('text-on-surface-variant', 'border-transparent');
+        btn.classList.add('text-primary', 'border-primary-container');
+      });
+    });
+
+    // Reminder bell toggle
+    const reminderBtn = document.getElementById('reminder-btn');
+    let reminderActive = false;
+    reminderBtn.addEventListener('click', () => {
+      reminderActive = !reminderActive;
+      const icon = reminderBtn.querySelector('.material-symbols-outlined');
+      if (reminderActive) {
+        icon.textContent = 'notifications_active';
+        icon.style.fontVariationSettings = "'FILL' 1";
+        reminderBtn.classList.remove('text-on-surface-variant');
+        reminderBtn.classList.add('text-primary');
+      } else {
+        icon.textContent = 'notifications';
+        icon.style.fontVariationSettings = "'FILL' 0";
+        reminderBtn.classList.remove('text-primary');
+        reminderBtn.classList.add('text-on-surface-variant');
+      }
+    });
+  </script>
+</body></html>

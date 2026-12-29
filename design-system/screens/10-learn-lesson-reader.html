@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Maxima and Minima — JEE Lesson Reader</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary": "#402d00",
+            "on-error": "#690005",
+            "on-primary-container": "#0a4488",
+            "on-tertiary-fixed-variant": "#5c4200",
+            "on-primary-fixed": "#001b3e",
+            "tertiary-fixed-dim": "#f3bf4f",
+            "outline-variant": "#434751",
+            "inverse-on-surface": "#2f3035",
+            "surface-dim": "#111317",
+            "surface-container-high": "#282a2e",
+            "surface-container-lowest": "#0c0e12",
+            "tertiary-container": "#deac3e",
+            "on-secondary-fixed": "#00201c",
+            "on-primary-fixed-variant": "#0d4689",
+            "on-secondary-fixed-variant": "#005048",
+            "on-surface-variant": "#c3c6d2",
+            "primary-container": "#8ab4ff",
+            "background": "#111317",
+            "error-container": "#93000a",
+            "surface-container": "#1e2024",
+            "error": "#ffb4ab",
+            "on-background": "#e2e2e8",
+            "surface": "#111317",
+            "surface-tint": "#aac7ff",
+            "on-tertiary-fixed": "#261900",
+            "surface-variant": "#333539",
+            "surface-container-low": "#1a1c20",
+            "on-error-container": "#ffdad6",
+            "secondary-container": "#1ba293",
+            "inverse-surface": "#e2e2e8",
+            "on-primary": "#002f65",
+            "inverse-primary": "#305ea3",
+            "secondary": "#65d9c9",
+            "on-surface": "#e2e2e8",
+            "tertiary": "#fcc757",
+            "primary-fixed": "#d7e3ff",
+            "on-secondary": "#003731",
+            "outline": "#8d909c",
+            "surface-container-highest": "#333539",
+            "primary-fixed-dim": "#aac7ff",
+            "tertiary-fixed": "#ffdea2",
+            "on-tertiary-container": "#5b4100",
+            "surface-bright": "#37393e",
+            "secondary-fixed": "#83f6e5",
+            "primary": "#b8d0ff",
+            "on-secondary-container": "#00302b",
+            "secondary-fixed-dim": "#65d9c9"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": [
+              "Inter"
+            ],
+            "title-md": [
+              "Inter"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "headline-sm": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Inter"
+            ],
+            "title-sm": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "label-sm": [
+              "Inter"
+            ],
+            "label-md": [
+              "Inter"
+            ],
+            "title-lg": [
+              "Inter"
+            ],
+            "label-lg": [
+              "Inter"
+            ]
+          },
+          "fontSize": {
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "15px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "title-sm": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .math-serif {
+      font-family: 'STIX Two Text', Georgia, serif;
+      letter-spacing: 0.01em;
+    }
+    .math-var {
+      font-family: 'STIX Two Text', Georgia, serif;
+      font-style: italic;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Sticky Top App Bar & Reading Progress -->
+<header class="sticky top-0 z-40 bg-surface w-full">
+<div class="flex items-center justify-between px-4 py-3 gap-2">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Go back" class="flex items-center justify-center w-10 h-10 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="flex flex-col min-w-0">
+<h1 class="font-title-lg text-title-lg text-on-surface truncate">Maxima and Minima</h1>
+<div class="flex items-center mt-0.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-tertiary font-label-sm text-label-sm border border-outline-variant">
+              Mathematics
+            </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Bookmark lesson" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-transform duration-150" id="bookmark-btn" type="button">
+<span class="material-symbols-outlined" id="bookmark-icon">bookmark_border</span>
+</button>
+<button aria-label="Download for offline" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-transform duration-150" id="download-btn" type="button">
+<span class="material-symbols-outlined" id="download-icon">download_for_offline</span>
+</button>
+</div>
+</div>
+<!-- Thin Sticky Reading Progress Bar (40%) -->
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="40" class="w-full h-1 bg-surface-container-high overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container w-2/5 transition-all duration-300"></div>
+</div>
+</header>
+<!-- Main Lesson Reader Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-28 space-y-6">
+<!-- 1. Section Heading -->
+<section class="space-y-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">
+        2. Second derivative test
+      </h2>
+<!-- 2. Introductory Paragraph with Selected Sentence & Floating Ask Tutor Pill -->
+<div class="relative">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Once we locate a stationary point <span class="math-var text-on-surface">c</span> where <span class="math-serif text-on-surface"><span class="math-var">f'</span>(<span class="math-var">c</span>) = 0</span>, we need to determine whether the function reaches a peak or a valley there.
+          <span class="bg-surface-container-high text-on-surface px-1 py-0.5 rounded border-b border-primary-container">The sign of the second derivative <span class="math-serif"><span class="math-var">f''</span>(<span class="math-var">c</span>)</span> reveals the local concavity of the curve, allowing us to classify the stationary point without checking neighboring values.</span>
+          If the curve is concave downward, the tangent slopes decrease through zero, confirming a local maximum.
+        </p>
+<!-- Floating 'Ask tutor' Pill Button -->
+<div class="flex justify-end mt-2">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-high border border-primary-container text-primary font-label-md text-label-md hover:bg-surface-container-highest active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-base">mic</span>
+<span>Ask tutor</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 3. Highlighted Definition Card -->
+<section aria-label="Definition">
+<div class="bg-surface-container-high border border-outline-variant rounded-xl p-4 pl-5 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div>
+<div class="flex items-center gap-2 mb-2">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Theorem</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+          If <span class="math-serif"><span class="math-var">f'</span>(<span class="math-var">c</span>) = 0</span> and <span class="math-serif"><span class="math-var">f''</span>(<span class="math-var">c</span>) &lt; 0</span>, then <span class="math-var">f</span> has a local maximum at <span class="math-var">c</span>.
+        </p>
+</div>
+</section>
+<!-- 4. Worked Example Card -->
+<section aria-label="Worked example">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-on-surface">Worked example</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">JEE Main</span>
+</div>
+<div class="space-y-3">
+<p class="font-body-md text-body-md text-on-surface">
+            Find the local extrema of <span class="math-serif"><span class="math-var">f</span>(<span class="math-var">x</span>) = <span class="math-var">x</span><sup>3</sup> − 3<span class="math-var">x</span> + 2</span>.
+          </p>
+<div class="bg-surface-container rounded-lg border border-outline-variant p-3 space-y-2 font-body-md text-body-md text-on-surface-variant">
+<div class="math-serif text-on-surface">
+<span class="math-var">f'</span>(<span class="math-var">x</span>) = 3<span class="math-var">x</span><sup>2</sup> − 3 = 0   <span class="font-body-sm text-body-sm text-on-surface-variant not-italic">so</span>   <span class="math-var">x</span> = ±1
+            </div>
+<div class="math-serif text-on-surface">
+<span class="math-var">f''</span>(<span class="math-var">x</span>) = 6<span class="math-var">x</span>
+</div>
+</div>
+</div>
+<!-- Expandable 'Show hint' Ladder -->
+<div class="pt-1">
+<button aria-expanded="false" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-surface-container border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-transform duration-150" id="hint-toggle" type="button">
+<span class="flex items-center gap-2 font-label-md text-label-md text-primary">
+<span class="material-symbols-outlined text-lg">lightbulb</span>
+<span>Show hint</span>
+</span>
+<span class="material-symbols-outlined text-lg transition-transform duration-200" id="hint-chevron">expand_more</span>
+</button>
+<div class="hidden mt-3 p-3 rounded-lg bg-surface-container border border-outline-variant space-y-2" id="hint-content">
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Substitute each critical point into <span class="math-serif text-on-surface"><span class="math-var">f''</span>(<span class="math-var">x</span>) = 6<span class="math-var">x</span></span>:
+            </p>
+<ul class="font-body-sm text-body-sm text-on-surface-variant space-y-1 list-disc list-inside">
+<li>At <span class="math-serif text-on-surface"><span class="math-var">x</span> = −1</span>, <span class="math-serif text-on-surface"><span class="math-var">f''</span>(−1) = −6 &lt; 0</span> (local maximum).</li>
+<li>At <span class="math-serif text-on-surface"><span class="math-var">x</span> = 1</span>, <span class="math-serif text-on-surface"><span class="math-var">f''</span>(1) = 6 &gt; 0</span> (local minimum).</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Inline Concept Check Card -->
+<section aria-label="Concept check">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-on-surface">Concept check</h3>
+<span class="font-label-sm text-label-sm text-secondary">1 Question</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+          If <span class="math-serif"><span class="math-var">f'</span>(<span class="math-var">c</span>) = 0</span> and <span class="math-serif"><span class="math-var">f''</span>(<span class="math-var">c</span>) = 0</span> for a twice-differentiable function <span class="math-var">f</span>, what can be concluded about <span class="math-serif"><span class="math-var">x</span> = <span class="math-var">c</span></span>?
+        </p>
+<div aria-label="Concept check options" class="space-y-2.5" id="mcq-options" role="radiogroup">
+<button class="mcq-option w-full flex items-center gap-3 p-3 rounded-lg bg-surface-container border border-outline-variant text-left hover:bg-surface-container-high active:scale-[0.99] transition-all duration-150" data-option="A" type="button">
+<span class="w-6 h-6 rounded-full border border-outline-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant shrink-0">A</span>
+<span class="font-body-md text-body-md text-on-surface">It is definitely a local maximum</span>
+</button>
+<button class="mcq-option w-full flex items-center gap-3 p-3 rounded-lg bg-surface-container border border-outline-variant text-left hover:bg-surface-container-high active:scale-[0.99] transition-all duration-150" data-option="B" type="button">
+<span class="w-6 h-6 rounded-full border border-outline-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant shrink-0">B</span>
+<span class="font-body-md text-body-md text-on-surface">It is definitely a local minimum</span>
+</button>
+<button class="mcq-option w-full flex items-center gap-3 p-3 rounded-lg bg-surface-container border border-outline-variant text-left hover:bg-surface-container-high active:scale-[0.99] transition-all duration-150" data-correct="true" data-option="C" type="button">
+<span class="w-6 h-6 rounded-full border border-outline-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant shrink-0">C</span>
+<span class="font-body-md text-body-md text-on-surface">The second derivative test is inconclusive</span>
+</button>
+<button class="mcq-option w-full flex items-center gap-3 p-3 rounded-lg bg-surface-container border border-outline-variant text-left hover:bg-surface-container-high active:scale-[0.99] transition-all duration-150" data-option="D" type="button">
+<span class="w-6 h-6 rounded-full border border-outline-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant shrink-0">D</span>
+<span class="font-body-md text-body-md text-on-surface">It must be a point of inflection</span>
+</button>
+</div>
+<p class="hidden font-body-sm text-body-sm text-secondary pt-1" id="mcq-feedback">
+          Correct! When <span class="math-serif"><span class="math-var">f''</span>(<span class="math-var">c</span>) = 0</span>, higher-order derivatives or the first derivative sign-change test must be used.
+        </p>
+</div>
+</section>
+</main>
+<!-- Sticky Bottom Action Bar -->
+<footer class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-outline-variant">
+<div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+<button class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-12 px-4 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-xl">chevron_left</span>
+<span>Previous</span>
+</button>
+<button class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-12 px-5 rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-transform duration-150" type="button">
+<span>Next section</span>
+<span class="material-symbols-outlined text-xl">chevron_right</span>
+</button>
+</div>
+</footer>
+<script>
+    // Bookmark toggle
+    const bookmarkBtn = document.getElementById('bookmark-btn');
+    const bookmarkIcon = document.getElementById('bookmark-icon');
+    let isBookmarked = false;
+    bookmarkBtn.addEventListener('click', () => {
+      isBookmarked = !isBookmarked;
+      bookmarkIcon.textContent = isBookmarked ? 'bookmark' : 'bookmark_border';
+      bookmarkIcon.style.fontVariationSettings = isBookmarked ? "'FILL' 1" : "'FILL' 0";
+      bookmarkBtn.classList.toggle('text-primary', isBookmarked);
+    });
+
+    // Download toggle
+    const downloadBtn = document.getElementById('download-btn');
+    const downloadIcon = document.getElementById('download-icon');
+    let isDownloaded = false;
+    downloadBtn.addEventListener('click', () => {
+      isDownloaded = !isDownloaded;
+      downloadIcon.textContent = isDownloaded ? 'offline_pin' : 'download_for_offline';
+      downloadIcon.style.fontVariationSettings = isDownloaded ? "'FILL' 1" : "'FILL' 0";
+      downloadBtn.classList.toggle('text-secondary', isDownloaded);
+    });
+
+    // Hint ladder toggle
+    const hintToggle = document.getElementById('hint-toggle');
+    const hintContent = document.getElementById('hint-content');
+    const hintChevron = document.getElementById('hint-chevron');
+    hintToggle.addEventListener('click', () => {
+      const expanded = hintToggle.getAttribute('aria-expanded') === 'true';
+      hintToggle.setAttribute('aria-expanded', String(!expanded));
+      hintContent.classList.toggle('hidden');
+      hintChevron.style.transform = expanded ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    // Concept check MCQ interaction
+    const options = document.querySelectorAll('.mcq-option');
+    const feedback = document.getElementById('mcq-feedback');
+    options.forEach(btn => {
+      btn.addEventListener('click', () => {
+        options.forEach(o => {
+          o.classList.remove('border-primary-container', 'bg-surface-container-high', 'border-secondary', 'border-error');
+          o.classList.add('border-outline-variant', 'bg-surface-container');
+        });
+        const isCorrect = btn.dataset.correct === 'true';
+        btn.classList.remove('border-outline-variant', 'bg-surface-container');
+        btn.classList.add('bg-surface-container-high', isCorrect ? 'border-secondary' : 'border-error');
+        feedback.classList.remove('hidden', 'text-secondary', 'text-error');
+        if (isCorrect) {
+          feedback.classList.add('text-secondary');
+          feedback.innerHTML = 'Correct! When <span class="math-serif"><span class="math-var">f\'\'</span>(<span class="math-var">c</span>) = 0</span>, higher-order derivatives or the first derivative sign-change test must be used.';
+        } else {
+          feedback.classList.add('text-error');
+          feedback.innerHTML = 'Not quite. A zero second derivative gives no conclusion on its own—consider <span class="math-serif"><span class="math-var">f</span>(<span class="math-var">x</span>) = <span class="math-var">x</span><sup>4</sup></span> vs <span class="math-serif"><span class="math-var">x</span><sup>3</sup></span> at <span class="math-serif"><span class="math-var">x</span> = 0</span>.';
+        }
+      });
+    });
+  </script>
+</body></html>

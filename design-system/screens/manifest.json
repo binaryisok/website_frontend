@@ -140,6 +140,91 @@
         "html": 10260
       },
       "seconds": 59
+    },
+    {
+      "screen": "Library: bookmarks and collections",
+      "slug": "09-library-collections",
+      "deviceType": "MOBILE",
+      "prompt": "Android 'Library' screen for a JEE study app holding saved questions and collections. Top app bar: 'Library' with a search icon and a '+ New collection' text button. Tab row: 'Bookmarks', 'Collections', 'Notes', 'Downloads' (Collections selected). Grid of collection cards, two columns: 'Weak areas: Rotational motion' (Physics chip, 18 questions, 6 solved, small progress bar), 'Organic conversions' (Chemistry chip, 24 questions), 'Definite Integrals PYQs 2015–2024' (Mathematics chip, 31 questions), 'Mock 07 mistakes' (mixed chips, 12 questions). Each card shows last opened time and a 'Practice' button. Below: section 'Recent bookmarks' with three compact rows, each with exam and year tag ('JEE Main 2023 · Shift 2'), a one-line question preview with typeset math (like the integral from 0 to 1 of x e^x dx), and a filled bookmark icon. Bottom navigation with 5 tabs: Today, Learn, Tutor, Practice, Review (Practice selected). Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "09-library-collections.png",
+        "html": "09-library-collections.html"
+      },
+      "status": "ok",
+      "screenId": "d858ac0f44f04ef8bdb7bcef23c5bade",
+      "bytes": {
+        "png": 174099,
+        "html": 19413
+      },
+      "seconds": 69
+    },
+    {
+      "screen": "Learn: lesson reader",
+      "slug": "10-learn-lesson-reader",
+      "deviceType": "MOBILE",
+      "prompt": "Android lesson reader screen for a JEE study app. Top app bar: back arrow, title 'Maxima and Minima', Mathematics chip, bookmark and download-for-offline icons; a thin sticky reading progress bar under the bar at 40%. Body in a comfortable reading measure with 1.6 line height: section heading '2. Second derivative test', a short paragraph, then a highlighted definition card with typeset math: if f'(c) = 0 and f''(c) < 0 then f has a local maximum at c. A 'Worked example' card: 'Find the local extrema of f(x) = x^3 − 3x + 2' with steps f'(x) = 3x^2 − 3 = 0 so x = ±1, f''(x) = 6x, each step on its own line, and a 'Show hint' ladder button. An inline 'Concept check' card with one MCQ and four compact options. A small floating 'Ask tutor' pill appears near a selected sentence. Bottom: 'Previous' and primary 'Next section' buttons. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "10-learn-lesson-reader.png",
+        "html": "10-learn-lesson-reader.html"
+      },
+      "status": "ok",
+      "screenId": "1c2ce506e27b477eb22cab1c944dfb8c",
+      "bytes": {
+        "png": 260498,
+        "html": 22247
+      },
+      "seconds": 71
+    },
+    {
+      "screen": "Assessment: tests hub",
+      "slug": "11-assessment-tests-hub",
+      "deviceType": "MOBILE",
+      "prompt": "Android 'Tests' hub screen for a JEE study app. Top app bar 'Tests' with a 'Build custom test' primary button. Scrollable tab row: 'Recommended', 'Mocks', 'Chapter tests', 'Custom', 'History' (Recommended selected). Card 'Scheduled': 'JEE Main Mock 08 · Sunday 9:00 AM · 3 h · 75 questions · 300 marks' with 'View instructions' button and a reminder bell. Card 'Recommended for you': 'Weak areas 30 min' preset covering Rotational motion, Chemical equilibrium and Definite integrals, with subject chips and a Start button. Section 'Recent attempts' with three rows: 'JEE Main Mock 07 · 182/300 · 94.1 percentile', 'Chapter test: Thermodynamics · 36/48', 'JEE Adv 2019 Paper 1 · 121/180', each with a tiny score trend sparkline and 'Analyse' link. Bottom navigation with 5 tabs: Today, Learn, Tutor, Practice, Review (Practice selected). Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "11-assessment-tests-hub.png",
+        "html": "11-assessment-tests-hub.html"
+      },
+      "status": "ok",
+      "screenId": "2b71179de2984436b950b4bc7e23285d",
+      "bytes": {
+        "png": 164528,
+        "html": 15906
+      },
+      "seconds": 64
+    },
+    {
+      "screen": "Account settings",
+      "slug": "12-account",
+      "deviceType": "MOBILE",
+      "prompt": "Android 'Account' settings screen for a JEE study app. Top app bar: back arrow and title 'Account'. Profile header: initials avatar 'AS', name 'Aarav Sharma', 'Class 12 · JEE Main + Advanced 2027', and an 'Edit' text button. Grouped list section 'Sign-in': Phone '+91 98•••• 4210' verified check, Email 'aarav@example.com', 'Google account linked' with an Unlink action. Section 'Data': 'Export my data' with a download icon and helper text 'Lessons, tutor threads, evaluations and flashcards as a ZIP'. Section 'Session': 'Sign out' row. Danger zone card at the bottom with an error-tone outline: 'Delete account' and helper text 'Permanently removes your progress. Export your data first. You will confirm with an OTP.' and an error-tone outlined button. Plain, quiet layout with list dividers, no navigation bar. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "12-account.png",
+        "html": "12-account.html"
+      },
+      "status": "ok",
+      "screenId": "ed6805699d5a4d9aa8095ceb292c9ad0",
+      "bytes": {
+        "png": 121371,
+        "html": 15652
+      },
+      "seconds": 63
+    },
+    {
+      "screen": "Flashcards: review home",
+      "slug": "13-flashcards-review-home",
+      "deviceType": "MOBILE",
+      "prompt": "Android spaced-repetition 'Review' home screen for a JEE study app. Top: title 'Review' and a settings icon. Hero card: '38 cards due · ~9 min' with a large primary 'Start review' button, small text 'Daily limit: 38 of 150 reviews · 12 new cards left'. Retention row: '7-day retention 87%' and a 4-week calendar heatmap of review days in teal #5FD4C4 intensities. Section 'Decks' list: 'Organic Chemistry · Named reactions' (Chemistry chip, 14 due), 'Physics formulas: Electrostatics' (Physics chip, 9 due), 'Calculus identities' (Mathematics chip, 11 due), 'Inorganic: d-block trends' (Chemistry chip, 4 due), each with new / learning / review counts and a chevron. Small 'Suggested cards from tutor: 6 to review' banner with Accept link. Bottom navigation with 5 tabs: Today, Learn, Tutor, Practice, Review (Review selected). Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "13-flashcards-review-home.png",
+        "html": "13-flashcards-review-home.html"
+      },
+      "status": "ok",
+      "screenId": "820ba9cbfc5d476cb0d5d84ee9e7b853",
+      "bytes": {
+        "png": 175903,
+        "html": 15084
+      },
+      "seconds": 62
     }
   ]
 }
