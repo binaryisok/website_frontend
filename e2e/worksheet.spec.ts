@@ -40,4 +40,10 @@ test("attested registration, tutor chat, generated worksheet and PDF", async ({
   } finally {
     await parser.destroy();
   }
+  await page.getByRole("link", { name: "Back to tutor" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await page.goto("/tutor");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByLabel("Your question")).toHaveCount(0);
 });
