@@ -16,20 +16,85 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Default Response */
+        /** @description Private account.json download. Excludes authentication secrets and internal worker state. */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
             "application/json": {
-              account: Record<string, never>;
-              sessions: Record<string, never>[];
-              jobs: Record<string, never>[];
-              conversations: Record<string, never>[];
-              turns: Record<string, never>[];
-              events: Record<string, never>[];
-              usage: Record<string, never>[];
+              account: {
+                /** Format: uuid */
+                id: string;
+                email: string;
+                role: string;
+                plan: string;
+                pending_deletion: boolean;
+                deletion_requested_at: string | null;
+                age_attested_at: string | null;
+                client_surface: string | null;
+              };
+              sessions: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                expires_at: string;
+              }[];
+              jobs: {
+                /** Format: uuid */
+                id: string;
+                idempotency_key: string;
+                request: Record<string, never>;
+                status: string;
+                result: Record<string, never> | null;
+                /** Format: date-time */
+                created_at: string;
+              }[];
+              /** @description PDF jobs keyed by jobs[].id. Completed files are in the corresponding job result.pdf_base64. */
+              render_references: {
+                /** Format: uuid */
+                job_id: string;
+                status: string;
+                /** Format: date-time */
+                created_at: string;
+              }[];
+              conversations: {
+                /** Format: uuid */
+                id: string;
+                last_event_id: number;
+                protocol: number;
+                voice_mode: boolean;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: date-time */
+                updated_at: string;
+                title: string;
+                mode: string;
+              }[];
+              turns: {
+                /** Format: uuid */
+                conversation_id: string;
+                client_message_id: string;
+                /** Format: date-time */
+                started_at: string;
+                event_id: number | null;
+                response: Record<string, never> | null;
+                user_message: Record<string, never> | null;
+              }[];
+              /** @description Tutor frames including transcripts and output audio, in event order per conversation. */
+              events: {
+                /** Format: uuid */
+                conversation_id: string;
+                event_id: number;
+                response: Record<string, never>;
+                /** Format: date-time */
+                created_at: string;
+              }[];
+              usage: {
+                /** Format: date-time */
+                day: string;
+                turns: number;
+              }[];
             };
           };
         };
@@ -71,20 +136,85 @@ export interface paths {
         };
       };
       responses: {
-        /** @description Default Response */
+        /** @description Private account.json download. Excludes authentication secrets and internal worker state. */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
             "application/json": {
-              account: Record<string, never>;
-              sessions: Record<string, never>[];
-              jobs: Record<string, never>[];
-              conversations: Record<string, never>[];
-              turns: Record<string, never>[];
-              events: Record<string, never>[];
-              usage: Record<string, never>[];
+              account: {
+                /** Format: uuid */
+                id: string;
+                email: string;
+                role: string;
+                plan: string;
+                pending_deletion: boolean;
+                deletion_requested_at: string | null;
+                age_attested_at: string | null;
+                client_surface: string | null;
+              };
+              sessions: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                expires_at: string;
+              }[];
+              jobs: {
+                /** Format: uuid */
+                id: string;
+                idempotency_key: string;
+                request: Record<string, never>;
+                status: string;
+                result: Record<string, never> | null;
+                /** Format: date-time */
+                created_at: string;
+              }[];
+              /** @description PDF jobs keyed by jobs[].id. Completed files are in the corresponding job result.pdf_base64. */
+              render_references: {
+                /** Format: uuid */
+                job_id: string;
+                status: string;
+                /** Format: date-time */
+                created_at: string;
+              }[];
+              conversations: {
+                /** Format: uuid */
+                id: string;
+                last_event_id: number;
+                protocol: number;
+                voice_mode: boolean;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: date-time */
+                updated_at: string;
+                title: string;
+                mode: string;
+              }[];
+              turns: {
+                /** Format: uuid */
+                conversation_id: string;
+                client_message_id: string;
+                /** Format: date-time */
+                started_at: string;
+                event_id: number | null;
+                response: Record<string, never> | null;
+                user_message: Record<string, never> | null;
+              }[];
+              /** @description Tutor frames including transcripts and output audio, in event order per conversation. */
+              events: {
+                /** Format: uuid */
+                conversation_id: string;
+                event_id: number;
+                response: Record<string, never>;
+                /** Format: date-time */
+                created_at: string;
+              }[];
+              usage: {
+                /** Format: date-time */
+                day: string;
+                turns: number;
+              }[];
             };
           };
         };

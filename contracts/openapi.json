@@ -874,15 +874,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Default Response",
+            "description": "Private account.json download. Excludes authentication secrets and internal worker state.",
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Private account.json download. Excludes authentication secrets and internal worker state.",
                   "type": "object",
                   "required": [
                     "account",
                     "sessions",
                     "jobs",
+                    "render_references",
                     "conversations",
                     "turns",
                     "events",
@@ -890,42 +892,309 @@
                   ],
                   "properties": {
                     "account": {
-                      "type": "object"
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "email",
+                        "role",
+                        "plan",
+                        "pending_deletion",
+                        "deletion_requested_at",
+                        "age_attested_at",
+                        "client_surface"
+                      ],
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "plan": {
+                          "type": "string"
+                        },
+                        "pending_deletion": {
+                          "type": "boolean"
+                        },
+                        "deletion_requested_at": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "age_attested_at": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "client_surface": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
                     },
                     "sessions": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "expires_at"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "expires_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "jobs": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "idempotency_key",
+                          "request",
+                          "status",
+                          "result",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "idempotency_key": {
+                            "type": "string"
+                          },
+                          "request": {
+                            "type": "object",
+                            "properties": {}
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "result": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "render_references": {
+                      "description": "PDF jobs keyed by jobs[].id. Completed files are in the corresponding job result.pdf_base64.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "job_id",
+                          "status",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "job_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "conversations": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "last_event_id",
+                          "protocol",
+                          "voice_mode",
+                          "created_at",
+                          "updated_at",
+                          "title",
+                          "mode"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "last_event_id": {
+                            "type": "integer"
+                          },
+                          "protocol": {
+                            "type": "integer"
+                          },
+                          "voice_mode": {
+                            "type": "boolean"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "mode": {
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "turns": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "conversation_id",
+                          "client_message_id",
+                          "started_at",
+                          "event_id",
+                          "response",
+                          "user_message"
+                        ],
+                        "properties": {
+                          "conversation_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "client_message_id": {
+                            "type": "string"
+                          },
+                          "started_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "event_id": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "response": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "user_message": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
                       }
                     },
                     "events": {
+                      "description": "Tutor frames including transcripts and output audio, in event order per conversation.",
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "conversation_id",
+                          "event_id",
+                          "response",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "conversation_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "event_id": {
+                            "type": "integer"
+                          },
+                          "response": {
+                            "type": "object",
+                            "properties": {}
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "usage": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "day",
+                          "turns"
+                        ],
+                        "properties": {
+                          "day": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "turns": {
+                            "type": "integer"
+                          }
+                        }
                       }
                     }
                   }
@@ -987,15 +1256,17 @@
         },
         "responses": {
           "200": {
-            "description": "Default Response",
+            "description": "Private account.json download. Excludes authentication secrets and internal worker state.",
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Private account.json download. Excludes authentication secrets and internal worker state.",
                   "type": "object",
                   "required": [
                     "account",
                     "sessions",
                     "jobs",
+                    "render_references",
                     "conversations",
                     "turns",
                     "events",
@@ -1003,42 +1274,309 @@
                   ],
                   "properties": {
                     "account": {
-                      "type": "object"
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "email",
+                        "role",
+                        "plan",
+                        "pending_deletion",
+                        "deletion_requested_at",
+                        "age_attested_at",
+                        "client_surface"
+                      ],
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "plan": {
+                          "type": "string"
+                        },
+                        "pending_deletion": {
+                          "type": "boolean"
+                        },
+                        "deletion_requested_at": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "age_attested_at": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "client_surface": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
                     },
                     "sessions": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "expires_at"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "expires_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "jobs": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "idempotency_key",
+                          "request",
+                          "status",
+                          "result",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "idempotency_key": {
+                            "type": "string"
+                          },
+                          "request": {
+                            "type": "object",
+                            "properties": {}
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "result": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "render_references": {
+                      "description": "PDF jobs keyed by jobs[].id. Completed files are in the corresponding job result.pdf_base64.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "job_id",
+                          "status",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "job_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "conversations": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "last_event_id",
+                          "protocol",
+                          "voice_mode",
+                          "created_at",
+                          "updated_at",
+                          "title",
+                          "mode"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "last_event_id": {
+                            "type": "integer"
+                          },
+                          "protocol": {
+                            "type": "integer"
+                          },
+                          "voice_mode": {
+                            "type": "boolean"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "mode": {
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "turns": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "conversation_id",
+                          "client_message_id",
+                          "started_at",
+                          "event_id",
+                          "response",
+                          "user_message"
+                        ],
+                        "properties": {
+                          "conversation_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "client_message_id": {
+                            "type": "string"
+                          },
+                          "started_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "event_id": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "response": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "user_message": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {}
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
                       }
                     },
                     "events": {
+                      "description": "Tutor frames including transcripts and output audio, in event order per conversation.",
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "conversation_id",
+                          "event_id",
+                          "response",
+                          "created_at"
+                        ],
+                        "properties": {
+                          "conversation_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "event_id": {
+                            "type": "integer"
+                          },
+                          "response": {
+                            "type": "object",
+                            "properties": {}
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        }
                       }
                     },
                     "usage": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "type": "object",
+                        "required": [
+                          "day",
+                          "turns"
+                        ],
+                        "properties": {
+                          "day": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "turns": {
+                            "type": "integer"
+                          }
+                        }
                       }
                     }
                   }

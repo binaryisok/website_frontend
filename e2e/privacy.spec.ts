@@ -41,7 +41,17 @@ test("export, delete, blocked sign-in and restore", async ({
     await page.getByRole("button", { name: "Export data" }).click();
     const result = await file;
     expect(result.suggestedFilename()).toBe("account.json");
-    const data = JSON.parse(await readFile(await result.path(), "utf8"));
+    const exported = await readFile(await result.path(), "utf8");
+    const credentials = (await context.cookies()).filter((cookie) =>
+      ["study-access", "study-refresh"].includes(cookie.name),
+    );
+    expect(credentials.some((cookie) => exported.includes(cookie.value))).toBe(
+      false,
+    );
+    expect(
+      /"(access_token|refresh_token|password_hash)"\s*:/.test(exported),
+    ).toBe(false);
+    const data = JSON.parse(exported);
     expect(data.account.email).toBe(email);
     return data.account;
   }
