@@ -1,0 +1,45 @@
+{
+  "name": "website_frontend",
+  "version": "1.0.0",
+  "description": "Web product: marketing, auth, tutor chat with voice, learn and roadmap, PYQ browser, assessments, evaluation viewer, share pages. Source: TotalEducationn/website_frontend (read-only).",
+  "scripts": {
+    "test": "prettier --check . && npm run lint && npm run typecheck && tsx --test tests/*.test.ts && npm run build && playwright test",
+    "dev": "next dev",
+    "start": "cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
+    "build": "next build",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/binaryisok/website_frontend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/binaryisok/website_frontend/issues"
+  },
+  "homepage": "https://github.com/binaryisok/website_frontend#readme",
+  "dependencies": {
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}
