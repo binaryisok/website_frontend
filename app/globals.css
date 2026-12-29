@@ -69,72 +69,52 @@
   }
   input.panel {
     background: var(--color-bg);
-    padding: 12px;
+    @apply p-3;
     border-color: var(--color-border-strong);
   }
   .kicker {
     @apply mb-1 text-xs font-semibold uppercase tracking-widest;
     color: var(--color-primary);
   }
-  .tutor {
-    max-width: 48rem;
-    margin-inline: auto;
+  .study .panel {
+    @apply rounded-md border-border-strong p-4;
   }
-  .tutor header {
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: 12px;
-  }
-  .tutor h1 {
-    @apply mt-5 mb-2 text-2xl;
-  }
-  .tutor > p {
-    color: var(--color-text-2);
-    font-size: 14px;
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface-2 px-3 py-1 text-label-sm text-text-2;
   }
   .tutor article {
-    font-size: var(--reading-size);
-    line-height: var(--reading-line);
+    @apply space-y-4 break-words text-reading;
   }
   .tutor .question {
-    background: var(--color-surface-2);
-    margin-left: auto;
-    max-width: 85%;
-    width: fit-content;
-  }
-  .tutor .answer {
-    border-color: var(--color-border-strong);
+    @apply ml-auto w-fit max-w-[85%] bg-surface-2;
   }
   .answer[aria-busy="true"]:after {
     content: " …";
     color: var(--voice-thinking);
   }
-  .composer {
-    padding: 16px;
-    background: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
   .composer button {
-    border-radius: 9999px;
+    @apply rounded-full px-3 text-label-sm;
   }
   .composer [data-listening="true"] {
     color: var(--voice-listening);
     border-color: currentColor;
   }
-  .composer label,
-  .composer small {
-    font-size: 14px;
-  }
-  .composer small {
-    display: block;
-    margin-top: 12px;
-  }
   .composer [role="status"] {
-    color: var(--color-warning);
-    margin-top: 8px;
+    @apply mt-2 text-warning;
   }
   .tutor .katex-display {
-    overflow-x: auto;
-    padding-block: 6px;
+    @apply overflow-x-auto py-2;
+  }
+  .study .option {
+    @apply flex cursor-pointer items-center gap-4 has-[:checked]:border-primary has-[:checked]:bg-surface-2 has-[:checked]:ring-1 ring-primary has-[:focus-visible]:outline outline-primary;
+  }
+  .option span {
+    @apply grid size-8 shrink-0 place-items-center rounded-sm border border-border-strong bg-surface-2 text-label text-text-2;
+  }
+  .option input:checked + span {
+    @apply bg-primary text-on-primary;
+  }
+  .tutor header button[type="submit"] {
+    @apply bg-bg text-text-2 hover:underline;
   }
 }

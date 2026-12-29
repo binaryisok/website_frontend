@@ -1,4 +1,5 @@
 "use client";
+import { StudyNav } from "../../components/StudyNav";
 import { Answer } from "../../components/Answer";
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState } from "react";
@@ -32,6 +33,9 @@ export default function Tutor() {
   const mic = useRef(() => {});
   const log = useRef<HTMLDivElement>(null);
   const last = turns.at(-1);
+  const subject = Object.values(sets).find((set) =>
+    set.questions.some((q) => q.prompt === last?.question),
+  );
   const writing = last?.status === "writing";
   useEffect(() => {
     mounted.current = true;
@@ -213,38 +217,43 @@ export default function Tutor() {
       </main>
     );
   return (
-    <main className="tutor my-4 sm:my-8">
-      <header className="flex items-center justify-between gap-3">
-        <Link className="underline" href="/">
-          ← Study desk
-        </Link>
-        <span className="truncate">{email}</span>
-        <form action={logout}>
-          <button className="whitespace-nowrap">Sign out</button>
+    <main className="study tutor mx-auto my-0 flex min-h-[calc(100dvh-theme(spacing.8))] max-w-xl flex-col pb-20">
+      <header className="flex items-center gap-3">
+        <h1 className="m-0 text-title text-text">Tutor</h1>
+        <span className="chip min-w-0">
+          <span className="text-warning">●</span>
+          <span className="truncate">
+            {subject ? "JEE · " + subject.name : email}
+          </span>
+        </span>
+        <form className="ml-auto" action={logout}>
+          <button
+            type="submit"
+            className="whitespace-nowrap border-none bg-bg p-0 text-label text-text-2"
+          >
+            Sign out
+          </button>
         </form>
       </header>
-      <h1>Study tutor</h1>
-      <p>
-        Ask a JEE question or try a practice prompt. Check the tutor’s
-        reasoning. Reloading starts a new conversation.
-      </p>
+      {!last && (
+        <p className="my-4 text-body-sm text-text-2">
+          Ask a JEE question or try a practice prompt. Check the tutor’s
+          reasoning. Reloading starts a new conversation.
+        </p>
+      )}
       <div
         ref={log}
         role="log"
         aria-label="Conversation"
-        className="my-4 max-h-[45vh] overflow-auto space-y-4"
+        className="my-4 flex-auto max-h-[55dvh] overflow-auto space-y-4 empty:my-0 empty:flex-none"
       >
         {turns.map((turn) => (
-          <article key={turn.id} className="space-y-3 break-words">
-            <div className="panel question">
-              <p className="kicker">You</p>
-              {turn.question}
-            </div>
+          <article key={turn.id}>
+            <div className="panel question">{turn.question}</div>
             <div
               className="panel answer whitespace-pre-wrap"
               aria-busy={turn.status === "writing"}
             >
-              <p className="kicker">Tutor</p>
               {turn.status === "complete" ? (
                 <Answer text={turn.answer} />
               ) : (
@@ -255,15 +264,32 @@ export default function Tutor() {
           </article>
         ))}
       </div>
-      <details open={!last} className="my-4">
-        <summary className="cursor-pointer font-semibold">
-          Practice questions
-        </summary>
+      {last?.status === "complete" && (
+        <div className="mb-4 flex gap-2">
+          <Link className="chip" href="/pyq">
+            PYQ practice
+          </Link>
+          {subject && (
+            <Link
+              className="chip"
+              href={
+                "/practice/" +
+                Object.keys(sets).find((key) => sets[key] === subject)
+              }
+            >
+              Try {subject.name}
+            </Link>
+          )}
+        </div>
+      )}
+      <details open={!last} className="mb-3 mt-auto">
+        <summary className="chip cursor-pointer">Practice questions</summary>
         <div className="grid gap-2 my-3 sm:grid-cols-2">
           {examples.map((q) => (
             <button
               key={q.prompt}
-              className="text-sm text-left border p-3"
+              type="button"
+              className="text-body-sm text-left bg-surface border-border-strong p-3"
               disabled={busy || writing || listening || recording}
               onClick={() => ask(q.prompt)}
             >
@@ -273,23 +299,23 @@ export default function Tutor() {
         </div>
       </details>
       <form
-        className="composer"
+        className="composer text-label-sm"
         onSubmit={(e) => {
           e.preventDefault();
           ask(draft.trim());
         }}
       >
-        <label className="font-semibold">
-          Your question
+        <label>
+          <span className="sr-only">Your question</span>
           <input
-            className="panel w-full my-2"
-            placeholder="How does momentum affect kinetic energy?"
+            className="w-full mb-2 rounded-full bg-surface-2 border border-border-strong p-4 text-body"
+            placeholder="Ask anything about JEE…"
             maxLength={1000}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />
         </label>
-        <div className="flex flex-wrap gap-3 items-center">
+        <div className="flex flex-wrap gap-2 items-center">
           {writing ? (
             <button type="button" onClick={stop}>
               Stop answer
@@ -359,13 +385,17 @@ export default function Tutor() {
             </button>
           )}
         </div>
-        <small>
+        <details className="mt-2 text-text-2">
+          <summary className="cursor-pointer">
+            Voice privacy and recording limits
+          </summary>
           Record up to 55 seconds. Choose Send recording to share audio with the
           tutor. Dictation may send audio to your browser’s speech service.
           Review the text before sending.
-        </small>
+        </details>
         {notice && <p role="status">{notice}</p>}
       </form>
+      <StudyNav active="Tutor" />
     </main>
   );
 }

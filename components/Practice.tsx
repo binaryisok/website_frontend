@@ -36,28 +36,48 @@ export default function Practice({
     check(false);
   }
   return (
-    <main className="mx-auto max-w-xl">
-      <Link href="/">← All subjects</Link>
-      <h1>{name}</h1>
+    <main className="study mx-auto my-0 max-w-xl pb-20">
+      <header className="flex items-center justify-between border-b border-border pb-4">
+        <h1 className="m-0 text-title text-text">{name}</h1>
+        <Link className="chip" href="/">
+          ← All subjects
+        </Link>
+      </header>
+      {!previous && (
+        <nav className="flex flex-wrap gap-2 py-3 border-b border-border">
+          {Object.entries(sets).map(([id, set]) => (
+            <Link
+              className="chip aria-[current=page]:border-warning aria-[current=page]:text-warning"
+              href={"/practice/" + id}
+              aria-current={id === subject ? "page" : undefined}
+              key={id}
+            >
+              {set.name}
+            </Link>
+          ))}
+        </nav>
+      )}
       {q ? (
         <section key={answers.length}>
-          <p className="kicker">
-            Question {answers.length + 1} of {questions.length}
+          <p className="my-4 text-label">
+            Question {answers.length + 1} of {questions.length}{" "}
+            <span className="text-text-2">· Single correct</span>
           </p>
           <fieldset disabled={checked}>
-            <legend className="py-5 text-xl font-medium">{q.prompt}</legend>
+            <legend className="panel mb-4 w-full text-reading">
+              {q.prompt}
+            </legend>
             {q.choices.map((text, i) => (
-              <label
-                className="panel mb-3 cursor-pointer has-[:checked]:ring-2 ring-current"
-                key={i}
-              >
+              <label className="option panel relative mb-3" key={i}>
                 <input
-                  className="mr-3"
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
                   type="radio"
+                  aria-label={text}
                   name="choice"
                   checked={choice === i}
                   onChange={() => choose(i)}
                 />
+                <span aria-hidden>{"ABCD"[i]}</span>
                 {text}
               </label>
             ))}
@@ -73,17 +93,26 @@ export default function Practice({
               </div>
             )}
           </div>
-          <button
-            className="mt-3"
-            disabled={choice === undefined}
-            onClick={advance}
-          >
-            {!checked
-              ? "Check answer"
-              : answers.length + 1 === questions.length
-                ? "See results"
-                : "Next question"}
-          </button>
+          <footer className="fixed inset-x-0 bottom-0 flex justify-center gap-3 border-t border-border bg-surface p-3">
+            <button
+              type="button"
+              disabled={checked || choice === undefined}
+              onClick={() => choose(undefined)}
+            >
+              Clear
+            </button>
+            <button
+              className="w-48"
+              disabled={choice === undefined}
+              onClick={advance}
+            >
+              {!checked
+                ? "Check answer"
+                : answers.length + 1 === questions.length
+                  ? "See results"
+                  : "Next question"}
+            </button>
+          </footer>
         </section>
       ) : (
         <section>
