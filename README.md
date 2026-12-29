@@ -29,7 +29,7 @@ turns may still count toward quota.
 
 Record voice captures up to 55 seconds of 16 kHz mono PCM. Choose Send recording
 or Discard. Replies use 24 kHz PCM. Dictation is a separate browser feature that
-may use a vendor speech service. Styling uses system defaults pending Stitch.
+may use a vendor speech service. The build generates semantic CSS variables from the Stitch token export.
 
 To update the client, copy the exact backend main openapi.json into contracts/
 and both tutor schemas into contracts/tutor/. Record the matching revision in

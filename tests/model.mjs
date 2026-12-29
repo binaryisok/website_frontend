@@ -31,7 +31,7 @@ server.on("connection", (socket) => {
       return;
     }
     const ball = frame.text.includes("ball is thrown");
-    send("delta", ball ? "At the top, v = 0. " : "First step. ");
+    send("delta", ball ? "At the top, $v = 0$. " : "First step. ");
     setTimeout(() => {
       if (socket.readyState !== 1) return;
       send("delta", ball ? "Answer: 20 m." : "Second step.");

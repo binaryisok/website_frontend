@@ -1,4 +1,5 @@
 "use client";
+import { Answer } from "../../components/Answer";
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { checkSession, logout, tutorAccess } from "../auth/actions";
@@ -212,7 +213,7 @@ export default function Tutor() {
       </main>
     );
   return (
-    <main className="my-4 sm:my-8">
+    <main className="tutor my-4 sm:my-8">
       <header className="flex items-center justify-between gap-3">
         <Link className="underline" href="/">
           ← Study desk
@@ -235,16 +236,20 @@ export default function Tutor() {
       >
         {turns.map((turn) => (
           <article key={turn.id} className="space-y-3 break-words">
-            <div className="panel ml-8">
+            <div className="panel question">
               <p className="kicker">You</p>
               {turn.question}
             </div>
             <div
-              className="mr-8 p-2 whitespace-pre-wrap"
+              className="panel answer whitespace-pre-wrap"
               aria-busy={turn.status === "writing"}
             >
               <p className="kicker">Tutor</p>
-              {turn.answer}
+              {turn.status === "complete" ? (
+                <Answer text={turn.answer} />
+              ) : (
+                turn.answer
+              )}
               {turn.status === "stopped" && <small> · Stopped</small>}
             </div>
           </article>
@@ -268,6 +273,7 @@ export default function Tutor() {
         </div>
       </details>
       <form
+        className="composer"
         onSubmit={(e) => {
           e.preventDefault();
           ask(draft.trim());
@@ -296,13 +302,18 @@ export default function Tutor() {
           <button
             type="button"
             disabled={busy || writing || recording}
+            data-listening={listening}
             onClick={listen}
           >
             {listening ? "Cancel dictation" : "Dictate"}
           </button>
           {recording ? (
             <>
-              <button type="button" onClick={() => finishRecording(true)}>
+              <button
+                data-listening="true"
+                type="button"
+                onClick={() => finishRecording(true)}
+              >
                 Send recording
               </button>
               <button type="button" onClick={() => finishRecording(false)}>

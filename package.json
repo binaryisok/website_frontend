@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
-    "generate": "node scripts/generate.mjs && prettier --write lib/api/*.d.ts",
+    "generate": "node scripts/generate.mjs && prettier --write lib/api/*.d.ts styles/tokens.css",
     "prebuild": "npm run generate"
   },
   "repository": {
@@ -24,7 +24,9 @@
   },
   "homepage": "https://github.com/binaryisok/website_frontend#readme",
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
     "ajv": "^8.21.0",
+    "katex": "^0.19.4",
     "next": "^15.5.31",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",

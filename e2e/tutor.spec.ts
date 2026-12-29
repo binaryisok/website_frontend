@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("signup, stream, interrupt, sign out and return", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const email = randomUUID() + "@example.org",
     password = randomUUID();
   await page.goto("/tutor");
@@ -15,6 +16,10 @@ test("signup, stream, interrupt, sign out and return", async ({ page }) => {
   await page.getByRole("button", { name: /ball is thrown/ }).click();
   await expect(page.getByRole("log")).toContainText("At the top");
   await expect(page.getByRole("log")).toContainText("Answer: 20 m.");
+  await expect(page.getByRole("log").locator("math")).toHaveCount(1);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
   await page.getByLabel("Your question").fill("explain momentum");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Stop answer").click();

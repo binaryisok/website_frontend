@@ -27,6 +27,6 @@ jobs:
             curl -fsSL "https://raw.githubusercontent.com/binaryisok/website_backend/$rev/$file" | cmp "contracts/${file#contracts/}" -
           done
           npm run generate
-          git diff --exit-code lib/api
+          git diff --exit-code lib/api styles/tokens.css
       - run: npm test
       - run: sh tests/container.sh

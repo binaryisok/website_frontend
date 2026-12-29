@@ -48,6 +48,7 @@ export default function Auth() {
       </form>
       <button
         disabled={pending}
+        type="button"
         className="border-0 p-0 underline"
         onClick={() => toggle(!register)}
       >

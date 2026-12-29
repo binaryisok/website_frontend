@@ -33,3 +33,39 @@ await generate("frames", {
     },
   },
 });
+
+const tokens = JSON.parse(await readFile("design-system/tokens.json", "utf8"));
+function resolve(token) {
+  const value = token.$value;
+  if (typeof value !== "string" || !value.startsWith("{")) return value;
+  return resolve(
+    value
+      .slice(1, -1)
+      .split(".")
+      .reduce((object, key) => object[key], tokens),
+  );
+}
+function theme(name) {
+  const colors = tokens.color[name];
+  const variables = [];
+  for (const [key, item] of Object.entries(colors)) {
+    if (item.$value)
+      variables.push("--color-" + key + ": " + resolve(item) + ";");
+  }
+  for (const [key, item] of Object.entries(colors.voice))
+    variables.push("--voice-" + key + ": " + resolve(item) + ";");
+  return "color-scheme:" + name + ";" + variables.join("\n");
+}
+const reading = resolve(tokens.type.reading);
+await writeFile(
+  "styles/tokens.css",
+  `/* Generated from design-system/tokens.json. */
+:root { ${theme("dark")}
+--radius-md:${resolve(tokens.radius.md)}px;
+--radius-xl:${resolve(tokens.radius.xl)}px;
+--reading-size:${reading.fontSize / 16}rem;
+--reading-line:${reading.lineHeight / reading.fontSize};
+}
+[data-theme="light"] { ${theme("light")} }
+`,
+);
