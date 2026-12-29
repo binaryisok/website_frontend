@@ -200,3 +200,47 @@
     @apply bg-bg text-text-2 hover:underline;
   }
 }
+/* Worksheet print: only the questions and the answer key, in the paper's own
+   colours (Canvas and CanvasText under a light colour scheme), one question
+   never split across pages. */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  :root:has(main.worksheet) {
+    color-scheme: light;
+  }
+  body:has(main.worksheet) {
+    background: Canvas;
+    color: CanvasText;
+  }
+  main.worksheet {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  main.worksheet > :not(.sheet) {
+    display: none !important;
+  }
+  main.worksheet .sheet,
+  main.worksheet .sheet .question {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: CanvasText;
+  }
+  main.worksheet .sheet * {
+    color: inherit;
+  }
+  main.worksheet .sheet .question {
+    break-inside: avoid;
+    padding-bottom: 2rem;
+  }
+  main.worksheet .sheet details {
+    display: none;
+  }
+  main.worksheet .sheet .key {
+    display: block;
+    break-before: page;
+  }
+}

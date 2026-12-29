@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { StudyNav } from "../../components/StudyNav";
+import { WorksheetSheet } from "../../components/WorksheetSheet";
 import { useEffect, useState, useRef } from "react";
 import { checkSession } from "../auth/actions";
 import { progress } from "../evaluate/actions";
@@ -12,7 +13,9 @@ import {
   decodePdf,
   progressPercent,
   progressText,
+  retryText,
   validateRequest,
+  withRetries,
   type JobStatus,
   type RequestErrors,
   type Step,
@@ -67,13 +70,28 @@ export default function WorksheetPage() {
     }
     throw Error("Timed out");
   }
+  // Status reads that fail in transit are retried before the export fails.
+  async function readPdf(id: string) {
+    return withRetries(
+      async () => {
+        const job = await progress("pdf", id);
+        if (!job) throw Error("PDF status unavailable");
+        return job;
+      },
+      (failure) => {
+        if (!mounted.current) throw Error("Left the page");
+        setStage({ step: "pdf", status: "running" });
+        setMessage(retryText(failure));
+      },
+    );
+  }
   async function exportPdf(id: string) {
     show({ step: "pdf" });
     try {
       // A poll can fail while the job still renders. Resume that job, since
       // the backend refuses a new PDF job while one is queued or running.
       let pdfId = pdfJob.current;
-      if (pdfId && (await progress("pdf", pdfId))?.status === "failed")
+      if (pdfId && (await readPdf(pdfId)).status === "failed")
         pdfId = undefined;
       if (!pdfId) {
         const created = await renderWorksheet(id, attempt.current);
@@ -83,8 +101,8 @@ export default function WorksheetPage() {
       }
       pdfJob.current = pdfId;
       const base64 = await poll(async () => {
-        const job = await progress("pdf", pdfId);
-        if (!job || job.status === "failed") throw Error();
+        const job = await readPdf(pdfId);
+        if (job.status === "failed") throw Error();
         if (job.result && "pdf_base64" in job.result)
           return job.result.pdf_base64;
         show({ step: "pdf", status: job.status });
@@ -160,7 +178,7 @@ export default function WorksheetPage() {
     setBusy(false);
   }
   return (
-    <main className="study mx-auto max-w-xl space-y-5 pb-20">
+    <main className="study worksheet mx-auto max-w-xl space-y-5 pb-20">
       <Link href="/tutor" className="underline">
         ← Back to tutor
       </Link>
@@ -252,23 +270,11 @@ export default function WorksheetPage() {
         </a>
       )}
       {sheet && (
-        <section className="panel space-y-4 break-words">
-          <h2>{sheet.topic}</h2>
-          <ol className="list-decimal pl-5 space-y-4">
-            {sheet.questions.map(({ prompt, answer }, i) => (
-              <li key={i}>
-                {prompt}
-                {answer && (
-                  <details>
-                    <summary>Show answer</summary>
-                    {answer}
-                  </details>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
+        <button type="button" onClick={() => window.print()}>
+          Print worksheet
+        </button>
       )}
+      {sheet && <WorksheetSheet sheet={sheet} />}
       {/* Worksheet has no tab of its own, so no tab is marked current. */}
       <StudyNav />
     </main>

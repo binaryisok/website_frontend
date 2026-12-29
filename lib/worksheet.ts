@@ -88,3 +88,40 @@ export function progressPercent(step: Step, status?: JobStatus) {
   if (step === "questions") return waiting ? 10 : 30;
   return waiting ? 60 : 80;
 }
+
+// Blank lines in a generated prompt separate its paragraphs.
+export function promptParagraphs(prompt: string) {
+  return prompt
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+// A PDF status read can fail in transit (a dropped connection or a non-2xx
+// response) while the job keeps rendering. Retry those reads with backoff
+// before asking the student to select Retry PDF.
+export const READ_RETRIES = 3;
+
+export function retryDelay(failure: number) {
+  return 1000 * 2 ** (failure - 1);
+}
+
+export function retryText(failure: number) {
+  return `Step 2 of 2: Connection interrupted. Trying again (${failure} of ${READ_RETRIES})…`;
+}
+
+export async function withRetries<T>(
+  read: () => Promise<T>,
+  onRetry: (failure: number) => void,
+  wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<T> {
+  for (let failure = 0; ; failure++) {
+    try {
+      return await read();
+    } catch (error) {
+      if (failure >= READ_RETRIES) throw error;
+      onRetry(failure + 1);
+      await wait(retryDelay(failure + 1));
+    }
+  }
+}

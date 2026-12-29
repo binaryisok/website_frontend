@@ -9,11 +9,16 @@ async function actions(page: Page) {
   const bodies: string[] = [];
   const held: Route[] = [];
   let hold: ((body: string) => boolean) | undefined;
+  let dropping = 0;
   await page.route("**/worksheet", (route) => {
     const request = route.request();
     if (request.method() !== "POST") return route.continue();
     const body = request.postData() ?? "";
     bodies.push(body);
+    if (dropping > 0 && body.startsWith('["pdf"')) {
+      dropping--;
+      return route.abort();
+    }
     if (hold?.(body)) {
       hold = undefined;
       held.push(route);
@@ -25,6 +30,10 @@ async function actions(page: Page) {
     bodies,
     holdNext(match: (body: string) => boolean) {
       hold = match;
+    },
+    // Drops the next PDF status reads in transit.
+    dropPdfReads(count: number) {
+      dropping = count;
     },
     held: async () => {
       await expect.poll(() => held.length).toBeGreaterThan(0);
@@ -108,10 +117,17 @@ test("progress shows each step and a failed PDF can be retried", async ({
   await expect(status).toHaveText(/^Step 2 of 2: /);
   await expect(bar).toHaveAttribute("aria-valuetext", /^Step 2 of 2: /);
   await expect(page.getByRole("listitem")).toHaveCount(2);
+  // The first read and its three automatic retries all fail.
+  calls.dropPdfReads(3);
   await poll.abort();
+  await expect(status).toHaveText(
+    "Step 2 of 2: Connection interrupted. Trying again (1 of 3)…",
+  );
 
+  // The retries wait 1, 2 and 4 seconds before the export gives up.
   await expect(status).toHaveText(
     "PDF export failed. Your questions are still available below. Select Retry PDF to try again.",
+    { timeout: 15000 },
   );
   await expect(bar).toHaveCount(0);
   await expect(page.getByRole("listitem")).toHaveCount(2);
@@ -140,4 +156,84 @@ test("progress shows each step and a failed PDF can be retried", async ({
   } finally {
     await parser.destroy();
   }
+});
+
+async function requestTwo(page: Page) {
+  await page.getByLabel("Topic").fill("Optics");
+  await page.getByLabel("Number of questions").fill("2");
+  await page.getByRole("button", { name: "Request worksheet" }).click();
+}
+
+test("a dropped PDF status read is retried without asking the student", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  const calls = await actions(page);
+  calls.dropPdfReads(1);
+  await requestTwo(page);
+  const status = page.getByRole("status");
+  await expect(status).toHaveText(
+    "Step 2 of 2: Connection interrupted. Trying again (1 of 3)…",
+    { timeout: 30000 },
+  );
+  const link = page.getByRole("link", { name: "Download worksheet PDF" });
+  await expect(link).toBeVisible({ timeout: 90000 });
+  await expect(link).toBeFocused();
+  await expect(status).toHaveText("Worksheet ready.");
+  await expect(page.getByRole("button", { name: "Retry PDF" })).toHaveCount(0);
+  expect(
+    calls.bodies.filter((body) => body.startsWith('["pdf"')).length,
+  ).toBeGreaterThan(1);
+});
+
+test("each question is its own card and printing keeps only the sheet", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  await requestTwo(page);
+  const cards = page.getByRole("article");
+  await expect(cards).toHaveCount(2, { timeout: 30000 });
+  await expect(page.getByRole("article", { name: "Question 2" })).toContainText(
+    "focal length 2 cm",
+  );
+  await expect(page.getByText("2 questions", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Answer key" })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("link", { name: "Download worksheet PDF" }),
+  ).toBeVisible({ timeout: 90000 });
+  await expect(
+    page.getByRole("button", { name: "Print worksheet" }),
+  ).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  for (const hidden of [
+    page.locator("form"),
+    page.getByRole("navigation", { name: "Study" }),
+    page.getByRole("link", { name: "Download worksheet PDF" }),
+    page.getByRole("button", { name: "Print worksheet" }),
+    page.getByRole("heading", { name: "Practice worksheet" }),
+    page.locator("main.worksheet details").first(),
+  ])
+    await expect(hidden).toBeHidden();
+  await expect(cards).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Optics" })).toBeVisible();
+  const key = page.getByRole("region", { name: "Answer key" });
+  await expect(key).toBeVisible();
+  await expect(key).toContainText("4 cm behind the lens");
+  expect(await key.evaluate((node) => getComputedStyle(node).breakBefore)).toBe(
+    "page",
+  );
+  expect(
+    await cards.first().evaluate((node) => getComputedStyle(node).breakInside),
+  ).toBe("avoid");
+  const [ink, paper] = await page.evaluate(() => [
+    getComputedStyle(document.querySelector(".sheet")!).color,
+    getComputedStyle(document.body).backgroundColor,
+  ]);
+  expect(ink).toBe("rgb(0, 0, 0)");
+  expect(paper).toBe("rgb(255, 255, 255)");
 });
