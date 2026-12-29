@@ -41,6 +41,9 @@ export default function Home() {
         <Link className="block underline mb-4" href="/library">
           Library
         </Link>
+        <Link className="block underline mb-4" href="/assessment">
+          Tests
+        </Link>
         <Link className="block underline mb-4" href="/evaluate">
           Evaluate an answer
         </Link>
