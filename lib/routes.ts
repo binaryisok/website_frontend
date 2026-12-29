@@ -14,6 +14,8 @@ export const routes = {
   evaluate: { name: "Grading", shape: "form" },
   learn: { name: "Lesson", shape: "reader" },
   library: { name: "Library", shape: "list" },
+  // Served from the service worker cache; it renders nothing to wait for.
+  offline: { name: "Offline page", shape: "reader", skeleton: false },
   practice: { name: "Practice", shape: "list", skeleton: false },
   pyq: { name: "PYQ practice", shape: "list" },
   retention: { name: "Retention notice", shape: "reader" },

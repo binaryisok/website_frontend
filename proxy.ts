@@ -13,6 +13,7 @@ export function proxy(request: NextRequest) {
     "connect-src 'self'",
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
+    "worker-src 'self'", // /sw.js; 'strict-dynamic' would otherwise block it
     "object-src 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'",

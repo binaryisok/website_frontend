@@ -43,6 +43,12 @@ export const routes = {
     description:
       "Practice sets, missed questions and past JEE papers in one place.",
   },
+  "/offline": {
+    title: "Offline",
+    description:
+      "You are offline. Check your connection and try again; guest practice history stays in this browser.",
+    noindex: true,
+  },
   "/pyq": {
     title: "PYQ practice",
     description:

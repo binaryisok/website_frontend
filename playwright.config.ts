@@ -6,6 +6,9 @@ export default defineConfig({
   testDir: "e2e",
   use: {
     baseURL,
+    // Request mocks do not see requests a service worker answers, so only
+    // e2e/offline.spec.ts lets the worker run.
+    serviceWorkers: "block",
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH,
     },
