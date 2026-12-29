@@ -1,0 +1,211 @@
+# Applied Stitch screens: web and Android
+
+This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.json) to the code that implements it on web and on Android, and lists what each implementation still lacks. Screen IDs and contents come from [`screens.md`](screens.md). Component names come from [`design-system.md`](design-system.md).
+
+**Revisions read.**
+
+- Web: this repository at `6984d46` (main). Paths are relative to the repository root.
+- Android: [binaryisok/5thbrain-android](https://github.com/binaryisok/5thbrain-android/tree/9f8d2ef80c157bdb6ac1f5d61a8ea78c6ea9c074) at `9f8d2ef` (main). Paths are relative to `app/src/main/java/dev/fifthbrain/`. Defect IDs `A-xx` refer to that repository's [Android UI flow audit](https://github.com/binaryisok/5thbrain-android/blob/9f8d2ef80c157bdb6ac1f5d61a8ea78c6ea9c074/docs/ui-audit/android.md). Web defect IDs `Fxx` refer to [`docs/ui-audit/FINDINGS.md`](../docs/ui-audit/FINDINGS.md).
+- Contracts: website_backend OpenAPI pinned in [`contracts/revision`](../contracts/revision) (`6c2d32a`). It has auth, account, tutor, jobs, evaluations, PDFs, usage and health endpoints only. No lesson, roadmap, question search, bookmark, test, attempt or flashcard endpoint exists, so screens that need them run on bundled data or are not built.
+
+**Status values.**
+
+- **Applied**: a route follows the screen's layout with the design tokens, and a test checks the result. The listed gaps are content the screen shows but the product cannot supply yet.
+- **Partial**: a route or composable covers some of the screen, but its layout or key controls depart from the reference.
+- **None**: no screen implements it. The cell names the nearest code, if any.
+
+## Summary
+
+| #   | Slug                        | ID    | Screen                   | Web                                        | Web status | Android                               | Android status |
+| --- | --------------------------- | ----- | ------------------------ | ------------------------------------------ | ---------- | ------------------------------------- | -------------- |
+| 1   | `01-home-today`             | J0-02 | Today                    | `/dashboard`, `app/dashboard/page.tsx`     | Partial    | none                                  | None           |
+| 2   | `02-tutor-chat`             | J2-02 | Tutor conversation       | `/tutor`, `app/tutor/page.tsx`             | Partial    | `Tutor.kt` `Tutor`                    | Partial        |
+| 3   | `03-voice-tutor`            | J2-04 | Voice tutor (live)       | voice controls inside `app/tutor/page.tsx` | Partial    | voice controls inside `Tutor.kt`      | None           |
+| 4   | `04-lesson-roadmap`         | J3-01 | Roadmap                  | none                                       | None       | none (`Learn.kt` is a topic form)     | None           |
+| 5   | `05-pyq-search`             | J4-01 | PYQ semantic search      | none (`/pyq` is one sample question)       | None       | none                                  | None           |
+| 6   | `06-assessment-question`    | J5-04 | Test-taking              | `/practice/[subject]`, `Practice.tsx`      | Partial    | none                                  | None           |
+| 7   | `07-evaluation-review`      | J6-07 | Annotated review         | none (`/evaluate` returns text and a PDF)  | None       | none (`Grading.kt` is text grading)   | None           |
+| 8   | `08-flashcard-review`       | J7-02 | Flashcard review session | none (`/review` retries missed questions)  | None       | `Review.kt` `Review`                  | Partial        |
+| 9   | `09-library-collections`    | J4-07 | Library                  | `/library`, `components/Library.tsx`       | Applied    | none (`Library.kt` holds flashcards)  | None           |
+| 10  | `10-learn-lesson-reader`    | J3-04 | Lesson reader            | `/learn`, `components/Learn.tsx`           | Applied    | none                                  | None           |
+| 11  | `11-assessment-tests-hub`   | J5-01 | Tests hub                | `/assessment`, `components/Assessment.tsx` | Applied    | none (`Study.kt` `Assessment` is Worksheets) | None    |
+| 12  | `12-account`                | J8-02 | Account                  | `/settings`, `components/Account.tsx`      | Applied    | `AccountPanel.kt` `AccountPanel`      | Partial        |
+| 13  | `13-flashcards-review-home` | J7-01 | Review home              | `/review`, `components/History.tsx`        | Applied    | `Library.kt` `Library` and `Review.kt` | Partial       |
+
+Web applies 5 screens and covers 4 more in part. Android covers 4 screens in part and has nothing for the other 9.
+
+## Shared shell and components
+
+These gaps affect every screen, so the per-screen sections do not repeat them.
+
+**Navigation (J0-01).** The reference shows a bottom bar with Today, Learn, Tutor, Practice and Review, and a floating mic button.
+
+- Web: `components/StudyNav.tsx` renders the five-tab bottom bar on `/dashboard`, `/tutor`, `/library`, `/assessment` and `/review`. Practice opens `/pyq`. Gaps: `/learn`, `/pyq` and `/practice/[subject]` do not show the bar, and there is no global mic button, no 280 px desktop sidebar or medium-width rail, no ⌘K search, no badges for due reviews or pending evaluations.
+- Android: `Study.kt` `StudyTabs` is a top tab row with Library, Learn, Assessment, Tutor and Account (A-01). Gaps: no bottom bar, no mic button, no Today or Review destination. Sign-in lands on Worksheets (A-02).
+
+**Core components from design-system.md.**
+
+| Component     | Web                                                                                    | Android                                                              |
+| ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Card          | `.panel` class in `app/globals.css`                                                    | `StudyCard.kt` `StudyCard` (surface-2, 14 dp, no border: A-16)       |
+| Chip          | `.chip` class in `app/globals.css`                                                     | Material chips inline; no shared subject chip                        |
+| TutorMessage  | `components/TutorLog.tsx`                                                              | `Tutor.kt` bubble and answer card                                    |
+| Composer      | `.composer` form in `app/tutor/page.tsx`                                               | `Tutor.kt` composer                                                  |
+| MathBlock     | `components/Answer.tsx` (KaTeX MathML) and the lesson renderer in `components/Learn.tsx` | none: answers are plain text (A-10)                                |
+| MasteryRing   | inline SVG in `app/dashboard/page.tsx`, not a shared component                         | none                                                                 |
+| QuestionCard  | option panels in `components/Practice.tsx`                                             | `Remote.kt` `QuestionBody`, not reachable from navigation (A-03)     |
+| VoiceOrb      | none                                                                                   | none                                                                 |
+| PaletteGrid   | none                                                                                   | none                                                                 |
+| AnnotationPin | none                                                                                   | none                                                                 |
+| Flashcard     | none                                                                                   | `Review.kt` `ReviewCard`, without the card surface (A-22)            |
+| RoadmapNode   | none                                                                                   | none                                                                 |
+
+**Global states.** screens.md asks every data screen for skeleton loading, empty, error with retry and offline states. Web pages built on browser storage show a denied-storage notice instead of an offline state, and none use skeletons. Android uses spinners (A-18).
+
+## 1. Today (`01-home-today`, J0-02)
+
+**Web: Partial.** Route `/dashboard`, file `app/dashboard/page.tsx`, with `lib/history.ts` and `lib/questions.ts`. `e2e/visual.spec.ts` compares the page with a committed mobile screenshot. It shows a Today header with a static JEE Main chip, Continue learning with a progress bar, a Review due card with Start review, Today's plan as a checklist of practice sets and three score rings.
+
+Gaps:
+
+- No greeting, streak or days-to-exam chip. The backend has no profile, exam date or activity history.
+- Continue learning opens the next unstarted practice set, not a lesson, and its bar is the share of sets finished.
+- Review due counts missed questions. It has no minutes estimate because there are no flashcards (see J7-01).
+- Today's plan lists the practice sets because no roadmap exists (J3-01).
+- The rings show the latest practice score per set, not subject mastery, and use primary, secondary and warning instead of the subject colours.
+- No recent evaluation result, no upcoming tests and no "Build your plan" first-day empty state.
+- No two-column desktop layout.
+
+**Android: None.** No Today screen exists (A-02). The default page is `Library.kt` `Library`, headed "JEE study", which holds flashcards.
+
+## 2. Tutor conversation (`02-tutor-chat`, J2-02)
+
+**Web: Partial.** Route `/tutor`, file `app/tutor/page.tsx`, with `components/TutorLog.tsx`, `components/Answer.tsx`, `components/TutorSuggestions.tsx`, `components/useTutorFocus.ts` and the socket modules `lib/socket/transport.ts`, `lib/socket/state.ts` and `lib/socket/browser.ts`. Tests: `e2e/tutor.spec.ts`, `e2e/states.spec.ts`, `e2e/accessibility.spec.ts`, `e2e/visual.spec.ts`, `tests/socket.test.ts` and `tests/phase.test.ts`. Student bubbles, full-width answer cards with typeset math, streaming, stop, slow-response, error with retry and reconnect states are in place.
+
+Gaps:
+
+- The header chip shows the subject or the email and links to `/settings`. It is not a context chip with a menu, and its dot is always amber (F11).
+- No action row under answers: Show graph, Similar PYQ, Make flashcard and feedback are missing. The backend has no endpoints for graphs, similar questions, flashcards or feedback.
+- The chips above the composer (`FollowUps`) are links to PYQ practice, worksheets and evaluation, not suggested follow-up questions.
+- The composer has no camera or attach button (J2-03 is not built). Send, Dictate and Record voice are separate pill buttons; the reference has one mic button that turns into Send.
+- No thread list (J2-01) and no desktop three-pane layout with the linked lesson and PYQs. A reload starts a new conversation.
+- No rate-limited or offline-queue state.
+
+**Android: Partial.** `Tutor.kt` `Tutor`, connected through `TutorSocket.kt`, with saved sessions in `SavedSessions.kt`. The student bubble, answer card and composer shape match the reference.
+
+Gaps: answers are plain text with no math, numbered steps or action row (A-10). The composer has a focus underline and floating label and no camera button (A-07). There is no Stop while streaming, no retry on a failed turn, and errors show raw codes (A-08). The empty conversation has no starter prompts or suggestion chips (A-09). The title is an in-content heading, not an app bar with a context chip (A-11).
+
+## 3. Voice tutor (`03-voice-tutor`, J2-04)
+
+**Web: Partial.** Voice runs inside the tutor conversation in `app/tutor/page.tsx`, using `lib/socket/voice.ts`, `lib/socket/audio.ts` and `components/VoiceNotes.tsx`. Tests: `tests/voice.test.ts`, the voice cases in `e2e/tutor.spec.ts` and `e2e/security.spec.ts`. It records up to 60 s of PCM, sends it as a turn, plays the reply with pause, resume and stop, and falls back to browser speech. The behaviour matches push-to-talk; the screen layout does not.
+
+Gaps:
+
+- No voice orb with listening, thinking and speaking states, no live caption card and no board showing the current formula.
+- No mute, Hold to interrupt or End controls. Recording is start, stop, send or discard.
+- The timer counts the recording, not the session. The recording progress bar uses default browser colours (F7).
+- No docked voice panel or full-screen mode, and no connecting or poor-network state. The backend's live voice socket (`/v1/tutor/ws`) is outside the current integration.
+- Voice does not work on the platform stack because the backend harness has no transcription route (F2, blocked in website_backend).
+
+**Android: None.** `Tutor.kt` records audio and plays the reply inline ("Finish and send", "Play reply"). No overlay, orb, caption card, board or session timer exists, and recording shows no level, timer or limit (A-13).
+
+## 4. Roadmap (`04-lesson-roadmap`, J3-01)
+
+**Web: None.** The Learn tab opens the lesson reader at `/learn` directly. No subject switch, chapter path, node states, weightage chip or lesson list exists. The backend has no lesson or roadmap endpoint.
+
+**Android: None.** `Learn.kt` `Learn` is a "Study topics" form that drafts a tutor question (A-34).
+
+## 5. PYQ semantic search (`05-pyq-search`, J4-01)
+
+**Web: None.** `/pyq` (`app/pyq/page.tsx`, `components/Paper.tsx`, `lib/pyq.ts`) shows one bundled sample question with a score and a share link (`/share`). There is no search field, no filter chips, no result list, no match strength and no Search, By paper and By chapter tabs. The backend has no question search endpoint, although the platform's question bank has pgvector search.
+
+**Android: None.** `Remote.kt` `RemoteStudy` can list questions from a v2 study API, but no navigation reaches it (A-03) and it has no search.
+
+## 6. Test-taking (`06-assessment-question`, J5-04)
+
+**Web: Partial.** Route `/practice/[subject]`, file `components/Practice.tsx`, with `lib/practice.ts` and `lib/questions.ts`. Tests: `e2e/practice.spec.ts`, `e2e/visual.spec.ts` and `tests/practice.test.ts`. It shows the question meta, a typeset stem in the reading style, options as full-width panels and a bottom action bar with Check answer.
+
+Gaps:
+
+- It is untimed practice, not an exam shell. No timer or last-5-minutes warning, no section tabs and no marking line.
+- No Mark for review, Clear or Save & Next. Check answer shows the result at once.
+- No question palette (J5-05), no numeric keypad (J4-08) and no submit confirmation (J5-06).
+- No autosave indicator or connection-lost state. Results stay in browser storage only. The backend has no assessment or attempt endpoint.
+
+**Android: None.** `Remote.kt` can open an assessment and its questions, but no navigation reaches it (A-03) and there is no exam shell.
+
+## 7. Annotated review (`07-evaluation-review`, J6-07)
+
+**Web: None.** `/evaluate` (`app/evaluate/page.tsx`, `app/evaluate/actions.ts`) takes a plain-text answer of up to 8000 bytes, shows the grading feedback as text and offers the annotated PDF from the backend as a download. `e2e/study.spec.ts` covers it. No scan view, annotation overlay, numbered pins, rubric panel, pin-to-comment linking, transcription toggle, "Ask tutor about this" or "Request re-check" exists. The evaluation API accepts text only, so there is no scan to annotate.
+
+**Android: None.** `Grading.kt` `Grading` submits a question and worked answer as text and polls the result. The screen is unthemed and errors are not marked (A-27).
+
+## 8. Flashcard review session (`08-flashcard-review`, J7-02)
+
+**Web: None.** Start review on `/review` opens `components/Practice.tsx` with the missed questions of one practice set and a "Back to review" button. There is no flip card, no four grade buttons with intervals, no Space and 1 to 4 shortcuts, no undo, edit or suspend. The backend has no flashcard or spaced-repetition endpoint.
+
+**Android: Partial.** `Review.kt` `Review` and `ReviewCard` show a prompt, Reveal answer, and Again or Good, scheduled by `Schedule.kt`. Gaps: no card surface, grade buttons sit inline instead of in thumb reach, two grades instead of four, no progress (A-22). Save failure text is not in the error colour (A-24). Leaving the tab discards the review (A-26). No flip or crossfade.
+
+## 9. Library (`09-library-collections`, J4-07)
+
+**Web: Applied.** Route `/library`, file `components/Library.tsx`, with `lib/library.ts`. Tests: `tests/library.test.ts` and `e2e/library.spec.ts`, which check that cards and the selected tab resolve to token variables.
+
+Gaps:
+
+- The Bookmarks and Notes tabs show a "not available yet" empty state. The backend has no bookmark, collection or notes endpoint.
+- Collections are generated from practice sets, missed questions and the sample paper. No "New collection", last-opened time or recent bookmarks.
+- Downloads is left out on the web by design (offline storage is Android only).
+
+**Android: None.** `Library.kt` holds personal flashcards, worksheet topics and saved tutor sessions. It shares the name but not the purpose. Its title uses the web page title size (A-21) and saved sessions is a bare text link (A-25).
+
+## 10. Lesson reader (`10-learn-lesson-reader`, J3-04)
+
+**Web: Applied.** Route `/learn`, file `components/Learn.tsx`, with `lib/lessons.ts`. Tests: `tests/learn.test.ts` and `e2e/learn.spec.ts`. It shows one bundled lesson (Maxima and Minima) with sections, typeset math, a theorem card, worked examples with a hint, an inline concept check, a progress bar, Previous and Next, and Ask tutor.
+
+Gaps:
+
+- One bundled lesson. The backend has no lesson endpoint.
+- No bookmark, no offline download and no Ask tutor on a text selection.
+- No table of contents sidebar on desktop. The hint is one step, not the full hint ladder (J2-06).
+
+**Android: None.** `Remote.kt` can open a lesson from the v2 study API, but no navigation reaches it (A-03, A-34).
+
+## 11. Tests hub (`11-assessment-tests-hub`, J5-01)
+
+**Web: Applied.** Route `/assessment`, file `components/Assessment.tsx`, with `lib/assessment.ts`. Tests: `tests/assessment.test.ts` and `e2e/assessment.spec.ts`. Tabs are Recommended, Mocks, Chapter tests, Custom and History.
+
+Gaps:
+
+- No Scheduled card, reminder bell or "Build custom test". The Custom tab says the feature is not available yet. The backend has no test, schedule or attempt endpoint.
+- Attempts keep only the latest score per set, so there are no score trends or sparklines.
+- The desktop grid layout from screens.md is not built.
+
+**Android: None.** The Assessment tab (`Study.kt` `Assessment`) is the Worksheets request screen with an Answer grading switch (A-05, A-06).
+
+## 12. Account (`12-account`, J8-02)
+
+**Web: Applied.** Route `/settings`, file `components/Account.tsx`, with `lib/account.ts` and `app/settings/export/route.ts`. Tests: `tests/account.test.ts`, `e2e/account.spec.ts` and `e2e/privacy.spec.ts`.
+
+Gaps:
+
+- No name, phone, linked Google account or Edit. `/v1/auth/me` returns only email, role and plan, so initials come from the email.
+- Export downloads `account.json`, not a ZIP.
+- Deletion is confirmed with the password because the backend has no OTP.
+
+**Android: Partial.** `AccountPanel.kt` `AccountPanel`, with `Privacy.kt`. Sign-in, registration with the 18+ toggle, export, sign-out and deletion with a destructive confirmation are in place (A-28, A-29 and A-30 fixed). Gaps: no profile card with initials or plan, no name, phone or Google link. The email field has no email keyboard or autofill and the password has no reveal (A-31). "Signed in as" uses the teal secondary colour (A-32). The blocked-account notice keeps the old layout (A-33).
+
+## 13. Review home (`13-flashcards-review-home`, J7-01)
+
+**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts` and `e2e/review.spec.ts`. It shows the due card with count and minutes, Start review, Latest accuracy and the Decks list.
+
+Gaps:
+
+- Decks are practice sets and due items are missed questions. The backend has no flashcard or spaced-repetition endpoint.
+- No 7-day retention figure or 4-week heatmap, because results have no dates. Accuracy over the latest results replaces them.
+- No settings icon, daily limit or suggested-cards banner. "All caught up" has no next due time.
+
+**Android: Partial.** `Library.kt` shows a Review cards button and `Review.kt` shows "All caught up" when nothing is due. Gaps: no due count or minutes before starting and no next due time (A-23). No decks list, accuracy or heatmap.
+
+## Screens without Stitch output
+
+screens.md lists about 75 screens; Stitch generated the 13 above. Web routes that implement unlisted screens: `/auth` (J1-03, `app/auth/Auth.tsx`), `/worksheet` (generated worksheets, `app/worksheet/page.tsx`), `/share` (share pages) and `/retention` (privacy notice). They are not mapped here because there is no Stitch reference to compare them with.
