@@ -25,6 +25,25 @@ const empty: Record<Exclude<Tab, "Collections">, string> = {
   Notes: "Notes are not available yet. Notes from lessons will appear here.",
 };
 
+function SearchIcon() {
+  return (
+    <svg
+      aria-hidden
+      className="shrink-0 text-text-2"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m16 16 5 5" />
+    </svg>
+  );
+}
+
 function Card({ item }: { item: Collection }) {
   const mixed = item.subjects.length > 1;
   return (
@@ -110,32 +129,25 @@ export default function Library() {
               setQuery("");
             }}
           >
-            <svg
-              aria-hidden
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m16 16 5 5" />
-            </svg>
+            <SearchIcon />
           </button>
         </div>
         {searching && (
-          <input
+          <div
             id="library-search"
-            ref={input}
-            type="search"
-            aria-label="Search collections"
-            placeholder="Search collections"
-            className="panel w-full text-body-sm text-text"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+            className="flex items-center gap-2 rounded-md border border-border-strong bg-surface px-3 outline-2 outline-offset-2 outline-focus-ring focus-within:border-primary has-[:focus-visible]:outline"
+          >
+            <SearchIcon />
+            <input
+              ref={input}
+              type="search"
+              aria-label="Search collections"
+              placeholder="Search collections"
+              className="min-h-11 w-full border-0 bg-surface p-0 text-body-sm text-text placeholder:text-text-3 focus-visible:outline-none"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
         )}
         <div
           role="tablist"

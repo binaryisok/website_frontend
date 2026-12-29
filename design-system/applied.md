@@ -148,7 +148,7 @@ Gaps:
 
 ## 9. Library (`09-library-collections`, J4-07)
 
-**Web: Applied.** Route `/library`, file `components/Library.tsx`, with `lib/library.ts`. Tests: `tests/library.test.ts` and `e2e/library.spec.ts`, which check that cards and the selected tab resolve to token variables.
+**Web: Applied.** Route `/library`, file `components/Library.tsx`, with `lib/library.ts`. Tests: `tests/library.test.ts` and `e2e/library.spec.ts`, which check that cards, the selected tab and the focused search field resolve to token variables. The search field has a leading search icon and a primary border while focused, as in the design.
 
 Gaps:
 
@@ -160,13 +160,13 @@ Gaps:
 
 ## 10. Lesson reader (`10-learn-lesson-reader`, J3-04)
 
-**Web: Applied.** Route `/learn`, file `components/Learn.tsx`, with `lib/lessons.ts`. Tests: `tests/learn.test.ts` and `e2e/learn.spec.ts`. It shows one bundled lesson (Maxima and Minima) with sections, typeset math, a theorem card, worked examples with a hint, an inline concept check, a progress bar, Previous and Next, and Ask tutor.
+**Web: Applied.** Route `/learn`, file `components/Learn.tsx`, with `lib/lessons.ts`. Tests: `tests/learn.test.ts` and `e2e/learn.spec.ts`. It shows one bundled lesson (Maxima and Minima) with sections, typeset math, a theorem card, worked examples with their exam label and a bordered hint row, an inline concept check, a progress bar, Previous and Next, and Ask tutor. From 1280 px wide a Contents sidebar (`layout.sidebar-width`, 280 px) sits beside the 720 px reader, marks the current section and opens any section.
 
 Gaps:
 
 - One bundled lesson. The backend has no lesson endpoint.
 - No bookmark, no offline download and no Ask tutor on a text selection.
-- No table of contents sidebar on desktop. The hint is one step, not the full hint ladder (J2-06).
+- The hint is one step, not the full hint ladder (J2-06). Between 840 px (`breakpoint.expanded`) and 1280 px the sidebar is hidden, because the body column in `app/layout.tsx` is too narrow for 280 px plus 720 px.
 
 **Android: None.** `Remote.kt` can open a lesson from the v2 study API, but no navigation reaches it (A-03, A-34).
 

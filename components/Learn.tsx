@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Answer } from "./Answer";
 import {
+  contents,
   isCorrect,
   loadSection,
   progress,
@@ -106,7 +107,14 @@ function Reader({ section, index }: { section: Section; index: number }) {
       )}
       {example && (
         <section aria-label="Worked example" className="panel space-y-4">
-          <h3 className="m-0 text-title text-text">Worked example</h3>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="m-0 text-title text-text">Worked example</h3>
+            {example.source && (
+              <span className="text-label-sm text-text-2">
+                {example.source}
+              </span>
+            )}
+          </div>
           <p className="m-0 text-reading text-text">
             <Answer text={example.prompt} />
           </p>
@@ -121,7 +129,7 @@ function Reader({ section, index }: { section: Section; index: number }) {
             type="button"
             aria-expanded={hint}
             aria-controls={"hint-" + index}
-            className="flex w-full items-center justify-between text-primary"
+            className="flex w-full items-center justify-between border-border-strong bg-bg px-3 text-label font-medium text-primary"
             onClick={() => setHint(!hint)}
           >
             <span className="flex items-center gap-3">
@@ -133,7 +141,7 @@ function Reader({ section, index }: { section: Section; index: number }) {
           {hint && (
             <ul
               id={"hint-" + index}
-              className="m-0 list-disc space-y-2 pl-6 text-body text-text-2"
+              className="m-0 list-inside list-disc space-y-2 rounded-md border border-border-strong bg-bg p-3 text-body-sm text-text-2"
             >
               {example.hint.map((text, i) => (
                 <li key={i}>
@@ -179,10 +187,44 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
   const section = index === undefined ? undefined : lesson.sections[index];
   const value = index === undefined ? 0 : progress(lesson, index);
   const last = index === lesson.sections.length - 1;
-  // 720px is layout.reading-max-width in design-system/tokens.json.
+  // 720px is layout.reading-max-width and 280px is layout.sidebar-width in
+  // design-system/tokens.json. From 1280px the page widens past the body
+  // column to fit the contents sidebar beside a full-width reader.
   return (
-    <div className="study learn mx-auto max-w-[720px] pb-28">
-      <header className="sticky top-0 z-10 -mx-4 bg-bg">
+    <div className="study learn mx-auto max-w-[720px] pb-28 xl:mx-[calc(50%-516px)] xl:grid xl:w-[1032px] xl:max-w-none xl:grid-cols-[280px_720px] xl:gap-x-8">
+      <nav
+        aria-label="Lesson contents"
+        className="hidden xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:block"
+      >
+        <div className="sticky top-0 space-y-3 pt-6">
+          <p className="kicker">Contents</p>
+          <ol className="m-0 list-none space-y-1 p-0">
+            {index !== undefined &&
+              contents(lesson, index).map((entry, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    aria-current={
+                      entry.state === "current" ? "step" : undefined
+                    }
+                    className={
+                      "w-full justify-start border-0 border-l-2 px-3 text-left text-label font-medium " +
+                      (entry.state === "current"
+                        ? "border-l-primary bg-surface-2 text-primary"
+                        : entry.state === "done"
+                          ? "border-l-border-strong bg-bg text-text"
+                          : "border-l-border bg-bg text-text-2")
+                    }
+                    onClick={() => i !== index && go(i)}
+                  >
+                    {entry.title}
+                  </button>
+                </li>
+              ))}
+          </ol>
+        </div>
+      </nav>
+      <header className="sticky top-0 z-10 -mx-4 bg-bg xl:col-start-2 xl:mx-0">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link
             href="/dashboard"
@@ -212,7 +254,7 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
           <div className="h-full bg-primary" style={{ width: value + "%" }} />
         </div>
       </header>
-      <main className="my-6 space-y-6">
+      <main className="my-6 space-y-6 xl:col-start-2">
         {error && (
           <p role="alert" className="text-body-sm">
             Browser storage unavailable. Your place in this lesson will not be
@@ -240,12 +282,13 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
       <footer className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg">
         <nav
           aria-label="Lesson sections"
-          className="mx-auto grid max-w-[720px] grid-cols-2 gap-3 p-4"
+          className="mx-auto grid max-w-[720px] grid-cols-2 gap-3 p-4 xl:max-w-[1032px] xl:grid-cols-[280px_344px_344px] xl:gap-x-8"
         >
           <button
             type="button"
             disabled={!index}
-            className="flex items-center justify-center gap-2 bg-bg"
+            // Sits under the reader column when the sidebar shows.
+            className="flex items-center justify-center gap-2 bg-bg xl:col-start-2"
             onClick={() => go(index! - 1)}
           >
             <Icon path="m15 6-6 6 6 6" />

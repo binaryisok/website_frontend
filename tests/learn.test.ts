@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  contents,
   isCorrect,
   lessons,
   loadSection,
@@ -31,6 +32,26 @@ test("lesson follows the design: second derivative test with example and check",
   for (const section of lesson.sections)
     if (section.check)
       assert.ok(section.check.key >= 0 && section.check.key < 4);
+});
+
+test("worked example carries the exam label from the design", () => {
+  assert.equal(lesson.sections[1].example?.source, "JEE Main");
+});
+
+test("contents marks sections before, at and after the current one", () => {
+  assert.deepEqual(contents(lesson, 1), [
+    { title: "1. First derivative test", state: "done" },
+    { title: "2. Second derivative test", state: "current" },
+    { title: "3. Absolute extrema on a closed interval", state: "next" },
+  ]);
+  assert.deepEqual(
+    contents(lesson, 0).map((entry) => entry.state),
+    ["current", "next", "next"],
+  );
+  assert.deepEqual(
+    contents(lesson, 2).map((entry) => entry.state),
+    ["done", "done", "current"],
+  );
 });
 
 test("progress counts the current section as reached", () => {

@@ -54,6 +54,21 @@ test("library shows collections with local progress, tabs and search", async ({
   await page.getByRole("button", { name: "Search library" }).click();
   const field = page.getByRole("searchbox", { name: "Search collections" });
   await expect(field).toBeFocused();
+  // The search field has a leading icon and a primary border while focused.
+  const search = await field.evaluate((node) => {
+    const root = getComputedStyle(document.documentElement);
+    const box = node.parentElement!;
+    const probe = document.createElement("i");
+    probe.style.color = root.getPropertyValue("--color-primary");
+    document.body.append(probe);
+    const primary = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      icon: box.firstElementChild?.tagName.toLowerCase(),
+      border: getComputedStyle(box).borderTopColor === primary,
+    };
+  });
+  expect(search).toEqual({ icon: "svg", border: true });
   await field.fill("chem");
   await expect(cards).toHaveCount(1);
   await field.fill("organic");

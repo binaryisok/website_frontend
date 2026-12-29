@@ -11,7 +11,13 @@ export type Section = {
   title: string;
   body: string[];
   theorem?: string;
-  example?: { prompt: string; steps: string[]; hint: string[] };
+  // `source` is the exam label shown on the worked example card.
+  example?: {
+    prompt: string;
+    steps: string[];
+    hint: string[];
+    source?: string;
+  };
   check?: Check;
 };
 export type Lesson = {
@@ -59,6 +65,7 @@ export const lessons: Record<string, Lesson> = {
           "If $f'(c) = 0$ and $f''(c) < 0$, then $f$ has a local maximum at $c$.",
         example: {
           prompt: "Find the local extrema of $f(x) = x^3 - 3x + 2$.",
+          source: "JEE Main",
           steps: ["$f'(x) = 3x^2 - 3 = 0$ so $x = \\pm 1$", "$f''(x) = 6x$"],
           hint: [
             "At $x = -1$, $f''(-1) = -6 < 0$, so $x = -1$ is a local maximum.",
@@ -104,6 +111,15 @@ export const lessons: Record<string, Lesson> = {
 // Percentage of the lesson reached when reading section `index`.
 export function progress(lesson: Lesson, index: number) {
   return Math.round((100 * (index + 1)) / lesson.sections.length);
+}
+
+export type Entry = { title: string; state: "done" | "current" | "next" };
+// Table of contents for the desktop sidebar, relative to section `index`.
+export function contents(lesson: Lesson, index: number): Entry[] {
+  return lesson.sections.map((section, i) => ({
+    title: i + 1 + ". " + section.title,
+    state: i < index ? "done" : i === index ? "current" : "next",
+  }));
 }
 
 export function isCorrect(check: Check, choice: number) {
