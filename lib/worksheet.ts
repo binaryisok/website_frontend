@@ -22,3 +22,69 @@ export function worksheetHtml({ topic, questions }: Worksheet) {
     .join("");
   return `<h1>${escapeText(topic)}</h1>${prompts}${key ? "<h2>Answer key</h2>" + key : ""}`;
 }
+
+// Limits from POST /v1/jobs: topic needs a non-space character and at most
+// 160 characters once trimmed; question_count is an integer from 1 to 50.
+export const TOPIC_MAX = 160;
+export const COUNT_MIN = 1;
+export const COUNT_MAX = 50;
+
+export type RequestErrors = { topic?: string; count?: string };
+export type Request = { topic: string; count: number };
+
+export function validateRequest(
+  topic: string,
+  count: string,
+): { request?: Request; errors: RequestErrors } {
+  const errors: RequestErrors = {};
+  const trimmed = topic.trim();
+  if (!trimmed) errors.topic = "Enter a topic, for example optics.";
+  else if (trimmed.length > TOPIC_MAX)
+    errors.topic = `Shorten the topic to ${TOPIC_MAX} characters or fewer.`;
+  const number = /^\s*\d+\s*$/.test(count) ? Number(count) : NaN;
+  if (!Number.isInteger(number) || number < COUNT_MIN || number > COUNT_MAX)
+    errors.count = `Enter a whole number from ${COUNT_MIN} to ${COUNT_MAX}.`;
+  return errors.topic || errors.count
+    ? { errors }
+    : { request: { topic: trimmed, count: number }, errors };
+}
+
+export type JobStatus = "queued" | "running" | "succeeded" | "failed";
+export type Step = "questions" | "pdf";
+
+// Two steps: the worksheet job writes questions, then a PDF job renders them.
+export function progressText(step: Step, status?: JobStatus) {
+  const waiting = status === undefined || status === "queued";
+  return step === "questions"
+    ? waiting
+      ? "Step 1 of 2: Waiting to write your questions…"
+      : "Step 1 of 2: Writing your questions…"
+    : waiting
+      ? "Step 2 of 2: Waiting to render the PDF…"
+      : "Step 2 of 2: Rendering the PDF…";
+}
+
+// Each retry needs a fresh key, because the same key replays the failed job.
+export function pdfKey(worksheetId: string, attempt: number) {
+  return attempt
+    ? `worksheet-${worksheetId}-${attempt}`
+    : `worksheet-${worksheetId}`;
+}
+
+// Throws when the rendered file is not a decodable PDF.
+export function decodePdf(base64: string) {
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4)
+    throw Error("PDF data is not base64");
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  if (String.fromCharCode(...bytes.subarray(0, 5)) !== "%PDF-")
+    throw Error("Rendered file is not a PDF");
+  return bytes;
+}
+
+// Fill for the progress bar. The jobs report status only, so each step has a
+// waiting and a working value and the bar never claims to be complete.
+export function progressPercent(step: Step, status?: JobStatus) {
+  const waiting = status === undefined || status === "queued";
+  if (step === "questions") return waiting ? 10 : 30;
+  return waiting ? 60 : 80;
+}
