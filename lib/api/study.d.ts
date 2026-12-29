@@ -88,6 +88,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    /** @description Request application/vnd.study.worksheet+json in Accept for the stored result. Default application/json returns status only. */
     get: {
       parameters: {
         query?: never;
@@ -99,13 +100,21 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Default Response */
+        /** @description Worksheet job status */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
             "application/json": {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: "worksheet";
+              /** @enum {string} */
+              status: "queued" | "running" | "succeeded" | "failed";
+            };
+            "application/vnd.study.worksheet+json": {
               /** Format: uuid */
               id: string;
               /** @enum {string} */

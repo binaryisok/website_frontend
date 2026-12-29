@@ -2361,6 +2361,7 @@
     },
     "/v1/jobs/{id}": {
       "get": {
+        "description": "Request application/vnd.study.worksheet+json in Accept for the stored result. Default application/json returns status only.",
         "parameters": [
           {
             "schema": {
@@ -2381,9 +2382,43 @@
         ],
         "responses": {
           "200": {
-            "description": "Default Response",
+            "description": "Worksheet job status",
             "content": {
               "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "kind",
+                    "status"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "minLength": 36,
+                      "maxLength": 36
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "worksheet"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued",
+                        "running",
+                        "succeeded",
+                        "failed"
+                      ]
+                    }
+                  }
+                }
+              },
+              "application/vnd.study.worksheet+json": {
                 "schema": {
                   "type": "object",
                   "required": [
