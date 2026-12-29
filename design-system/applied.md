@@ -136,7 +136,7 @@ Gaps:
 
 ## 7. Annotated review (`07-evaluation-review`, J6-07)
 
-**Web: None.** `/evaluate` (`app/evaluate/page.tsx`, `app/evaluate/actions.ts`) takes a plain-text answer of up to 8000 bytes, shows the grading feedback as text and offers the annotated PDF from the backend as a download. `e2e/study.spec.ts` covers it. No scan view, annotation overlay, numbered pins, rubric panel, pin-to-comment linking, transcription toggle, "Ask tutor about this" or "Request re-check" exists. The evaluation API accepts text only, so there is no scan to annotate.
+**Web: None.** `/evaluate` (`app/evaluate/page.tsx`, `app/evaluate/actions.ts`) takes a plain-text answer script of up to 8000 bytes, splits it into up to 8 questions, grades each in its own job with progress and a per-question retry, shows each question's feedback as text and offers the annotated PDF from the backend as a download. `e2e/evaluation.spec.ts` and `e2e/study.spec.ts` cover it. No scan view, annotation overlay, numbered pins, rubric panel, pin-to-comment linking, transcription toggle, "Ask tutor about this" or "Request re-check" exists. The evaluation API accepts text only, so there is no scan to annotate.
 
 **Android: None.** `Grading.kt` `Grading` submits a question and worked answer as text and polls the result. The screen is unthemed and errors are not marked (A-27).
 

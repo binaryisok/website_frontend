@@ -18,9 +18,10 @@ test("attested signup, tutor answer, worksheet upload and annotated PDF", async 
     buffer: Buffer.from("Force = 6"),
   });
   await page.getByRole("button", { name: "Evaluate" }).click();
-  await expect(page.getByRole("status")).toContainText("Include units: 6 N.", {
-    timeout: 15000,
-  });
+  await expect(page.getByRole("listitem", { name: "Answer" })).toContainText(
+    "Include units: 6 N.",
+    { timeout: 15000 },
+  );
   const download = page.waitForEvent("download");
   await page.getByText("Download annotated PDF").click();
   const file = await download;

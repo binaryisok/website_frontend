@@ -1,0 +1,188 @@
+import { expect, test, type Page, type Route } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { PDFParse } from "pdf-parse";
+import { signup } from "./account";
+
+// Server actions on /evaluate are same-origin POSTs whose body is the encoded
+// argument list: grade sends the answer first, a status poll sends the kind.
+async function actions(page: Page) {
+  const bodies: string[] = [];
+  const held: Route[] = [];
+  let handle: ((body: string) => "hold" | "abort" | void) | undefined;
+  await page.route("**/evaluate", (route) => {
+    const request = route.request();
+    if (request.method() !== "POST") return route.continue();
+    const body = request.postData() ?? "";
+    bodies.push(body);
+    const action = handle?.(body);
+    if (action === "abort") return route.abort();
+    if (action === "hold") return void held.push(route);
+    return route.continue();
+  });
+  return {
+    bodies,
+    on(next: typeof handle) {
+      handle = next;
+    },
+    held: async () => {
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      return held.shift()!;
+    },
+  };
+}
+
+async function openForm(page: Page) {
+  await signup(page);
+  await page.goto("/evaluate");
+  await expect(page.getByRole("button", { name: "Evaluate" })).toBeEnabled();
+}
+
+function upload(page: Page, text: string) {
+  return page.getByLabel(/Answer script/).setInputFiles({
+    name: "script.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(text),
+  });
+}
+
+test("invalid scripts show an inline error and send nothing", async ({
+  page,
+}) => {
+  await openForm(page);
+  const calls = await actions(page);
+  const input = page.getByLabel(/Answer script/);
+  await page.getByRole("button", { name: "Evaluate" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Fix the answer script to start grading.",
+  );
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(input).toHaveAccessibleDescription(
+    "Choose a text file that contains your answers.",
+  );
+  await upload(
+    page,
+    Array.from({ length: 9 }, (_, i) => `Q${i + 1} x`).join("\n"),
+  );
+  await page.getByRole("button", { name: "Evaluate" }).click();
+  await expect(input).toHaveAccessibleDescription(
+    "This script has 9 questions. Upload at most 8 at a time.",
+  );
+  await upload(page, "x".repeat(8001));
+  await page.getByRole("button", { name: "Evaluate" }).click();
+  await expect(input).toHaveAccessibleDescription(
+    "Choose a text file of 8000 bytes or less.",
+  );
+  expect(calls.bodies).toHaveLength(0);
+  await expect(page.getByRole("heading", { name: "Results" })).toHaveCount(0);
+});
+
+test("per-question progress and results, a failed question retried, and the PDF", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  const calls = await actions(page);
+  await upload(page, "Q1. Force = 6\nQ2. Speed is 3 m/s\nQ3.");
+  calls.on((body) => (body.startsWith('["Force = 6"') ? "hold" : undefined));
+  await page.getByRole("button", { name: "Evaluate" }).click();
+
+  const status = page.getByRole("status");
+  const bar = page.getByRole("progressbar", { name: "Grading progress" });
+  const items = page.getByRole("listitem");
+  const first = page.getByRole("listitem", { name: "Question 1" });
+  const second = page.getByRole("listitem", { name: "Question 2" });
+  const third = page.getByRole("listitem", { name: "Question 3" });
+  await expect(status).toHaveText("Waiting to grade question 1 of 2…");
+  await expect(bar).toHaveAttribute(
+    "aria-valuetext",
+    "Waiting to grade question 1 of 2…",
+  );
+  await expect(items).toHaveCount(3);
+  await expect(first).toContainText("Waiting to grade");
+  await expect(second).toContainText("Not graded yet");
+  await expect(third).toContainText("Not answered");
+  await expect(page.getByRole("button", { name: "Evaluate" })).toBeDisabled();
+
+  // Let question 2 create its job, then drop its first status poll.
+  let created = false;
+  calls.on((body) => {
+    if (body.startsWith('["Speed is 3 m/s"')) created = true;
+    else if (created && body.startsWith('["evaluation"')) {
+      calls.on(undefined);
+      return "abort";
+    }
+  });
+  await (await calls.held()).continue();
+
+  await expect(first).toContainText("Graded", { timeout: 30000 });
+  await expect(first).toContainText("Include units: 6 N.");
+  const retry = page.getByRole("button", { name: "Retry grading" });
+  await expect(retry).toBeFocused({ timeout: 30000 });
+  await expect(status).toHaveText(
+    "Question 2 could not be graded. The grading service did not respond. Select Retry.",
+  );
+  await expect(retry).toHaveAccessibleDescription("Question 2");
+  await expect(second).toContainText("Not graded");
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByText("Download annotated PDF")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Evaluate" })).toBeEnabled();
+
+  // Retry resumes the job that was still running instead of creating one.
+  const before = calls.bodies.filter((b) => b.startsWith('["Speed')).length;
+  await retry.click();
+  const link = page.getByRole("link", { name: "Download annotated PDF" });
+  await expect(link).toBeVisible({ timeout: 60000 });
+  await expect(link).toBeFocused();
+  expect(calls.bodies.filter((b) => b.startsWith('["Speed')).length).toBe(
+    before,
+  );
+  await expect(second).toContainText("Review your answer.");
+  await expect(retry).toHaveCount(0);
+  await expect(status).toHaveText(
+    "Graded 2 of 2 questions. 1 question not answered. Annotated PDF ready.",
+  );
+  await expect(first).toContainText("Include units: 6 N.");
+
+  const download = page.waitForEvent("download");
+  await link.click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("annotated.pdf");
+  const parser = new PDFParse({ data: await readFile(await file.path()) });
+  try {
+    expect((await parser.getText()).text.replace(/\s+/g, " ")).toMatch(
+      /Question 1 Force = 6 Tutor annotation Include units: 6 N\. Question 2 Speed is 3 m\/s Tutor annotation Review your answer\. Question 3 Not answered\./,
+    );
+  } finally {
+    await parser.destroy();
+  }
+});
+
+test("a failed PDF export keeps the results and can be retried", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  const calls = await actions(page);
+  await upload(page, "Force = 6");
+  calls.on((body) => {
+    if (body.startsWith("[[")) {
+      calls.on(undefined);
+      return "abort";
+    }
+  });
+  await page.getByRole("button", { name: "Evaluate" }).click();
+  const retry = page.getByRole("button", { name: "Retry PDF" });
+  await expect(retry).toBeFocused({ timeout: 30000 });
+  await expect(page.getByRole("status")).toHaveText(
+    "Graded 1 of 1 question. PDF export failed. Your results are still shown below. Select Retry PDF to try again.",
+  );
+  await expect(page.getByRole("listitem", { name: "Answer" })).toContainText(
+    "Include units: 6 N.",
+  );
+  await retry.click();
+  await expect(
+    page.getByRole("link", { name: "Download annotated PDF" }),
+  ).toBeFocused({ timeout: 60000 });
+  await expect(retry).toHaveCount(0);
+});
