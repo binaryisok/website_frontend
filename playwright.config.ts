@@ -5,7 +5,6 @@ export default defineConfig({
   use: {
     baseURL,
     launchOptions: {
-      args: ["--use-fake-device-for-media-stream"],
       executablePath: process.env.CHROMIUM_PATH,
     },
   },

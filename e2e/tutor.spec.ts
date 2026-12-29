@@ -78,9 +78,24 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
 
 test("send microphone PCM and receive transcript and reply", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["microphone"]);
+  await page.addInitScript(() => {
+    // Supply real audio samples without depending on host sound hardware.
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: {
+        async getUserMedia() {
+          const context = new AudioContext({ sampleRate: 16000 });
+          const source = context.createOscillator();
+          const sink = context.createMediaStreamDestination();
+          source.connect(sink);
+          source.start();
+          await context.resume();
+          return sink.stream;
+        },
+      },
+    });
+  });
   await page.goto("/auth");
   await page.getByText("Create an account").click();
   await page.getByLabel("Email").fill(randomUUID() + "@example.org");
