@@ -15,7 +15,7 @@ async function generate(name, schema) {
 const paths = Object.entries(spec.paths);
 function group(path) {
   if (path.startsWith("/v1/auth/")) return "auth";
-  if (path.startsWith("/v1/account")) return "accounts";
+  if (path === "/v1/usage" || path.startsWith("/v1/account")) return "accounts";
   if (path.endsWith("/voice") || path.endsWith("/audio")) return "voice";
   if (path.startsWith("/v1/tutor")) return "tutor";
   return "study";

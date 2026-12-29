@@ -5,6 +5,19 @@ import { chromium } from "@playwright/test";
 const jobs = new Map();
 const http = createServer(async (req, res) => {
   try {
+    if (req.method === "GET" && req.url === "/internal/v1/usage") {
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          requests: 0,
+          tokens: 0,
+          request_limit: 30,
+          token_limit: 50000,
+          resets_at: Math.floor(Date.now() / 1000) + 60,
+        }),
+      );
+      return;
+    }
     if (req.method === "POST") {
       let body = "";
       for await (const chunk of req) body += chunk;
