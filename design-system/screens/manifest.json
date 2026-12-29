@@ -1,0 +1,145 @@
+{
+  "project": {
+    "projectId": "10544506298228552753",
+    "title": "JEE Study Platform – Design Lane"
+  },
+  "generatedWith": "@google/stitch-sdk",
+  "screens": [
+    {
+      "screen": "Home / Today",
+      "slug": "01-home-today",
+      "deviceType": "MOBILE",
+      "prompt": "Android home screen 'Today' for a JEE (IIT entrance) study app. Top: greeting 'Good evening, Aarav', streak '12 days', and days-to-exam chip 'JEE Main: 41 days'. Card 'Continue learning': lesson 'Rotational Dynamics: Moment of Inertia' with Physics chip and 64% progress bar. Card 'Flashcards due': '38 due · ~9 min' with a Start review button. Card 'Today's plan' from the roadmap: 3 checklist items (Lesson: Thermodynamics first law, Practice: 15 PYQs on Definite Integrals, Review: Organic named reactions). Mastery strip with three subject rings: Physics 58%, Chemistry 71%, Mathematics 49%. Bottom navigation with 5 tabs: Today, Learn, Tutor, Practice, Review. Floating mic button for voice tutor. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "01-home-today.png",
+        "html": "01-home-today.html"
+      },
+      "status": "ok",
+      "screenId": "18c6d1244eae4d5987fbc082f2fca931",
+      "bytes": {
+        "png": 165041,
+        "html": 16998
+      },
+      "seconds": 66
+    },
+    {
+      "screen": "Tutor chat (text)",
+      "slug": "02-tutor-chat",
+      "deviceType": "MOBILE",
+      "prompt": "Android AI tutor chat screen for a JEE study app. Top app bar: 'Tutor' with context chip 'Calculus · Definite Integrals' and a menu. Student message bubble: 'Why is the integral of sin x from 0 to pi equal to 2?'. Tutor reply in a full-width card (not a bubble) with step-by-step explanation containing typeset math: the integral from 0 to pi of sin x dx = [-cos x] from 0 to pi = -cos(pi) + cos(0) = 2, each step on its own line with a step number. Below the reply: small action chips 'Show graph', 'Similar PYQ', 'Make flashcard', and thumbs up/down. Suggested follow-up chips above the composer: 'Why not -2?', 'Try a harder one'. Composer at bottom: attach image (camera) icon, text field 'Ask anything, or snap a question', and a large mic button to switch to voice. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "02-tutor-chat.png",
+        "html": "02-tutor-chat.html"
+      },
+      "status": "ok",
+      "screenId": "a0817a23a56b4422afc4ffca9c61e4c7",
+      "bytes": {
+        "png": 143689,
+        "html": 17645
+      },
+      "seconds": 67
+    },
+    {
+      "screen": "Voice tutor (live)",
+      "slug": "03-voice-tutor",
+      "deviceType": "MOBILE",
+      "prompt": "Android full-screen live voice tutoring mode for a JEE study app. Center: a calm circular voice orb in blue #8AB4FF with subtle concentric rings showing the tutor is speaking; label 'Tutor is explaining…'. Above the orb: a live caption card with the last spoken sentence: 'So the net torque is r cross F, and since they are perpendicular, the magnitude is just rF.' with the formula tau = r x F typeset below it. A small 'Board' panel at the top shows the equation being written: tau = I alpha. Bottom controls row: mute mic, 'Hold to interrupt' large button, switch to text (keyboard icon), and red end-session button. Session timer '07:42' in tabular numerals. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "03-voice-tutor.png",
+        "html": "03-voice-tutor.html"
+      },
+      "status": "ok",
+      "screenId": "0378594ccc4749d58370ae0f6a2f87e9",
+      "bytes": {
+        "png": 107116,
+        "html": 13465
+      },
+      "seconds": 71
+    },
+    {
+      "screen": "Learn: roadmap and lesson",
+      "slug": "04-lesson-roadmap",
+      "deviceType": "MOBILE",
+      "prompt": "Android 'Learn' roadmap screen for a JEE study app. Subject segmented control: Physics, Chemistry, Mathematics (Mathematics selected, purple #C59BFF accent). Vertical roadmap of chapters as connected nodes: 'Limits & Continuity' (mastered, check), 'Differentiation' (mastered), 'Applications of Derivatives' (in progress, 62%), 'Indefinite Integrals' (next, unlocked), 'Definite Integrals' (locked), 'Differential Equations' (locked). The in-progress chapter is expanded showing its lessons: 'Monotonicity' done, 'Maxima and Minima' current with 'Resume' button, 'Rolle's and LMVT' upcoming; each lesson shows minutes and PYQ count. Small weightage chip per chapter like 'JEE Main weight: High'. Bottom navigation with Learn tab selected. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "04-lesson-roadmap.png",
+        "html": "04-lesson-roadmap.html"
+      },
+      "status": "ok",
+      "screenId": "b91269f49e0841dbaeaeadbc0503e22e",
+      "bytes": {
+        "png": 185221,
+        "html": 19151
+      },
+      "seconds": 66
+    },
+    {
+      "screen": "PYQ browser with semantic search",
+      "slug": "05-pyq-search",
+      "deviceType": "MOBILE",
+      "prompt": "Android previous-year-questions (PYQ) browser with semantic search for a JEE study app. Search field at top with query 'projectile thrown from a moving train' and a sparkle icon meaning semantic search. Filter chips row: 'JEE Advanced', 'JEE Main', '2015–2024', 'Physics', 'Difficulty: Hard', 'Unattempted'. Result count '24 similar questions'. Result cards each show: exam and year tag ('JEE Adv 2019 · Paper 1'), topic chip, a two-line question preview including typeset math (like v = u cos theta), a match-strength indicator '92% match', difficulty dots, and state (Solved / Attempted / New). One card is bookmarked. Secondary tab bar at top: 'Search', 'By paper', 'By chapter'. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "05-pyq-search.png",
+        "html": "05-pyq-search.html"
+      },
+      "status": "ok",
+      "screenId": "a0cc7ad18ab14102a1c824f44b37025a",
+      "bytes": {
+        "png": 222532,
+        "html": 25689
+      },
+      "seconds": 81
+    },
+    {
+      "screen": "Assessment: test-taking",
+      "slug": "06-assessment-question",
+      "deviceType": "MOBILE",
+      "prompt": "Android timed mock test question screen for JEE Main, CBT exam style. Top bar: test name 'JEE Main Mock 07', countdown timer '01:42:18' in tabular numerals, and a question palette button. Section tabs: Physics, Chemistry, Mathematics with question counts. Header 'Question 14 · Single correct · +4 / −1'. Question body with typeset math: 'If f(x) = integral from 0 to x of t e^{t^2} dt, then f'(1) equals' and four large tappable options (A) e, (B) 2e, (C) e/2, (D) 1 with option B selected in primary blue outline. Bottom action bar: 'Mark for review', 'Clear', and primary 'Save & Next'. Show a collapsed palette legend dot strip: answered (green), not answered (red), marked (purple), not visited (grey). Distraction-free, no navigation bar. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "06-assessment-question.png",
+        "html": "06-assessment-question.html"
+      },
+      "status": "ok",
+      "screenId": "1e97f853cd4f4d37ac9fc18302b3aedf",
+      "bytes": {
+        "png": 114492,
+        "html": 21194
+      },
+      "seconds": 70
+    },
+    {
+      "screen": "Evaluation: annotated review",
+      "slug": "07-evaluation-review",
+      "deviceType": "MOBILE",
+      "prompt": "Android annotated answer-script review screen showing AI grading of a student's handwritten JEE Advanced subjective solution. Top: 'Q3 · Thermodynamics · 6/8 marks' score badge, and a toggle 'Annotations on'. Main area: a photo of a handwritten solution on paper (rendered as a light paper page inside the dark UI) with overlay annotations: green check marks next to correct steps, an amber underline with marker '1' on a step with a sign error, and a red margin note '−2: ΔU sign'. Bottom sheet (half expanded) titled 'Feedback': rubric list with step-wise marks (Step 1 Correct formula +2, Step 2 Substitution +2, Step 3 Sign of work done −2, Step 4 Final answer +2 follow-through), comment card for marker 1 explaining 'Work done BY the gas is positive in expansion, so ΔU = Q − W' with typeset formula, and buttons 'Ask tutor about this' and 'Request re-check'. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "07-evaluation-review.png",
+        "html": "07-evaluation-review.html"
+      },
+      "status": "ok",
+      "screenId": "f5a369b4703a426d9e9d9ee02ccea87d",
+      "bytes": {
+        "png": 774360,
+        "html": 15157
+      },
+      "seconds": 66
+    },
+    {
+      "screen": "Flashcards: SRS review",
+      "slug": "08-flashcard-review",
+      "deviceType": "MOBILE",
+      "prompt": "Android spaced-repetition flashcard review screen for a JEE study app. Top: close icon, progress '12 / 38' with a thin progress bar, and deck chip 'Organic Chemistry · Named reactions'. Large centered card showing the flipped answer side: front prompt at top in secondary text 'Product of Cannizzaro reaction of benzaldehyde with conc. NaOH?' and the answer below 'Benzyl alcohol + Sodium benzoate' with the chemical equation 2 C6H5CHO + NaOH -> C6H5CH2OH + C6H5COONa typeset with subscripts. Small 'Source: lesson Aldehydes & Ketones' link on card. Bottom: four grading buttons in a row with next interval under each: 'Again <1m' (error tone), 'Hard 6m' (warning tone), 'Good 1d' (primary), 'Easy 4d' (success tone). Large tap targets, one-handed reach. Visual style: calm dark theme for long study sessions. Background #0F1115, surfaces #161A20 and #1D222A, 1px borders #2E3540. Text #E6E8EB primary, #A9B0BB secondary. Primary accent #8AB4FF (calm blue) with text #0B1A33 on primary buttons. Secondary accent teal #5FD4C4. Success #6FCF97, warning #F2C46D, error #FF8A80. Subject colors: Physics #7AA7FF, Chemistry #5FD1A7, Mathematics #C59BFF, used only as small chips and progress bars. Font Inter for UI; math expressions typeset like LaTeX/KaTeX (serif italic variables, proper fractions, integrals, subscripts). Radius 10px on cards, 14px on sheets, full pill on chips. Generous 16px padding, 4px spacing grid. No gradients on content, no glow, low visual noise, no stock photos. Indian JEE Main/Advanced context.",
+      "files": {
+        "png": "08-flashcard-review.png",
+        "html": "08-flashcard-review.html"
+      },
+      "status": "ok",
+      "screenId": "c1ae5f2ff9d54a5c8aef5fe8ae839db7",
+      "bytes": {
+        "png": 103314,
+        "html": 10260
+      },
+      "seconds": 59
+    }
+  ]
+}
