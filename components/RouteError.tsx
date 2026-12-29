@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { failure, segmentOf, type Route } from "../lib/routes";
@@ -42,9 +41,12 @@ export function RouteError({
         ) : (
           <button onClick={() => location.reload()}>Reload page</button>
         )}
-        <Link className="underline" href="/">
+        {/* A plain link: a full load recovers from a broken client state, and
+            next/link would add about 8 KiB to every error boundary chunk. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a className="underline" href="/">
           Go to the study desk
-        </Link>
+        </a>
       </div>
     </main>
   );

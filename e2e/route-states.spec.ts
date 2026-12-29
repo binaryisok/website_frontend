@@ -118,6 +118,34 @@ test("a page that fails to download shows the error boundary and recovers on rel
   );
 });
 
+test("the error boundary's study desk link loads the home page in full", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("heading", { name: "Today", level: 1 }),
+  ).toBeVisible();
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  await page
+    .getByRole("navigation", { name: "Study" })
+    .getByRole("link", { name: "Review" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Review could not load",
+  );
+  await page.unroute("**/_next/static/chunks/**");
+  const documentLoad = page.waitForRequest(
+    (request) =>
+      request.resourceType() === "document" &&
+      new URL(request.url()).pathname === "/",
+  );
+  await page.getByRole("link", { name: "Go to the study desk" }).click();
+  await documentLoad;
+  await expect(
+    page.getByRole("heading", { name: "JEE Practice", exact: true }),
+  ).toBeVisible();
+});
+
 test("unknown practice sets and shares still answer 404", async ({
   request,
 }) => {

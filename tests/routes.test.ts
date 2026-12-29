@@ -123,3 +123,22 @@ test("skeletons and error pages use tokens only, never ad-hoc colours", () => {
   assert.match(rule, /bg-surface-2/);
   assert.doesNotMatch(rule, /#|rgb|\[/);
 });
+
+test("error boundaries stay small: no next/link in their chunks", () => {
+  // Next ships every error boundary on first load, each in its own chunk, so
+  // a shared import is repeated once per boundary on the page.
+  const files = [
+    "components/RouteError.tsx",
+    "app/global-error.tsx",
+    ...[...pageSegments()].map((s) =>
+      join(s ? join("app", s) : "app", "error.tsx"),
+    ),
+  ];
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /from "next\/link"/, file);
+    assert.doesNotMatch(source, /import\(|next\/dynamic|\blazy\(/, file);
+  }
+  const source = readFileSync("components/RouteError.tsx", "utf8");
+  assert.match(source, /<a className="underline" href="\/">/);
+});
