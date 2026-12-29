@@ -1,3 +1,4 @@
+import "server-only";
 import validate from "../api/server-validator.cjs";
 import type { components } from "../api/frames";
 

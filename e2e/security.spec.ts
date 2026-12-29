@@ -51,45 +51,114 @@ test("forwarded HTTP cannot downgrade cookies and model markup stays inert", asy
   await expect(log.locator("img, a, script, [onerror]")).toHaveCount(0);
 });
 
-test("neither session credential crosses into browser JavaScript", async ({
+test("login and rotated credentials stay outside page JavaScript", async ({
   page,
+  context,
 }) => {
-  const bodies: Promise<string>[] = [];
-  const frames: string[] = [];
-  page.on("websocket", (socket) =>
-    socket.on("framesent", ({ payload }) => frames.push(payload.toString())),
-  );
-  page.on("response", (response) => {
-    if (
-      response.ok() &&
-      ["document", "fetch", "xhr"].includes(response.request().resourceType())
-    )
-      bodies.push(response.text().catch(() => ""));
+  const visible: string[] = [];
+  await page.exposeFunction("inspectResponse", (body: string) => {
+    visible.push(body);
   });
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    const inspect = (
+      window as typeof window & {
+        inspectResponse: (text: string) => Promise<void>;
+      }
+    ).inspectResponse;
+    const send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.send = function (...args) {
+      this.addEventListener(
+        "load",
+        () => {
+          if (this.responseType === "" || this.responseType === "text")
+            void inspect(this.responseText);
+          if (this.responseType === "json")
+            void inspect(JSON.stringify(this.response));
+        },
+        { once: true },
+      );
+      send.apply(this, args);
+    };
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      await inspect(
+        JSON.stringify([...response.headers]) + (await response.clone().text()),
+      );
+      return response;
+    };
+  });
+  const sockets: string[] = [];
+  page.on("websocket", (socket) => sockets.push(socket.url()));
+  page.on("console", (message) => visible.push(message.text()));
+  page.on("request", (request) => {
+    // Playwright's headers() omits browser-managed cookies.
+    visible.push(
+      request.url(),
+      JSON.stringify(request.headers()),
+      request.postData() ?? "",
+    );
+  });
+  page.on("response", (response) => {
+    visible.push(JSON.stringify(response.headers()));
+  });
+  async function snapshot() {
+    const cookies = await context.cookies();
+    const values = ["study-access", "study-refresh"].map((name) => {
+      const cookie = cookies.find((entry) => entry.name === name);
+      expect(cookie?.httpOnly).toBe(true);
+      expect(cookie?.secure).toBe(true);
+      expect(Boolean(cookie?.value)).toBe(true);
+      return cookie!.value;
+    });
+    visible.push(
+      JSON.stringify((await context.storageState({ indexedDB: true })).origins),
+    );
+    visible.push(
+      await page.evaluate(async () =>
+        JSON.stringify([
+          document.cookie,
+          localStorage,
+          sessionStorage,
+          document.documentElement.outerHTML,
+          window.name,
+          history.state,
+          await window.cookieStore?.getAll(),
+          performance.getEntriesByType("resource").map((entry) => entry.name),
+        ]),
+      ),
+    );
+    return values;
+  }
   await signup(page);
+  const original = await snapshot();
+  // Force the relay to exchange the refresh cookie during a real streamed turn.
+  await context.clearCookies({ name: "study-access" });
   await page.getByLabel("Your question").fill("Explain acceleration");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("log")).toContainText("Second step.");
-  const visible = await page.evaluate(() =>
-    JSON.stringify([
-      document.cookie,
-      localStorage,
-      sessionStorage,
-      document.documentElement.innerHTML,
-    ]),
+  await expect(page.locator('.answer[aria-busy="false"]')).toContainText(
+    "Second step.",
   );
-  const values = [visible, ...frames, ...(await Promise.all(bodies))];
-  const credentials = (await page.context().cookies()).filter((c) =>
-    ["study-access", "study-refresh"].includes(c.name),
-  );
-  expect(credentials.length).toBe(2);
-  for (const credential of credentials) {
-    expect(credential.httpOnly).toBe(true);
-    expect(values.some((value) => value.includes(credential.value))).toBe(
-      false,
-    );
+  const rotated = await snapshot();
+  expect(original[1] !== rotated[1]).toBe(true);
+  await page.getByText("Sign out").click();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(
+    (await context.cookies()).some((c) =>
+      ["study-access", "study-refresh"].includes(c.name),
+    ),
+  ).toBe(false);
+  expect(
+    visible.some(
+      (value) =>
+        value.includes("Second step.") && value.includes("client_message_id"),
+    ),
+  ).toBe(true);
+  expect(sockets.length).toBe(0);
+  // Only assert booleans so a failing check cannot print credentials in CI.
+  for (const secret of [...original, ...rotated]) {
+    expect(visible.some((value) => value.includes(secret))).toBe(false);
   }
-  expect(frames.length).toBe(0);
 });
 
 test("the relay rejects cross-site requests and browser-supplied auth frames", async ({

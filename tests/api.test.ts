@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import Ajv from "ajv/dist/2020";
@@ -51,4 +52,16 @@ test("expired session refreshes once and respects the error envelope", async (t)
   assert.deepEqual(paths, ["/v1/auth/me", "/v1/auth/refresh", "/v1/auth/me"]);
   expired = true;
   assert.equal(await session(api, randomUUID(), randomUUID()), null);
+});
+
+test("the API and authenticated socket cannot be loaded with client exports", () => {
+  for (const path of ["./lib/api/client.ts", "./lib/socket/transport.ts"]) {
+    const result = spawnSync(
+      process.execPath,
+      ["--import", "tsx", "-e", `import("${path}")`],
+      { encoding: "utf8" },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /cannot be imported from a Client Component/);
+  }
 });

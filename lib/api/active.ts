@@ -10,7 +10,7 @@ export async function activeSession() {
     jar.get("study-refresh")?.value,
   );
   if (active?.tokens) await save(active.tokens);
-  return active;
+  return active ? { user: active.user, access: active.access } : null;
 }
 export async function save(
   tokens: paths["/v1/auth/login"]["post"]["responses"][200]["content"]["application/json"],
