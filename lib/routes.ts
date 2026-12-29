@@ -11,6 +11,7 @@ export const routes = {
   assessment: { name: "Tests", shape: "list" },
   auth: { name: "Sign in", shape: "form" },
   dashboard: { name: "Today", shape: "list" },
+  design: { name: "Design system", shape: "list" },
   evaluate: { name: "Grading", shape: "form" },
   learn: { name: "Lesson", shape: "reader" },
   library: { name: "Library", shape: "list" },

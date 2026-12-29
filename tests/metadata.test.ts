@@ -111,9 +111,10 @@ test("Open Graph and Twitter tags mirror the title and description", () => {
   });
 });
 
-test("signed-in, share and offline routes are excluded from search indexing", () => {
+test("signed-in, share, offline and design gallery routes are excluded from search indexing", () => {
   const hidden = statics.filter((p) => routeMetadata(p).robots);
   assert.deepEqual(hidden.sort(), [
+    "/design",
     "/evaluate",
     "/offline",
     "/settings",

@@ -27,6 +27,12 @@ export const routes = {
     description:
       "Your next practice set, questions due for review and progress across subjects.",
   },
+  "/design": {
+    title: "Design system",
+    description:
+      "Colour, type and radius tokens and the shared components of JEE Practice, in the dark and light themes.",
+    noindex: true,
+  },
   "/evaluate": {
     title: "Evaluate answers",
     description:
