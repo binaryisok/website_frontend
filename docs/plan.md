@@ -57,7 +57,7 @@ Run `bash tests/platform.sh` on a disposable Docker host after installing the Pl
 
 ### UI flow audit
 
-[docs/ui-audit/FINDINGS.md](ui-audit/FINDINGS.md) records a Chromium walk of registration, attestation, text and voice tutor, worksheet, PDF download and sign-out against the platform stack at backend `6c2d32a`. Screenshots are in `docs/ui-audit/web/`. Repeat it with `npx playwright test -c playwright.audit.config.ts` while the stack is running. The audit lists 12 defects with no fixes yet. Blocked: voice on the platform stack (F2) fails because the website_backend harness model double has no transcription route, so the fix belongs in that repository.
+[docs/ui-audit/FINDINGS.md](ui-audit/FINDINGS.md) records a Chromium walk of registration, attestation, text and voice tutor, worksheet, PDF download and sign-out against the platform stack at backend `6c2d32a`. Screenshots are in `docs/ui-audit/web/`. Repeat it with `npx playwright test -c playwright.audit.config.ts` while the stack is running. The audit lists 12 defects with no fixes yet. Blocked: voice on the platform stack (F2) fails because the website_backend harness model double has no transcription route, so the fix belongs in that repository. Also blocked: CI on main has failed since `0d2a104` (runs 52589686158 and 52590395095). The upstream contract step compares `contracts/openapi.json` with website_backend `main`, which now differs at line 2295. Moving the pin from `6c2d32a` is a separate task.
 
 ## Milestones
 
