@@ -186,6 +186,11 @@
   .account dialog::backdrop {
     background: var(--color-scrim);
   }
+  /* Route loading skeletons: token surfaces only; reduced motion stops the
+     pulse through the base rule above. */
+  .skeleton {
+    @apply animate-pulse rounded-md bg-surface-2;
+  }
   .tutor header button[type="submit"] {
     @apply bg-bg text-text-2 hover:underline;
   }
