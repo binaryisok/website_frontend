@@ -245,6 +245,7 @@ test("audio queues adjacent PCM buffers then resynchronizes after underrun", asy
     else Reflect.deleteProperty(globalThis, "AudioContext");
   });
   const player = playback();
+  assert.throws(() => player.push(""), /Empty PCM/);
   const data = encode(new Float32Array(2400));
   player.push(data);
   player.push(data);

@@ -67,13 +67,15 @@ export function decode(data: string) {
   }
   return samples;
 }
-export function playback() {
+export function playback(idle: () => void = () => {}) {
   const context = new AudioContext();
   let next = 0;
+  let pending = 0;
+  let stopped = false;
   return {
     push(data: string) {
       const samples = decode(data);
-      if (!samples.length) return;
+      if (!samples.length) throw Error("Empty PCM");
       const buffer = context.createBuffer(1, samples.length, 24000);
       buffer.getChannelData(0).set(samples);
       const source = context.createBufferSource();
@@ -81,14 +83,19 @@ export function playback() {
       source.connect(context.destination);
       next = Math.max(next, context.currentTime + 0.01);
       source.start(next);
+      pending++;
+      source.onended = () => {
+        if (--pending === 0 && !stopped) idle();
+      };
       next += buffer.duration;
     },
     stop() {
+      stopped = true;
       void context.close();
     },
   };
 }
-export async function record(limit: () => void) {
+export async function record(limit: () => void, interrupted: () => void) {
   const context = new AudioContext({ sampleRate: 16000 });
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -99,6 +106,11 @@ export async function record(limit: () => void) {
       const processor = context.createScriptProcessor(4096, 1, 1);
       const samples = new Float32Array(16000 * 55);
       let offset = 0;
+      input.connect(processor);
+      processor.connect(context.destination);
+      const tracks = stream.getTracks();
+      for (const track of tracks) track.onended = interrupted;
+      const timer = setTimeout(limit, 55000);
       processor.onaudioprocess = (e) => {
         const chunk = e.inputBuffer
           .getChannelData(0)
@@ -107,9 +119,10 @@ export async function record(limit: () => void) {
         offset += chunk.length;
         if (offset === samples.length) limit();
       };
-      input.connect(processor);
-      processor.connect(context.destination);
+
       return (send: boolean) => {
+        clearTimeout(timer);
+        for (const track of tracks) track.onended = null;
         processor.onaudioprocess = null;
         processor.disconnect();
         input.disconnect();

@@ -22,6 +22,8 @@ export default function Tutor() {
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const capture = useRef<Awaited<ReturnType<typeof record>> | null>(null);
   const player = useRef<ReturnType<typeof playback> | null>(null);
   const conversation = useRef({ id: "", cursor: 0 });
@@ -60,6 +62,7 @@ export default function Tutor() {
     conversation.current = { id: "", cursor: 0 };
     player.current?.stop();
     player.current = null;
+    setPlaying(false);
     window.speechSynthesis?.cancel();
     if (last) dispatch({ type: "stopped", id: last.id });
   }
@@ -71,10 +74,11 @@ export default function Tutor() {
     window.speechSynthesis?.cancel();
     player.current?.stop();
     player.current = null;
+    setPlaying(false);
     muted.current = false;
     if (audio || voice) {
       try {
-        player.current = playback();
+        player.current = playback(() => setPlaying(false));
       } catch {
         setNotice("Audio playback unavailable.");
       }
@@ -126,11 +130,27 @@ export default function Tutor() {
             break;
           case "audio":
             if (!muted.current && player.current) {
-              player.current.push(frame.data);
-              hasAudio = true;
+              try {
+                player.current.push(frame.data);
+                hasAudio = true;
+                setPlaying(true);
+              } catch {
+                player.current.stop();
+                player.current = null;
+                setPlaying(false);
+                setNotice(
+                  "Could not play tutor audio. You can still read the reply.",
+                );
+              }
             }
             break;
           case "done":
+            if (audio && !hasAudio && !muted.current)
+              setNotice(
+                (old) =>
+                  old ||
+                  "No voice reply received. Check the conversation or try again.",
+              );
             if (voice && !hasAudio) read(answer, true);
             if (!answer)
               dispatch({
@@ -154,6 +174,8 @@ export default function Tutor() {
     const audio = capture.current?.(send);
     capture.current = null;
     setRecording(false);
+    setSaved(false);
+    setNotice("");
     if (send) {
       if (audio) ask("Voice question", audio);
       else setNotice("No audio recorded. Please try again.");
@@ -165,12 +187,20 @@ export default function Tutor() {
     window.speechSynthesis?.cancel();
     player.current?.stop();
     player.current = null;
+    setPlaying(false);
     try {
-      const finish = await record(() => {
-        const saved = capture.current?.(true) ?? "";
-        capture.current = (send) => (send ? saved : "");
-        setNotice("Recording stopped at 55 seconds. Send or discard it.");
-      });
+      const finish = await record(
+        () => {
+          const saved = capture.current?.(true) ?? "";
+          capture.current = (send) => (send ? saved : "");
+          setSaved(true);
+          setNotice("Recording stopped at 55 seconds. Send or discard it.");
+        },
+        () => {
+          finishRecording(false);
+          setNotice("Microphone disconnected. Reconnect it and record again.");
+        },
+      );
       if (!mounted.current) {
         finish(false);
         return;
@@ -382,13 +412,14 @@ export default function Tutor() {
             />{" "}
             Read aloud
           </label>
-          {(voice || player.current) && (
+          {(voice || playing) && (
             <button
               type="button"
               onClick={() => {
                 muted.current = true;
                 player.current?.stop();
                 player.current = null;
+                setPlaying(false);
                 window.speechSynthesis?.cancel();
               }}
             >
@@ -404,6 +435,11 @@ export default function Tutor() {
           tutor. Dictation may send audio to your browser’s speech service.
           Review the text before sending.
         </details>
+        {recording && !saved && (
+          <p role="status">
+            Recording… The microphone will stop after 55 seconds.
+          </p>
+        )}
         {writing && progress && <p role="status">{progress}</p>}
         {notice && <p role="status">{notice}</p>}
       </form>

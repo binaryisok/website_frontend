@@ -1,3 +1,4 @@
+import { signup } from "./account";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("signup, stream, interrupt, sign out and return", async ({ page }) => {
@@ -83,6 +84,11 @@ test("send microphone PCM and receive transcript and reply", async ({
   page,
 }) => {
   await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      document.body.dataset.played = String(this.buffer?.sampleRate);
+      start.apply(this, args);
+    };
     // Supply real audio samples without depending on host sound hardware.
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
@@ -99,18 +105,50 @@ test("send microphone PCM and receive transcript and reply", async ({
       },
     });
   });
-  await page.goto("/auth");
-  await page.getByText("Create an account").click();
-  await page.getByLabel("Email").fill(randomUUID() + "@example.org");
-  await page.getByLabel(/Password/).fill(randomUUID());
-  await page.getByLabel(/I confirm I am 18/).check();
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByText("Record voice", { exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Send recording" }),
-  ).toBeVisible();
-  await page.waitForTimeout(1100);
-  await page.getByRole("button", { name: "Send recording" }).click();
+  await signup(page);
+  async function sendVoice() {
+    await page.getByText("Record voice", { exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Send recording" }),
+    ).toBeVisible();
+    await page.waitForTimeout(1100);
+    await page.getByRole("button", { name: "Send recording" }).click();
+  }
+  await sendVoice();
   await expect(page.getByRole("log")).toContainText("Voice received");
   await expect(page.getByRole("log")).toContainText("Voice answer");
+  await expect(page.locator("body")).toHaveAttribute("data-played", "24000");
+  await page.evaluate(() => {
+    AudioBufferSourceNode.prototype.start = () => {
+      throw new Error("Playback unavailable");
+    };
+  });
+  await sendVoice();
+  await expect(page.getByRole("status")).toContainText(
+    "Could not play tutor audio",
+  );
+  await expect(page.locator(".answer")).toHaveText([
+    "Voice answer",
+    "Voice answer",
+  ]);
+});
+
+test("denied microphone leaves text chat usable", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: {
+        getUserMedia: async () => {
+          throw new DOMException("Denied", "NotAllowedError");
+        },
+      },
+    }),
+  );
+  await signup(page);
+  await page.getByText("Record voice", { exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Microphone unavailable",
+  );
+  await page.getByLabel("Your question").fill("Explain acceleration");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("log")).toContainText("Second step.");
 });
