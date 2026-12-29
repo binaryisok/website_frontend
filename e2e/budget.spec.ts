@@ -1,5 +1,6 @@
 import { test, expect, chromium } from "@playwright/test";
 import { signup } from "./account";
+import { sets } from "../lib/questions";
 test("tutor fetches KaTeX only when an answer has a formula", async ({
   page,
 }) => {
@@ -19,6 +20,11 @@ test("tutor fetches KaTeX only when an answer has a formula", async ({
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(await katexChunks()).toBe(0);
+  // The page renders the prompts on the server; answers stay out of the JS.
+  const bodies = await Promise.all(scripts);
+  for (const { questions } of Object.values(sets))
+    for (const { solution } of questions)
+      expect(bodies.some((body) => body.includes(solution))).toBe(false);
   await page.getByRole("button", { name: /ball is thrown/ }).click();
   await expect(page.getByRole("log").locator("math")).toHaveCount(1);
   expect(await katexChunks()).toBe(1);

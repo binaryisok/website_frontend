@@ -105,7 +105,7 @@ test("tutor states use design tokens only, with no ad-hoc colours", () => {
   for (const file of [
     "components/TutorStates.tsx",
     "components/TutorLog.tsx",
-    "app/tutor/page.tsx",
+    "components/Tutor.tsx",
   ]) {
     const source = readFileSync(file, "utf8");
     assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, file);

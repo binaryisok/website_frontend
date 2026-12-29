@@ -1,3 +1,4 @@
+import type { TutorPrompt } from "./prompts";
 export type Question = {
   prompt: string;
   choices: string[];
@@ -78,4 +79,10 @@ export const sets: Record<
 };
 export function subjectFor(id: string) {
   return Object.hasOwn(sets, id) ? sets[id] : undefined;
+}
+/** The practice prompts the tutor offers, rendered on the server. */
+export function tutorPrompts(): TutorPrompt[] {
+  return Object.entries(sets).flatMap(([subject, { name, questions }]) =>
+    questions.map(({ prompt }) => ({ subject, name, prompt })),
+  );
 }

@@ -1,13 +1,5 @@
 import Link from "next/link";
-import { sets } from "../lib/questions";
-
-const examples = Object.values(sets).flatMap((s) => s.questions);
-
-export function subjectFor(question?: string) {
-  return Object.values(sets).find((set) =>
-    set.questions.some((q) => q.prompt === question),
-  );
-}
+import { subjectFor, type TutorPrompt } from "../lib/prompts";
 
 export function FollowUps({
   subject,
@@ -30,13 +22,7 @@ export function FollowUps({
         </Link>
       )}
       {subject && (
-        <Link
-          className="chip"
-          href={
-            "/practice/" +
-            Object.keys(sets).find((key) => sets[key] === subject)
-          }
-        >
+        <Link className="chip" href={"/practice/" + subject.subject}>
           Try {subject.name}
         </Link>
       )}
@@ -45,10 +31,12 @@ export function FollowUps({
 }
 
 export function PracticePrompts({
+  prompts,
   open,
   disabled,
   ask,
 }: {
+  prompts: TutorPrompt[];
   open: boolean;
   disabled: boolean;
   ask: (prompt: string) => void;
@@ -57,7 +45,7 @@ export function PracticePrompts({
     <details open={open} className="mb-3 mt-auto">
       <summary className="chip cursor-pointer">Practice questions</summary>
       <div className="grid gap-2 my-3 sm:grid-cols-2">
-        {examples.map((q) => (
+        {prompts.map((q) => (
           <button
             key={q.prompt}
             type="button"
