@@ -18,14 +18,18 @@ Use Node 22, Linux Docker Compose v2 or newer, Git, OpenSSL and Chromium. Run `n
 
 After building, run `npx playwright test e2e/study.spec.ts -g "attested signup"` to repeat only the connected worksheet journey. Playwright starts [the integration stack](../deploy/compose.yml) through [tests/backend.sh](../tests/backend.sh), checks the backend contracts, migrates disposable Postgres and cleans up the Compose project on exit. The Next server uses port 3100, the gateway uses 3199 and the model and PDF doubles use 3198.
 
-The doubles supply deterministic answers and grading and render the submitted HTML with Chromium. Live provider availability, physical microphones and speaker output need separate verification. Worksheet input currently accepts plain text up to 8000 bytes.
+The doubles supply deterministic answers and grading and render the submitted HTML with Chromium. Live provider availability, physical microphones and speaker output need separate verification. Evaluation accepts plain text up to 8000 bytes. The separate worksheet generator requests 1–50 questions and exports the stored prompts with any available answer key.
+
+### Platform browser journey
+
+Run `bash tests/platform.sh` on a disposable Docker host after installing the Playwright dependencies. It runs the pinned backend’s `deploy/platform/run.sh` with this frontend checkout, real orchestration, workers and PDF renderer, and the harness’s deterministic model provider. Chromium registers an adult account, asks a question, requests two optics problems and parses the downloaded PDF. The wrapper removes the stack on exit. To run only the browser against an already running harness, use `PLATFORM_URL=http://127.0.0.1:13000 npx playwright test e2e/worksheet.spec.ts`.
 
 ## Milestones
 
 - **M0–M2 shipped.** Production checks, guest subject practice, local history and targeted review are available.
 - **M3 connected.** Registration, login, logout, text and voice tutor are available. The session relay at `/tutor/stream` forwards validated turns over `/v1/tutor`. The browser retains the conversation ID and event cursor in memory. A reload starts over. Stop closes the stream. The protocol has no cancel frame, so upstream work may still count toward quota.
 - **M4 partial.** Sample paper practice and scoring are available. Roadmaps, spaced review, searchable papers and resumable timed assessments remain open.
-- **M5 partial.** Text evaluation, annotated PDF download and sharing of sample practice results are available. Generated worksheets, rubric views, job cancellation and scoped share revocation remain open.
+- **M5 partial.** Text evaluation, annotated PDF download and sharing of sample practice results are available. Rubric views, job cancellation and scoped share revocation remain open.
 
 ## Release checks and remaining risks
 

@@ -32,3 +32,18 @@ jobs:
       - name: Check types, contracts, units, production journeys and Lighthouse budgets
         run: npm test
       - run: sh tests/container.sh
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Run the platform harness and verify the downloaded worksheet in Chromium
+        run: bash tests/platform.sh

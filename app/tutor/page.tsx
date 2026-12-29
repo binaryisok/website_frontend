@@ -320,10 +320,15 @@ export default function Tutor() {
         ))}
       </div>
       {last?.status === "complete" && (
-        <div className="mb-4 flex gap-2">
+        <div className="mb-4 flex flex-wrap gap-2">
           <Link className="chip" href="/pyq">
             PYQ practice
           </Link>
+          {!subject && (
+            <Link className="chip" href="/worksheet">
+              Create worksheet
+            </Link>
+          )}
           {!subject && (
             <Link className="chip" href="/evaluate">
               Evaluate worksheet
