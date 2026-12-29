@@ -2,9 +2,13 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,6 +16,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium for Playwright
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          timeout 420 npx playwright install --with-deps chromium || npx playwright install chromium
       - run: npm test
       - run: sh tests/container.sh
