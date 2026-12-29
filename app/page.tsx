@@ -28,6 +28,12 @@ export default function Home() {
       <Link className="block underline mb-4" href="/review">
         My review
       </Link>
+      <Link className="block underline mb-4" href="/pyq">
+        PYQ practice
+      </Link>
+      <Link className="block underline mb-4" href="/evaluate">
+        Evaluate an answer
+      </Link>
       <small>Original practice questions · No account required</small>
     </main>
   );

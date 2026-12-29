@@ -28,5 +28,6 @@ jobs:
           done
           npm run generate
           git diff --exit-code lib/api styles/tokens.css
-      - run: npm test
+      - name: Check types, contracts, units, production journeys and Lighthouse budgets
+        run: npm test
       - run: sh tests/container.sh

@@ -180,3 +180,73 @@ test("a malformed server event closes the stream without moving its cursor", () 
   assert.match(error, /Invalid/);
   assert.equal(conversation.cursor, 0);
 });
+
+test("policy close terminates transport and suppresses retry", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const open = t.mock.fn(() => ({ close() {} }) as WebSocket);
+  const statuses: string[] = [];
+  const connection = connect(
+    "ws://localhost",
+    () => assert.fail(),
+    (s) => statuses.push(s),
+    open,
+  );
+  open.mock.calls[0].result!.onclose!({ code: 1008 } as CloseEvent);
+  t.mock.timers.tick(10000);
+  assert.deepEqual(statuses, ["closed"]);
+  assert.equal(open.mock.callCount(), 1);
+  connection.close();
+});
+test("voice state joins transcripts and freezes the completed turn", () => {
+  let turns = chat([], { type: "start", id: 1, question: "Voice question" });
+  for (const text of ["Explain ", "gravity"])
+    turns = chat(turns, { type: "transcript", id: 1, text });
+  turns = chat(turns, { type: "complete", id: 1 });
+  assert.equal(turns[0].question, "Explain gravity");
+  assert.equal(chat(turns, { type: "transcript", id: 1, text: "late" }), turns);
+});
+test("audio queues adjacent PCM buffers then resynchronizes after underrun", async (t) => {
+  const { playback, encode } = await import("../lib/socket/audio");
+  const starts: number[] = [];
+  const close = t.mock.fn();
+  let time = 0;
+  class Context {
+    get currentTime() {
+      return time;
+    }
+    createBuffer(channels: number, length: number, rate: number) {
+      assert.deepEqual([channels, length, rate], [1, 2400, 24000]);
+      return {
+        duration: length / rate,
+        getChannelData: () => new Float32Array(length),
+      };
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        start(at: number) {
+          starts.push(at);
+        },
+      };
+    }
+    close = close;
+  }
+  const original = Object.getOwnPropertyDescriptor(globalThis, "AudioContext");
+  Object.defineProperty(globalThis, "AudioContext", {
+    configurable: true,
+    value: Context,
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "AudioContext", original);
+    else Reflect.deleteProperty(globalThis, "AudioContext");
+  });
+  const player = playback();
+  const data = encode(new Float32Array(2400));
+  player.push(data);
+  player.push(data);
+  time = 3;
+  player.push(data);
+  player.stop();
+  assert.deepEqual(starts, [0.01, 0.11, 3.01]);
+  assert.equal(close.mock.callCount(), 1);
+});

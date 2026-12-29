@@ -10,6 +10,9 @@ for name in client server; do cmp "contracts/tutor/$name.json" "$dir/contracts/t
 node tests/model.mjs &
 model=$!
 export LLM_URL=http://127.0.0.1:3198
+export PDF_URL=http://127.0.0.1:3198
+export PDF_AUTH_KEY=$(openssl rand -hex 32)
+export PDF_HMAC_SECRET=$(openssl rand -hex 32)
 export LLM_HMAC_SECRET=$(openssl rand -hex 32)
 cd "$dir"
 npm ci --silent

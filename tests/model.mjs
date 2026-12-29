@@ -1,8 +1,54 @@
 // Disposable upstream for the pinned gateway's internal v2 protocol.
 import { WebSocketServer } from "ws";
+import { createServer } from "node:http";
+import { chromium } from "@playwright/test";
+const jobs = new Map();
+const http = createServer(async (req, res) => {
+  try {
+    if (req.method === "POST") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const { script, html } = JSON.parse(body);
+      const id = crypto.randomUUID();
+      jobs.set(id, html);
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          id,
+          kind: html ? "render" : "grading",
+          status: "succeeded",
+          result:
+            script === "Force = 6"
+              ? "Include units: 6 N."
+              : "Review your answer.",
+        }),
+      );
+      return;
+    }
+    const html = jobs.get(req.url.split("/").pop());
+    if (!html) {
+      res.writeHead(404).end();
+      return;
+    }
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH,
+    });
+    try {
+      const page = await browser.newPage({ javaScriptEnabled: false });
+      await page.route("**/*", (route) => route.abort());
+      await page.setContent(html);
+      res.setHeader("Content-Type", "application/pdf");
+      res.end(await page.pdf());
+    } finally {
+      await browser.close();
+    }
+  } catch {
+    res.writeHead(500).end();
+  }
+});
+http.listen(3198, "127.0.0.1");
 const server = new WebSocketServer({
-  host: "127.0.0.1",
-  port: 3198,
+  server: http,
   path: "/internal/v2/tutor",
 });
 server.on("connection", (socket) => {
