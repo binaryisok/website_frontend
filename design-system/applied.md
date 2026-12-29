@@ -198,7 +198,7 @@ Gaps:
 
 ## 13. Review home (`13-flashcards-review-home`, J7-01)
 
-**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts`, `e2e/review.spec.ts` and `e2e/applied.spec.ts`. It shows the due card with count and minutes, Start review, Latest accuracy and the Decks list.
+**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts`, `e2e/review.spec.ts` and `e2e/applied.spec.ts`. It shows the title in a sticky app bar on the page background, as in the reference, then the due card with count and minutes, Start review, Latest accuracy and the Decks list.
 
 Gaps:
 

@@ -111,7 +111,9 @@ export default function History() {
   const total = summary(list);
   return (
     <main className="study review mx-auto my-0 max-w-xl space-y-4 pb-24">
-      <h1 className="m-0 pt-3 text-title-lg text-text">Review</h1>
+      <header className="sticky top-0 z-10 -mx-4 bg-bg px-4 py-3">
+        <h1 className="m-0 text-title-lg text-text">Review</h1>
+      </header>
       {error ? (
         <p role="alert" className="text-body-sm">
           Browser storage unavailable. Practice is still available.

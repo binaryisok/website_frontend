@@ -70,3 +70,11 @@ test("review screen uses design tokens only, with no ad-hoc colours", () => {
     assert.doesNotMatch(source, /(?:bg|text|border)-\[/, file);
   }
 });
+
+test("review title sits in a sticky app bar on the page background", () => {
+  const source = readFileSync("components/History.tsx", "utf8");
+  assert.match(
+    source,
+    /<header className="sticky top-0 z-10 -mx-4 bg-bg px-4 py-3">\s*<h1[^>]*>Review<\/h1>\s*<\/header>/,
+  );
+});

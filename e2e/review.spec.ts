@@ -135,6 +135,28 @@ test("review home follows the flashcards design with the existing tokens", async
     bar: true,
   });
 
+  // The reference's app bar stays at the top on the page background while
+  // the cards scroll under it.
+  const bar = await page.evaluate(() => {
+    const header = document.querySelector("main > header")!;
+    const style = getComputedStyle(header);
+    return {
+      title: header.querySelector("h1")?.textContent,
+      sticky: style.position === "sticky" && style.top === "0px",
+      fill:
+        style.backgroundColor ===
+        getComputedStyle(document.body).backgroundColor,
+    };
+  });
+  expect(bar).toEqual({ title: "Review", sticky: true, fill: true });
+  await page.setViewportSize({ width: 390, height: 400 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(
+    page.getByRole("heading", { name: "Review", level: 1 }),
+  ).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.setViewportSize({ width: 390, height: 884 });
+
   // Start review opens the deck with the largest share of misses.
   await page.getByRole("button", { name: "Start review" }).click();
   await expect(
