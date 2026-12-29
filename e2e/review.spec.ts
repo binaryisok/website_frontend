@@ -10,32 +10,136 @@ async function complete(page: Page) {
     await page.getByText(next).click();
   }
 }
+const physicsDeck = (page: Page, status: string) =>
+  page.getByRole("button", { name: "Review Motion & energy, " + status });
 test("saved results, interrupted retry, correction and deletion", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 720 });
   await complete(page);
   await page.getByText("My review").click();
-  await expect(page.getByText("Physics · 1 / 2")).toBeVisible();
-  await page.getByText("Retry missed (1)").click();
+  await expect(
+    page.getByRole("heading", { name: "1 question due · ~1 min" }),
+  ).toBeVisible();
+  await expect(physicsDeck(page, "1 due · 1 solved")).toBeVisible();
+  await page.getByRole("button", { name: "Start review" }).click();
   await page.getByLabel("20 m", { exact: true }).check();
   await page.getByText("Check answer").click();
   await page.reload();
-  await expect(page.getByText("Physics · 1 / 2")).toBeVisible();
-  await page.getByText("Retry missed (1)").click();
+  await expect(physicsDeck(page, "1 due · 1 solved")).toBeVisible();
+  await physicsDeck(page, "1 due · 1 solved").click();
   await page.getByLabel("20 m", { exact: true }).check();
   await page.getByText("Check answer").click();
   await page.getByText("See results").click();
   await page.getByText("Back to review").click();
-  await expect(page.getByText("Physics · 2 / 2")).toBeVisible();
-  await expect(page.getByText("All correct")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "All caught up" }),
+  ).toBeVisible();
+  const solved = page.getByRole("link", {
+    name: "Practise Motion & energy, 2 solved · all correct",
+  });
+  await expect(solved).toHaveAttribute("href", "/practice/physics");
   page.once("dialog", (d) => d.dismiss());
   await page.getByText("Clear results").click();
-  await expect(page.getByText("All correct")).toBeVisible();
+  await expect(solved).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page.getByText("Clear results").click();
   await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Nothing to review yet" }),
+  ).toBeVisible();
   await expect(page.getByText(/Complete a set/)).toBeVisible();
+  await expect(page.getByText("Clear results")).toHaveCount(0);
+});
+test("review home follows the flashcards design with the existing tokens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 884 });
+  await page.addInitScript(() => {
+    localStorage.setItem("jee.practice.v1.physics", "[1,0]");
+    localStorage.setItem("jee.practice.v1.chemistry", "[1,1]");
+  });
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await expect(page).toHaveURL(/\/review$/);
+  await expect(
+    page.getByRole("heading", { name: "Review", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Review", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { name: "3 questions due · ~3 min" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("2 new questions left in sets you have not started"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Latest accuracy 25%" }),
+  ).toBeVisible();
+  await expect(page.getByText("1 of 4 correct")).toBeVisible();
+  await expect(
+    page.getByRole("progressbar", { name: "Latest accuracy" }),
+  ).toHaveAttribute("aria-valuenow", "25");
+  const decks = page
+    .getByRole("region", { name: "Decks" })
+    .getByRole("listitem");
+  await expect(decks).toHaveCount(3);
+  await expect(decks.nth(0)).toContainText("Physics1 dueMotion & energy");
+  await expect(decks.nth(1)).toContainText("2 due · 0 solved");
+  await expect(
+    page.getByRole("link", {
+      name: "Practise Roots & derivatives, 2 new questions",
+    }),
+  ).toHaveAttribute("href", "/practice/mathematics");
+
+  // The design's colours resolve to the shared token variables.
+  const styles = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const color = (name: string) => {
+      const probe = document.createElement("i");
+      probe.style.color = root.getPropertyValue(name);
+      document.body.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    };
+    const hero = getComputedStyle(document.querySelector("main section")!);
+    const start = getComputedStyle(
+      [...document.querySelectorAll("button")].find(
+        (b) => b.textContent === "Start review",
+      )!,
+    );
+    const deck = getComputedStyle(document.querySelector(".deck")!);
+    const chip = getComputedStyle(document.querySelector(".deck .chip")!);
+    const bar = getComputedStyle(
+      document.querySelector('[role="progressbar"] > div')!,
+    );
+    return {
+      hero: hero.backgroundColor === color("--color-surface"),
+      border: hero.borderTopColor === color("--color-border-strong"),
+      start: start.backgroundColor === color("--color-primary"),
+      label: start.color === color("--color-on-primary"),
+      deck: deck.backgroundColor === color("--color-surface"),
+      chip: chip.color === color("--color-primary"),
+      bar: bar.backgroundColor === color("--color-secondary"),
+    };
+  });
+  expect(styles).toEqual({
+    hero: true,
+    border: true,
+    start: true,
+    label: true,
+    deck: true,
+    chip: true,
+    bar: true,
+  });
+
+  // Start review opens the deck with the largest share of misses.
+  await page.getByRole("button", { name: "Start review" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Chemistry", level: 1 }),
+  ).toBeVisible();
 });
 test("practice survives denied storage", async ({ page }) => {
   await page.addInitScript(() =>
@@ -49,4 +153,8 @@ test("practice survives denied storage", async ({ page }) => {
   await expect(page.getByText(/Result not saved/)).toBeVisible();
   await page.getByText("My review").click();
   await expect(page.getByText(/Browser storage unavailable/)).toBeVisible();
+  await page
+    .getByRole("link", { name: "Practise Motion & energy, 2 new questions" })
+    .click();
+  await expect(page).toHaveURL(/\/practice\/physics$/);
 });
