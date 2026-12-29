@@ -1,3 +1,28 @@
+import Link from "next/link";
+import { sets } from "../lib/questions";
 export default function Home() {
-  return <h1 className="text-4xl font-bold">JEE Practice</h1>;
+  return (
+    <main>
+      <p className="kicker">Study desk / Quick sets</p>
+      <h1>JEE Practice</h1>
+      <p>Choose a subject. Check each answer and work through the solution.</p>
+      <div className="my-10 grid gap-4 sm:grid-cols-3">
+        {Object.entries(sets).map(([id, s], i) => (
+          <Link
+            className="panel hover:shadow-lg"
+            key={id}
+            href={"/practice/" + id}
+          >
+            <span className="kicker">
+              0{i + 1} / {s.questions.length} questions
+            </span>
+            <h2 className="mt-10">{s.name}</h2>
+            <p>{s.topic}</p>
+            <p className="mt-6 font-semibold">Start set →</p>
+          </Link>
+        ))}
+      </div>
+      <small>Original practice questions · No account required</small>
+    </main>
+  );
 }

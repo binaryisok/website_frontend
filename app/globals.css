@@ -1,3 +1,25 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@layer base {
+  main {
+    @apply my-10 sm:my-20;
+  }
+  h1 {
+    @apply mb-5 mt-3 text-4xl font-bold tracking-tight sm:text-5xl;
+  }
+  h2 {
+    @apply mb-2 text-xl font-bold;
+  }
+  button {
+    @apply rounded-lg border-2 border-current px-5 py-3 font-semibold disabled:opacity-40 enabled:hover:underline;
+  }
+}
+@layer components {
+  .panel {
+    @apply block rounded-xl border border-current p-5;
+  }
+  .kicker {
+    @apply text-xs font-semibold uppercase tracking-widest;
+  }
+}
