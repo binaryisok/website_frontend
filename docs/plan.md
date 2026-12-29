@@ -54,6 +54,10 @@ The doubles supply deterministic answers and grading and render the submitted HT
 
 Run `bash tests/platform.sh` on a disposable Docker host after installing the Playwright dependencies. It runs the pinned backend’s `deploy/platform/run.sh` with this frontend checkout, real orchestration, workers and PDF renderer, and the harness’s deterministic model provider. Chromium registers an adult account, asks a question, requests two optics problems and parses the downloaded PDF. It then signs out and verifies that reopening the tutor requires authentication. The wrapper removes the stack on exit. To run only the browser against an already running harness, use `PLATFORM_URL=http://127.0.0.1:13000 npx playwright test e2e/worksheet.spec.ts`.
 
+### UI flow audit
+
+[docs/ui-audit/FINDINGS.md](ui-audit/FINDINGS.md) records a Chromium walk of registration, attestation, text and voice tutor, worksheet, PDF download and sign-out against the platform stack at backend `6c2d32a`. Screenshots are in `docs/ui-audit/web/`. Repeat it with `npx playwright test -c playwright.audit.config.ts` while the stack is running. The audit lists 12 defects with no fixes yet. Blocked: voice on the platform stack (F2) fails because the website_backend harness model double has no transcription route, so the fix belongs in that repository.
+
 ## Milestones
 
 - **M0–M2 shipped.** Production checks, guest subject practice, local history and targeted review are available.
