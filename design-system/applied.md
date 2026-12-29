@@ -6,7 +6,7 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 
 - Web: this repository at `6984d46` (main). Paths are relative to the repository root.
 - Android: [binaryisok/5thbrain-android](https://github.com/binaryisok/5thbrain-android/tree/9f8d2ef80c157bdb6ac1f5d61a8ea78c6ea9c074) at `9f8d2ef` (main). Paths are relative to `app/src/main/java/dev/fifthbrain/`. Defect IDs `A-xx` refer to that repository's [Android UI flow audit](https://github.com/binaryisok/5thbrain-android/blob/9f8d2ef80c157bdb6ac1f5d61a8ea78c6ea9c074/docs/ui-audit/android.md). Web defect IDs `Fxx` refer to [`docs/ui-audit/FINDINGS.md`](../docs/ui-audit/FINDINGS.md).
-- Contracts: website_backend OpenAPI pinned in [`contracts/revision`](../contracts/revision) (`6c2d32a`). It has auth, account, tutor, jobs, evaluations, PDFs, usage and health endpoints only. No lesson, roadmap, question search, bookmark, test, attempt or flashcard endpoint exists, so screens that need them run on bundled data or are not built.
+- Contracts: website_backend OpenAPI pinned in [`contracts/revision`](../contracts/revision) (`7b5e86a`). It has auth (including email verification, email change and password reset), account, tutor, jobs, evaluations, PDFs, usage, analytics, admin, status and health endpoints only. No lesson, roadmap, question search, bookmark, test, attempt or flashcard endpoint exists, so screens that need them run on bundled data or are not built.
 
 **Status values.**
 
