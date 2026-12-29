@@ -112,6 +112,13 @@ export interface paths {
               kind: "worksheet";
               /** @enum {string} */
               status: "queued" | "running" | "succeeded" | "failed";
+              result?: {
+                topic: string;
+                questions: {
+                  prompt: string;
+                  answer?: string;
+                }[];
+              };
             };
           };
         };
