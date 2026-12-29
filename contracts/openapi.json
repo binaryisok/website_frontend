@@ -2,7 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Study API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "Send an optional lowercase UUID in X-Request-Id. Responses echo valid IDs or supply a generated UUID. Job artifacts, transcripts and tutor audio expire after the configured retention period (90 days by default). Chat text stays until deletion."
   },
   "components": {
     "securitySchemes": {
@@ -45,6 +46,721 @@
             "type": "string"
           }
         }
+      },
+      "TutorClientFrame": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "token",
+              "protocol_version",
+              "client"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "auth"
+                ]
+              },
+              "token": {
+                "minLength": 1,
+                "maxLength": 4096,
+                "type": "string"
+              },
+              "protocol_version": {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              "session_id": {
+                "pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$",
+                "type": "string"
+              },
+              "last_event_id": {
+                "minimum": 0,
+                "maximum": 2147483647,
+                "type": "integer"
+              },
+              "client": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "platform",
+                  "app_version"
+                ],
+                "properties": {
+                  "platform": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "web"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "android"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "ios"
+                        ]
+                      }
+                    ]
+                  },
+                  "app_version": {
+                    "maxLength": 32,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "nonce"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ping"
+                ]
+              },
+              "nonce": {
+                "maxLength": 128,
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "nonce"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pong"
+                ]
+              },
+              "nonce": {
+                "maxLength": 128,
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "client_message_id",
+              "text"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "client_message_id": {
+                "pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$",
+                "type": "string"
+              },
+              "text": {
+                "pattern": "\\S",
+                "maxLength": 6000,
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "client_message_id",
+              "enabled"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "voice_mode"
+                ]
+              },
+              "client_message_id": {
+                "pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "voice": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "barge_in": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "client_message_id",
+              "utterance_id",
+              "seq",
+              "final",
+              "codec",
+              "audio_b64"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "audio_utterance"
+                ]
+              },
+              "client_message_id": {
+                "pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$",
+                "type": "string"
+              },
+              "utterance_id": {
+                "pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$",
+                "type": "string"
+              },
+              "seq": {
+                "minimum": 0,
+                "maximum": 2047,
+                "type": "integer"
+              },
+              "final": {
+                "type": "boolean"
+              },
+              "codec": {
+                "type": "string",
+                "enum": [
+                  "pcm16_16k"
+                ]
+              },
+              "audio_b64": {
+                "minLength": 4,
+                "maxLength": 87384,
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "TutorServerFrame": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "connection_id",
+              "session_id",
+              "user_id",
+              "last_event_id",
+              "resumed",
+              "heartbeat_interval_ms",
+              "voice_mode"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "auth_ok"
+                ]
+              },
+              "connection_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "session_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "user_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "last_event_id": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resumed": {
+                "type": "boolean"
+              },
+              "heartbeat_interval_ms": {
+                "type": "number",
+                "enum": [
+                  20000
+                ]
+              },
+              "voice_mode": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "client_message_id",
+              "status"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ack"
+                ]
+              },
+              "client_message_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "accepted",
+                  "duplicate"
+                ],
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "replayed",
+              "last_event_id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "resume_complete"
+                ]
+              },
+              "replayed": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "last_event_id": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "nonce"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ping"
+                ]
+              },
+              "nonce": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "nonce"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pong"
+                ]
+              },
+              "nonce": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "fatal",
+              "error"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "error"
+                ]
+              },
+              "fatal": {
+                "type": "boolean"
+              },
+              "in_reply_to": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "ws_code": {
+                "enum": [
+                  "auth_required",
+                  "auth_timeout",
+                  "unsupported_version",
+                  "malformed_frame",
+                  "resume_unavailable",
+                  "heartbeat_timeout",
+                  "session_busy",
+                  "replaced"
+                ],
+                "type": "string"
+              },
+              "error": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "message",
+                  "request_id",
+                  "details"
+                ],
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "bad_request",
+                      "unauthenticated",
+                      "plan_required",
+                      "not_found",
+                      "conflict",
+                      "invalid_state",
+                      "idempotency_key_reused",
+                      "validation_failed",
+                      "quota_exceeded",
+                      "rate_limited",
+                      "internal_error",
+                      "upstream_unavailable"
+                    ],
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "request_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "details": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "event_id",
+              "enabled",
+              "state"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "voice_state"
+                ]
+              },
+              "event_id": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "state": {
+                "enum": [
+                  "idle",
+                  "listening",
+                  "thinking",
+                  "speaking"
+                ],
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "event_id",
+              "utterance_id",
+              "text",
+              "final"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "transcript"
+                ]
+              },
+              "event_id": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "utterance_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "final": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "event_id",
+              "message_id",
+              "in_reply_to"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message_start"
+                ]
+              },
+              "event_id": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "message_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "in_reply_to": {
+                "format": "uuid",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "event_id",
+              "message_id",
+              "delta"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message_delta"
+                ]
+              },
+              "event_id": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "message_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "delta": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "event_id",
+              "message"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message_end"
+                ]
+              },
+              "event_id": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "message": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "session_id",
+                  "role",
+                  "parts",
+                  "event_id",
+                  "created_at"
+                ],
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "session_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "role": {
+                    "enum": [
+                      "user",
+                      "assistant"
+                    ],
+                    "type": "string"
+                  },
+                  "client_message_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "in_reply_to": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "parts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "text",
+                            "audio"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "transcript": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "event_id": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "created_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "complete",
+                      "failed"
+                    ],
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "event_id",
+              "message_id",
+              "seq",
+              "final",
+              "codec",
+              "audio_b64"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "audio_chunk"
+                ]
+              },
+              "event_id": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "message_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "seq": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "final": {
+                "type": "boolean"
+              },
+              "codec": {
+                "type": "string",
+                "enum": [
+                  "pcm16_24k"
+                ]
+              },
+              "audio_b64": {
+                "maxLength": 87384,
+                "type": "string"
+              }
+            }
+          }
+        ]
       }
     }
   },
@@ -355,6 +1071,7 @@
     },
     "/v1/account/restore": {
       "post": {
+        "description": "Restore with credentials before the 30-day deadline. Sign in again after restoration.",
         "requestBody": {
           "required": true,
           "content": {
@@ -388,6 +1105,16 @@
           "204": {
             "description": "Default Response"
           },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "4XX": {
             "description": "Default Response",
             "content": {
@@ -413,6 +1140,7 @@
     },
     "/v1/account": {
       "delete": {
+        "description": "Revoke all sessions and schedule permanent account deletion after 30 days.",
         "security": [
           {
             "bearerAuth": []
@@ -447,6 +1175,7 @@
     },
     "/v1/auth/login": {
       "post": {
+        "description": "Returns an access and refresh token pair. Unknown email and incorrect password both return 401 UNAUTHORIZED. Pending deletion returns 403 after password verification. Attempt limits return 429.",
         "requestBody": {
           "required": true,
           "content": {
@@ -505,6 +1234,26 @@
             }
           },
           "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -718,7 +1467,7 @@
     },
     "/v1/tutor/ws": {
       "get": {
-        "description": "WebSocket upgrade with jee-tutor.v2. Authenticate first. Supports text, voice_mode, audio_utterance (PCM16), ping and pong.",
+        "description": "Require Sec-WebSocket-Protocol jee-tutor.v2. Send TutorClientFrame auth first with the login access token. Receive TutorServerFrame events. Pro audio uses base64 PCM16 mono at 16 kHz in and 24 kHz out. Resume with session_id and last_event_id. Completed audio is omitted from replay.",
         "responses": {
           "101": {
             "description": "Switching Protocols"
@@ -1346,20 +2095,11 @@
                             "type": "string"
                           },
                           "role": {
-                            "anyOf": [
-                              {
-                                "type": "string",
-                                "enum": [
-                                  "user"
-                                ]
-                              },
-                              {
-                                "type": "string",
-                                "enum": [
-                                  "assistant"
-                                ]
-                              }
-                            ]
+                            "enum": [
+                              "user",
+                              "assistant"
+                            ],
+                            "type": "string"
                           },
                           "client_message_id": {
                             "format": "uuid",
@@ -1378,20 +2118,11 @@
                               ],
                               "properties": {
                                 "type": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string",
-                                      "enum": [
-                                        "text"
-                                      ]
-                                    },
-                                    {
-                                      "type": "string",
-                                      "enum": [
-                                        "audio"
-                                      ]
-                                    }
-                                  ]
+                                  "enum": [
+                                    "text",
+                                    "audio"
+                                  ],
+                                  "type": "string"
                                 },
                                 "text": {
                                   "type": "string"
@@ -1403,7 +2134,7 @@
                             }
                           },
                           "event_id": {
-                            "minimum": 0,
+                            "minimum": 1,
                             "type": "integer"
                           },
                           "created_at": {
@@ -1411,20 +2142,11 @@
                             "type": "string"
                           },
                           "status": {
-                            "anyOf": [
-                              {
-                                "type": "string",
-                                "enum": [
-                                  "complete"
-                                ]
-                              },
-                              {
-                                "type": "string",
-                                "enum": [
-                                  "failed"
-                                ]
-                              }
-                            ]
+                            "enum": [
+                              "complete",
+                              "failed"
+                            ],
+                            "type": "string"
                           }
                         }
                       }

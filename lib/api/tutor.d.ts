@@ -7,7 +7,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description WebSocket upgrade with jee-tutor.v2. Authenticate first. Supports text, voice_mode, audio_utterance (PCM16), ping and pong. */
+    /** @description Require Sec-WebSocket-Protocol jee-tutor.v2. Send TutorClientFrame auth first with the login access token. Receive TutorServerFrame events. Pro audio uses base64 PCM16 mono at 16 kHz in and 24 kHz out. Resume with session_id and last_event_id. Completed audio is omitted from replay. */
     get: {
       parameters: {
         query?: never;
@@ -392,12 +392,14 @@ export interface paths {
                 id: string;
                 /** Format: uuid */
                 session_id: string;
+                /** @enum {string} */
                 role: "user" | "assistant";
                 /** Format: uuid */
                 client_message_id?: string;
                 /** Format: uuid */
                 in_reply_to?: string;
                 parts: {
+                  /** @enum {string} */
                   type: "text" | "audio";
                   text?: string;
                   transcript?: string;
@@ -405,6 +407,7 @@ export interface paths {
                 event_id: number;
                 /** Format: date-time */
                 created_at: string;
+                /** @enum {string} */
                 status?: "complete" | "failed";
               }[];
               page: {

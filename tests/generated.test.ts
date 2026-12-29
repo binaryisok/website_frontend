@@ -20,7 +20,14 @@ test("committed client declarations match regeneration from the pinned contracts
   for (const dir of ["lib/api", "styles"])
     mkdirSync(join(cwd, dir), { recursive: true });
   execFileSync(process.execPath, [resolve("scripts/generate.mjs")], { cwd });
-  for (const stem of ["accounts", "study", "tutor", "frames"]) {
+  for (const stem of [
+    "auth",
+    "socket-v2",
+    "accounts",
+    "study",
+    "tutor",
+    "frames",
+  ]) {
     const file = "lib/api/" + stem + ".d.ts";
     const expected = await format(readFileSync(join(cwd, file), "utf8"), {
       filepath: file,

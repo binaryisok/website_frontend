@@ -14,14 +14,21 @@ async function generate(name, schema) {
 }
 const paths = Object.entries(spec.paths);
 function group(path) {
-  if (path.startsWith("/v1/auth/") || path.startsWith("/v1/account"))
-    return "accounts";
+  if (path.startsWith("/v1/auth/")) return "auth";
+  if (path.startsWith("/v1/account")) return "accounts";
   if (path.startsWith("/v1/tutor")) return "tutor";
   return "study";
 }
-for (const name of ["accounts", "tutor", "study"]) {
+// Standalone v2 socket components are independent of HTTP response types.
+await generate("socket-v2", { ...spec, paths: {} });
+const { TutorClientFrame, TutorServerFrame, ...httpSchemas } =
+  spec.components.schemas;
+if (!TutorClientFrame || !TutorServerFrame)
+  throw Error("Missing v2 socket components");
+for (const name of ["auth", "accounts", "tutor", "study"]) {
   await generate(name, {
     ...spec,
+    components: { ...spec.components, schemas: httpSchemas },
     paths: Object.fromEntries(paths.filter(([path]) => group(path) === name)),
   });
 }
