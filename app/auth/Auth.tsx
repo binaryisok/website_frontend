@@ -3,6 +3,14 @@ import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { authenticate, forgetDeadline } from "./actions";
 import { Retention } from "../../components/Retention";
+import {
+  EMAIL_MAX,
+  PASSWORD_MAX,
+  firstInvalid,
+  validateCredentials,
+  type CredentialErrors,
+  type CredentialField,
+} from "../../lib/credentials";
 export default function Auth({
   blocked: deadline,
   register: registering = false,
@@ -13,10 +21,34 @@ export default function Auth({
   const restoring = deadline && deadline !== "closed" && deadline !== "pending";
   const [register, toggle] = useState(registering && !deadline);
   const [error, action, pending] = useActionState(authenticate, "");
-  // The age confirmation is checked inline instead of with the browser's
-  // `required` bubble, which stays over Create account after the box is checked.
-  const [unconfirmed, setUnconfirmed] = useState(false);
+  // Fields are checked inline against the auth request schema instead of with
+  // the browser's bubbles, which stay over the button after the field is fixed.
+  const [errors, setErrors] = useState<CredentialErrors>({});
+  const email = useRef<HTMLInputElement>(null);
+  const password = useRef<HTMLInputElement>(null);
   const adult = useRef<HTMLInputElement>(null);
+  const fields = { email, password, adult };
+  const check = () =>
+    validateCredentials({
+      email: email.current?.value ?? "",
+      password: password.current?.value ?? "",
+      register: Boolean(register && !restoring),
+      adult: adult.current?.checked,
+    });
+  // Once a field shows a message, editing it re-checks only that field.
+  const recheck = (field: CredentialField) => {
+    if (errors[field]) setErrors({ ...errors, [field]: check()[field] });
+  };
+  const invalid = (field: CredentialField) => ({
+    "aria-invalid": Boolean(errors[field]),
+    "aria-describedby": errors[field] ? `${field}-error` : undefined,
+  });
+  const message = (field: CredentialField) =>
+    errors[field] && (
+      <p id={`${field}-error`} className="mt-2 text-body-sm text-error">
+        {errors[field]}
+      </p>
+    );
   return (
     <main className="mx-auto max-w-md">
       <Link href="/" className="underline">
@@ -58,11 +90,14 @@ export default function Auth({
       <form
         action={action}
         className="my-6 grid gap-5"
+        noValidate
         onSubmit={(event) => {
-          if (!register || restoring || adult.current?.checked) return;
+          const found = check();
+          setErrors(found);
+          const first = firstInvalid(found);
+          if (!first) return;
           event.preventDefault();
-          setUnconfirmed(true);
-          adult.current?.focus();
+          fields[first].current?.focus();
         }}
       >
         <input
@@ -70,29 +105,38 @@ export default function Auth({
           name="mode"
           value={restoring ? "restore" : register ? "register" : "login"}
         />
-        <label>
-          Email
-          <input
-            required
-            type="email"
-            name="email"
-            maxLength={254}
-            autoComplete="email"
-            className="panel mt-1 w-full"
-          />
-        </label>
-        <label>
-          Password (12–128 characters)
-          <input
-            required
-            type="password"
-            name="password"
-            minLength={12}
-            maxLength={128}
-            autoComplete={register ? "new-password" : "current-password"}
-            className="panel mt-1 w-full"
-          />
-        </label>
+        <div>
+          <label>
+            Email
+            <input
+              ref={email}
+              type="email"
+              name="email"
+              maxLength={EMAIL_MAX}
+              autoComplete="email"
+              className="panel mt-1 w-full"
+              {...invalid("email")}
+              onChange={() => recheck("email")}
+            />
+          </label>
+          {message("email")}
+        </div>
+        <div>
+          <label>
+            Password (12–128 characters)
+            <input
+              ref={password}
+              type="password"
+              name="password"
+              maxLength={PASSWORD_MAX}
+              autoComplete={register ? "new-password" : "current-password"}
+              className="panel mt-1 w-full"
+              {...invalid("password")}
+              onChange={() => recheck("password")}
+            />
+          </label>
+          {message("password")}
+        </div>
         {register && (
           <div>
             <label className="flex items-start gap-3">
@@ -101,19 +145,12 @@ export default function Auth({
                 className="mt-1 size-4"
                 type="checkbox"
                 name="adult"
-                aria-invalid={unconfirmed}
-                aria-describedby={unconfirmed ? "adult-error" : undefined}
-                onChange={(event) => {
-                  if (event.target.checked) setUnconfirmed(false);
-                }}
+                {...invalid("adult")}
+                onChange={() => recheck("adult")}
               />
               I confirm I am 18 years old or older.
             </label>
-            {unconfirmed && (
-              <p id="adult-error" className="mt-2 text-body-sm text-error">
-                Confirm you are 18 or older to register.
-              </p>
-            )}
+            {message("adult")}
           </div>
         )}
         {error && <p role="alert">{error}</p>}
@@ -145,7 +182,7 @@ export default function Auth({
           className="border-0 p-0 underline"
           onClick={() => {
             toggle(!register);
-            setUnconfirmed(false);
+            setErrors({});
           }}
         >
           {register ? "Use existing account" : "Create an account"}

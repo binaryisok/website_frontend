@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { activeSession, save } from "../../lib/api/active";
 import { studyApi } from "../../lib/api/client";
+import { firstInvalid, validateCredentials } from "../../lib/credentials";
 import { friendlyError } from "../../lib/errors";
 async function block(message: string) {
   const deadline = message.match(/Restore before (\S+)$/)?.[1];
@@ -37,9 +38,15 @@ export async function authenticate(_: string, form: FormData) {
         password: String(form.get("password")),
       },
     };
+    const errors = validateCredentials({
+      email: String(form.get("email") ?? ""),
+      password: String(form.get("password") ?? ""),
+      register: form.get("mode") === "register",
+      adult: form.get("adult") === "on",
+    });
+    const invalid = firstInvalid(errors);
+    if (invalid) return errors[invalid] ?? "";
     if (form.get("mode") === "register") {
-      if (form.get("adult") !== "on")
-        return "Confirm you are 18 or older to register.";
       const registration = await api.POST("/v1/auth/register", {
         body: { ...options.body, age_attested: true, client_surface: "web" },
       });
