@@ -1,5 +1,8 @@
 import { studyApi } from "../../../lib/api/client";
 import { activeSession } from "../../../lib/api/active";
+import { friendlyError } from "../../../lib/errors";
+
+const MISSING = friendlyError("export", { response: { status: 401 } });
 
 async function download(request?: Request) {
   try {
@@ -26,10 +29,11 @@ async function download(request?: Request) {
           headers: { Authorization: "Bearer " + active.access },
         });
     })();
-    if (!result?.data)
+    if (!result) return new Response(MISSING, { status: 401 });
+    if (!result.data)
       return new Response(
-        result?.error?.message || "Sign in to export your data.",
-        { status: result?.response.status || 401 },
+        friendlyError(request ? "password-export" : "export", result),
+        { status: result.response.status },
       );
     return new Response(result.data, {
       headers: {

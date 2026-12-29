@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { checkSession } from "../auth/actions";
 import { annotate, grade, progress } from "./actions";
 import { decodePdf } from "../../lib/worksheet";
+import { ServiceError, shownError } from "../../lib/errors";
 import {
   GRADING_ERROR,
-  LIMIT_ERROR,
   QUESTION_MAX,
   SCRIPT_MAX_BYTES,
   STATE_TEXT,
@@ -21,8 +21,8 @@ import {
   type Stage,
 } from "../../lib/evaluation";
 
-const PDF_ERROR =
-  "PDF export failed. Your results are still shown below. Select Retry PDF to try again.";
+const PDF_KEPT =
+  "Your results are still shown below. Select Retry PDF to try again.";
 
 export default function Evaluate() {
   const [ready, setReady] = useState(false);
@@ -94,8 +94,7 @@ export default function Evaluate() {
         list.current[index].answer,
         gradingKey(run.current, index, attempts.current[index]),
       );
-      if ("error" in job)
-        throw Error(job.error === "limit" ? LIMIT_ERROR : GRADING_ERROR);
+      if ("error" in job) throw new ServiceError(job.error);
       id = job.id;
     }
     jobs.current[index] = id;
@@ -127,7 +126,7 @@ export default function Evaluate() {
             feedback,
           })),
         );
-        if ("error" in job) throw Error();
+        if ("error" in job) throw new ServiceError(job.error);
         id = job.id;
       }
       pdfJob.current = id;
@@ -148,10 +147,12 @@ export default function Evaluate() {
       );
       setPdfFailed(false);
       setMessage(gradedText(list.current) + " Annotated PDF ready.");
-    } catch {
+    } catch (error) {
       if (!mounted.current) return;
       setPdfFailed(true);
-      setMessage(gradedText(list.current) + " " + PDF_ERROR);
+      setMessage(
+        `${gradedText(list.current)} ${shownError(error, "PDF export failed.")} ${PDF_KEPT}`,
+      );
     } finally {
       if (mounted.current) setStage(undefined);
     }
@@ -169,10 +170,7 @@ export default function Evaluate() {
         update(index, {
           state: "failed",
           // Network failures carry browser text, so show only known causes.
-          error:
-            error instanceof Error && error.message === LIMIT_ERROR
-              ? LIMIT_ERROR
-              : GRADING_ERROR,
+          error: shownError(error, GRADING_ERROR),
         });
         if (mounted.current) {
           setStage(undefined);

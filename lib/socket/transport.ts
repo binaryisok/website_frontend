@@ -1,6 +1,7 @@
 import "server-only";
 import validate from "../api/server-validator.cjs";
 import type { components } from "../api/frames";
+import { tutorError } from "../errors";
 
 // Reopen the socket only. The protocol layer handles authentication and replay.
 export function connect(
@@ -130,23 +131,7 @@ export function streamTurn(
           retry = setTimeout(submit, 2000);
           return;
         }
-        return fail(
-          {
-            QUOTA: "Daily tutor limit reached.",
-            UNAUTHORIZED: "Tutor session expired. Retry or sign in again.",
-            BAD_REQUEST:
-              turn.type === "voice"
-                ? "Recording upload rejected. Record again or type your question."
-                : "Check your question and try again.",
-            BUSY: "Tutor is busy. Try again shortly.",
-            CONFLICT:
-              "This tutor session is gone. Retry to start a new conversation.",
-            INTERNAL_ERROR:
-              turn.type === "voice"
-                ? "Voice provider unavailable. Try again later."
-                : "Tutor unavailable. Try again later.",
-          }[frame.code],
-        );
+        return fail(tutorError(frame.code, turn.type === "voice"));
       }
       if (frame.type === "ready") {
         if (frame.conversation_id !== conversation.id || ready) throw Error();

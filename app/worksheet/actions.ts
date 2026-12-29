@@ -1,6 +1,7 @@
 "use server";
 import { activeSession } from "../../lib/api/active";
 import { studyApi } from "../../lib/api/client";
+import { friendlyError } from "../../lib/errors";
 import { pdfKey, validateRequest, worksheetHtml } from "../../lib/worksheet";
 
 async function authorization() {
@@ -10,8 +11,8 @@ async function authorization() {
 }
 export async function requestWorksheet(topic: string, count: number) {
   const { request } = validateRequest(String(topic), String(count));
-  if (!request) return;
-  const { data } = await studyApi().POST("/v1/jobs", {
+  if (!request) return { error: friendlyError("worksheet") };
+  const result = await studyApi().POST("/v1/jobs", {
     headers: await authorization(),
     params: { header: { "idempotency-key": crypto.randomUUID() } },
     body: {
@@ -20,7 +21,10 @@ export async function requestWorksheet(topic: string, count: number) {
       question_count: request.count,
     },
   });
-  return data?.id;
+  // `error` is a friendly message for the student, never backend text.
+  return result.data
+    ? { id: result.data.id }
+    : { error: friendlyError("worksheet", result) };
 }
 export async function worksheetStatus(id: string) {
   const { data } = await studyApi().GET("/v1/jobs/{id}", {
@@ -40,10 +44,12 @@ export async function renderWorksheet(id: string, attempt = 0) {
   if (!Number.isInteger(attempt) || attempt < 0 || attempt > 99) return;
   const worksheet = (await worksheetStatus(id)).result;
   if (!worksheet) return;
-  const { data } = await studyApi().POST("/v1/pdfs", {
+  const result = await studyApi().POST("/v1/pdfs", {
     headers: await authorization(),
     params: { header: { "idempotency-key": pdfKey(id, attempt) } },
     body: { html: worksheetHtml(worksheet) },
   });
-  return data?.id;
+  return result.data
+    ? { id: result.data.id }
+    : { error: friendlyError("worksheet-pdf", result) };
 }

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { activeSession, save } from "../../lib/api/active";
 import { studyApi } from "../../lib/api/client";
+import { friendlyError } from "../../lib/errors";
 async function block(message: string) {
   const deadline = message.match(/Restore before (\S+)$/)?.[1];
   const jar = await cookies();
@@ -43,12 +44,11 @@ export async function authenticate(_: string, form: FormData) {
         body: { ...options.body, age_attested: true, client_surface: "web" },
       });
       if (!registration.data?.accepted)
-        return registration.error?.message || "Unable to register. Try again.";
+        return friendlyError("register", registration);
     }
     if (form.get("mode") === "restore") {
       const restored = await api.POST("/v1/account/restore", options);
-      if (!restored.response.ok)
-        return restored.error?.message || "Unable to restore.";
+      if (!restored.response.ok) return friendlyError("restore", restored);
       (await cookies()).delete("study-deletion");
     }
     const result = await api.POST("/v1/auth/login", options);
@@ -59,8 +59,7 @@ export async function authenticate(_: string, form: FormData) {
       await block(result.error.message);
       return "";
     }
-    if (!result.data)
-      return result.error?.message || "Check your email and password.";
+    if (!result.data) return friendlyError("login", result);
     (await cookies()).delete("study-deletion");
     await save(result.data);
   } catch {
@@ -113,13 +112,11 @@ export async function requestDeletion(_: string, form: FormData) {
       password: String(form.get("password")),
     };
     const verified = await api.POST("/v1/auth/login", { body });
-    if (!verified.data)
-      return verified.error?.message || "Check your password.";
+    if (!verified.data) return friendlyError("delete", verified);
     const deletion = await api.DELETE("/v1/account", {
       headers: { Authorization: "Bearer " + verified.data.access_token },
     });
-    if (!deletion.response.ok)
-      return deletion.error?.message || "Deletion failed. Try again.";
+    if (!deletion.response.ok) return friendlyError("delete", deletion);
     // DELETE returns 204. Only the blocked login contains the database deadline.
     let message = "";
     try {

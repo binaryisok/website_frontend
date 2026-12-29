@@ -2,13 +2,15 @@
 import { cookies } from "next/headers";
 import { activeSession } from "../../lib/api/active";
 import { studyApi } from "../../lib/api/client";
+import { friendlyError, type Action } from "../../lib/errors";
 import {
   QUESTION_MAX,
   SCRIPT_MAX_BYTES,
   evaluationHtml,
 } from "../../lib/evaluation";
 
-type Created = { id: string } | { error: "limit" | "failed" };
+// `error` is a friendly message for the student, never backend text.
+type Created = { id: string } | { error: string };
 
 async function authorization() {
   const active = await activeSession();
@@ -21,20 +23,21 @@ function text(value: unknown, max: number) {
 // Same pattern as the idempotency-key header in the backend contract.
 const keyPattern = /^[A-Za-z0-9._:-]{1,128}$/;
 
-function created(response: {
-  data?: { id: string };
-  response: Response;
-}): Created {
-  if (response.data) return { id: response.data.id };
-  return { error: response.response.status === 429 ? "limit" : "failed" };
+function created(
+  action: Action,
+  result: { data?: { id: string }; error?: unknown; response: Response },
+): Created {
+  if (result.data) return { id: result.data.id };
+  return { error: friendlyError(action, result) };
 }
 
 export async function grade(script: string, key: string): Promise<Created> {
   if (!text(script, SCRIPT_MAX_BYTES) || !/\S/.test(script))
-    return { error: "failed" };
+    return { error: friendlyError("evaluation") };
   if (typeof key !== "string" || !keyPattern.test(key))
-    return { error: "failed" };
+    return { error: friendlyError("evaluation") };
   return created(
+    "evaluation",
     await studyApi().POST("/v1/evaluations", {
       headers: await authorization(),
       params: { header: { "idempotency-key": key } },
@@ -58,12 +61,16 @@ export async function annotate(
           text(result.feedback, SCRIPT_MAX_BYTES * 4)),
     )
   )
-    return { error: "failed" };
+    return { error: friendlyError("pdf") };
   const html = evaluationHtml(
     results.map(({ label, answer, feedback }) => ({ label, answer, feedback })),
   );
-  if (Buffer.byteLength(html) > 32768) return { error: "failed" };
+  if (Buffer.byteLength(html) > 32768)
+    return {
+      error: friendlyError("pdf", { error: { code: "PAYLOAD_TOO_LARGE" } }),
+    };
   return created(
+    "pdf",
     await studyApi().POST("/v1/pdfs", {
       headers: await authorization(),
       params: { header: { "idempotency-key": crypto.randomUUID() } },

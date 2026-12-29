@@ -18,6 +18,7 @@ import {
   type Step,
   type Worksheet,
 } from "../../lib/worksheet";
+import { ServiceError, shownError } from "../../lib/errors";
 
 type Progress = { step: Step; status?: JobStatus };
 
@@ -74,9 +75,13 @@ export default function WorksheetPage() {
       let pdfId = pdfJob.current;
       if (pdfId && (await progress("pdf", pdfId))?.status === "failed")
         pdfId = undefined;
-      pdfId ??= await renderWorksheet(id, attempt.current);
+      if (!pdfId) {
+        const created = await renderWorksheet(id, attempt.current);
+        if (!created) throw Error();
+        if ("error" in created) throw new ServiceError(created.error);
+        pdfId = created.id;
+      }
       pdfJob.current = pdfId;
-      if (!pdfId) throw Error();
       const base64 = await poll(async () => {
         const job = await progress("pdf", pdfId);
         if (!job || job.status === "failed") throw Error();
@@ -92,13 +97,13 @@ export default function WorksheetPage() {
       setStage(undefined);
       setPdfFailed(false);
       setMessage("Worksheet ready.");
-    } catch {
+    } catch (error) {
       if (!mounted.current) return;
       attempt.current++;
       setStage(undefined);
       setPdfFailed(true);
       setMessage(
-        "PDF export failed. Your questions are still available below. Select Retry PDF to try again.",
+        `${shownError(error, "PDF export failed.")} Your questions are still available below. Select Retry PDF to try again.`,
       );
     }
   }
@@ -123,8 +128,9 @@ export default function WorksheetPage() {
     show({ step: "questions" });
     let id = "";
     try {
-      id = (await requestWorksheet(request.topic, request.count)) ?? "";
-      if (!id) throw Error();
+      const created = await requestWorksheet(request.topic, request.count);
+      if ("error" in created) throw new ServiceError(created.error);
+      id = created.id;
       const result = await poll(async () => {
         const job = await worksheetStatus(id);
         if (job.result) return job.result;
@@ -133,11 +139,14 @@ export default function WorksheetPage() {
       if (!mounted.current) return;
       setSheet(result);
       setSheetId(id);
-    } catch {
+    } catch (error) {
       if (!mounted.current) return;
       setStage(undefined);
       setMessage(
-        "Could not create the worksheet. Check your topic and try again.",
+        shownError(
+          error,
+          "Could not create the worksheet. Check your topic and try again.",
+        ),
       );
       setBusy(false);
       return;
