@@ -6,6 +6,12 @@ import { checkSession, logout } from "../auth/actions";
 import { activity, chat, phase } from "../../lib/socket/state";
 import { askTutor } from "../../lib/socket/browser";
 import { dictate, record, playback } from "../../lib/socket/audio";
+import {
+  microphoneProblem,
+  NO_SPEECH_TRANSCRIPT,
+  synthesisProblem,
+  voiceOutcome,
+} from "../../lib/socket/voice";
 import { RecordingTimer, VoicePrivacy } from "../../components/VoiceNotes";
 import {
   FollowUps,
@@ -18,6 +24,13 @@ import {
   TutorLog,
   useSlowResponse,
 } from "../../components/TutorLog";
+
+function canSpeak() {
+  return (
+    typeof window.speechSynthesis?.speak === "function" &&
+    typeof window.SpeechSynthesisUtterance === "function"
+  );
+}
 
 export default function Tutor() {
   const [email, setEmail] = useState<string | null>();
@@ -94,8 +107,9 @@ export default function Tutor() {
     setRetrySpeech("");
     function fail() {
       stopAudio();
-      setNotice("Could not read the reply aloud. The text is still available.");
-      setRetrySpeech(text);
+      const problem = synthesisProblem(canSpeak());
+      setNotice(problem.notice);
+      if (problem.retry) setRetrySpeech(text);
     }
     try {
       const item = new SpeechSynthesisUtterance(text);
@@ -228,25 +242,30 @@ export default function Tutor() {
               }
             }
             break;
-          case "done":
-            if (audio && !hasTranscript) {
-              setNotice(
-                "No speech detected. Record again or type your question.",
-              );
-              dispatch({ type: "transcript", id, text: "No speech detected" });
-              if (!answer)
-                answer = "Try recording again closer to the microphone.";
-              if (!index)
-                dispatch({ type: "chunk", id, index: index++, text: answer });
-            } else if (!hasAudio && !muted.current) {
-              if (voice && answer.trim()) speak(answer);
-              else if (audio) {
-                setNotice(
-                  (old) => old || "No voice reply received. Try again.",
-                );
-                if (answer.trim()) setRetrySpeech(answer);
-                else setRetryAudio(audio);
-              }
+          case "done": {
+            const outcome = voiceOutcome({
+              recorded: !!audio,
+              transcript: hasTranscript,
+              played: hasAudio,
+              muted: muted.current,
+              readAloud: voice,
+              synthesis: canSpeak(),
+              answer,
+            });
+            if (outcome.type === "no-speech") {
+              // Nothing to retry: the same audio would be silent again.
+              stopAudio();
+              setNotice(outcome.message);
+              focusAfterRender("record");
+              dispatch({ type: "transcript", id, text: NO_SPEECH_TRANSCRIPT });
+              dispatch({ type: "failed", id, message: outcome.message });
+              break;
+            }
+            if (outcome.type === "speak") speak(answer);
+            if (outcome.type === "no-audio") {
+              setNotice((old) => old || outcome.message);
+              if (outcome.retry === "speech") setRetrySpeech(answer);
+              if (outcome.retry === "upload") setRetryAudio(audio!);
             }
             if (!answer)
               dispatch({
@@ -257,10 +276,11 @@ export default function Tutor() {
               });
             dispatch({ type: "complete", id });
             break;
+          }
           case "failed":
             failed(
               audio
-                ? "Voice provider failed. Record again or type your question."
+                ? "Voice provider failed. Retry the upload, record again or type your question."
                 : "The tutor could not finish this answer. Try again.",
             );
         }
@@ -314,11 +334,9 @@ export default function Tutor() {
       setRecording(true);
       setNotice("Recording started. Send or discard the recording when ready.");
     } catch (error) {
-      setNotice(
-        error instanceof DOMException && error.name === "NotAllowedError"
-          ? "Microphone unavailable. Permission denied. Allow microphone access in browser settings or type your question."
-          : "Microphone unavailable. Allow access or type your question.",
-      );
+      setNotice(microphoneProblem(error));
+      // Record voice was disabled while asking, which drops its focus.
+      focusAfterRender("record");
     } finally {
       setBusy(false);
     }

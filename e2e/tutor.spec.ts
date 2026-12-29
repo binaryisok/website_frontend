@@ -82,7 +82,13 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
   await page.getByText("Dictate", { exact: true }).click();
   await expect(page.getByLabel("Your question")).toHaveValue("Explain gravity");
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByText("Retry read aloud").click();
+  await expect(page.getByRole("status")).toContainText(
+    "Could not read the reply aloud",
+  );
+  await page.getByRole("button", { name: "Retry read aloud" }).click();
+  await expect(page.getByRole("status")).not.toContainText(
+    "Could not read the reply aloud",
+  );
   await page.getByText("Pause audio").click();
   await expect(page.locator("body")).toHaveAttribute("data-paused", "yes");
   await page.getByText("Resume audio").click();
@@ -128,24 +134,90 @@ test("send microphone PCM and receive transcript and reply", async ({
   ]);
 });
 
-test("denied microphone leaves text chat usable", async ({ page }) => {
+for (const [error, message] of [
+  ["NotAllowedError", "Microphone permission denied"],
+  ["NotFoundError", "No microphone found"],
+]) {
+  test(
+    "microphone " + error + " explains the fix and recovers",
+    async ({ page }) => {
+      await microphone(page);
+      // Fails until the test grants access, like a browser permission prompt.
+      await page.addInitScript((name) => {
+        const devices = navigator.mediaDevices;
+        const allow = devices.getUserMedia.bind(devices);
+        devices.getUserMedia = async (constraints) => {
+          if (document.body.dataset.allowed !== "yes")
+            throw new DOMException("Denied", name);
+          return allow(constraints);
+        };
+      }, error);
+      await signup(page);
+      const record = page.getByText("Record voice", { exact: true });
+      await record.click();
+      await expect(page.getByRole("status")).toContainText(message);
+      await expect(page.getByRole("status")).toContainText(
+        "Record voice again",
+      );
+      await expect(record).toBeEnabled();
+      await expect(record).toBeFocused();
+      await page.getByLabel("Your question").fill("Explain acceleration");
+      await page.getByRole("button", { name: "Send" }).click();
+      await expect(page.getByRole("log")).toContainText("Second step.");
+      await page.evaluate(() => (document.body.dataset.allowed = "yes"));
+      await record.click();
+      await expect(page.getByRole("status")).toContainText("Recording started");
+      await page.waitForTimeout(1100);
+      await page.getByRole("button", { name: "Send recording" }).click();
+      await expect(page.getByRole("log")).toContainText("Voice answer");
+    },
+  );
+}
+
+test("missing reply audio without browser speech keeps the text and no dead retry", async ({
+  page,
+}) => {
+  await microphone(page);
   await page.addInitScript(() =>
-    Object.defineProperty(navigator, "mediaDevices", {
-      value: {
-        getUserMedia: async () => {
-          throw new DOMException("Denied", "NotAllowedError");
-        },
-      },
-    }),
+    Object.defineProperty(window, "speechSynthesis", { value: undefined }),
   );
   await signup(page);
+  await page.route("**/tutor/stream", async (route) => {
+    const turn = route.request().postDataJSON().turn;
+    const events = [
+      { type: "transcript", data: "Voice received" },
+      { type: "delta", data: "Text only answer" },
+      { type: "done" },
+    ];
+    await route.fulfill({
+      body: events
+        .map(
+          (event, i) =>
+            JSON.stringify({
+              ...event,
+              event_id: i + 1,
+              client_message_id: turn.client_message_id,
+            }) + "\n",
+        )
+        .join(""),
+    });
+  });
   await page.getByText("Record voice", { exact: true }).click();
+  await page.waitForTimeout(1100);
+  await page.getByRole("button", { name: "Send recording" }).click();
+  await expect(page.getByRole("log")).toContainText("Text only answer");
   await expect(page.getByRole("status")).toContainText(
-    "Microphone unavailable",
+    "The reply text is shown above",
   );
-  await page.getByLabel("Your question").fill("Explain acceleration");
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("log")).toContainText("Second step.");
+  await expect(
+    page.getByRole("button", { name: "Retry read aloud" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Retry upload")).toHaveCount(0);
+  await page.getByLabel("Read aloud").click();
+  await expect(page.getByLabel("Read aloud")).not.toBeChecked();
+  await expect(page.getByRole("status")).toContainText(
+    "Speech playback unavailable",
+  );
 });
 
 test("resume a truncated stream from the last displayed event", async ({
@@ -215,7 +287,14 @@ for (const [result, message] of [
       expect(turn.audio.length).toBeGreaterThan(0);
       uploads.push(turn.audio);
       await wait;
-      if (uploads.length > 1) return route.continue();
+      if (uploads.length > 1) {
+        // The first reply was simulated, so the gateway has never seen that
+        // conversation. The page keeps it after an empty transcript.
+        const body = route.request().postDataJSON();
+        if (result === "empty")
+          body.conversation = { id: randomUUID(), cursor: 0 };
+        return route.continue({ postData: JSON.stringify(body) });
+      }
       if (result === "rejected") return route.fulfill({ status: 413 });
       const events =
         result === "empty"
@@ -247,9 +326,29 @@ for (const [result, message] of [
     }
     await expect(page.getByRole("status")).toContainText(message);
     if (result === "empty") {
-      await expect(page.getByRole("log")).toContainText("No speech detected");
+      const answer = page.locator(".answer").last();
+      await expect(page.locator(".question").last()).toHaveText(
+        "No speech detected",
+      );
+      await expect(answer).toHaveAttribute("data-state", "error");
+      await expect(answer).toContainText("Not finished");
+      await expect(answer).toContainText("Record again closer");
       await expect(page.getByText("Retry upload")).toHaveCount(0);
+      await expect(page.getByText("Create worksheet")).toHaveCount(0);
+      const record = page.getByText("Record voice", { exact: true });
+      await expect(record).toBeFocused();
+      await record.click();
+      await page.waitForTimeout(1100);
+      await page.getByRole("button", { name: "Send recording" }).click();
+      await expect(page.getByRole("log")).toContainText("Voice answer");
+      expect(uploads.length).toBe(2);
     } else {
+      await expect(page.locator(".answer").last()).toHaveAttribute(
+        "data-state",
+        "error",
+      );
+      await expect(page.getByRole("status")).toContainText("Retry the upload");
+      await expect(page.getByText("Discard recording")).toBeVisible();
       await page.getByText("Retry upload").click();
       await expect(page.getByRole("log")).toContainText("Voice answer");
       expect(uploads.length === 2 && uploads[0] === uploads[1]).toBe(true);

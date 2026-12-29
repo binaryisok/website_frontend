@@ -33,8 +33,8 @@ export function askTutor(
         if (turn.type === "voice" && !response.ok)
           return failed(
             response.status >= 500
-              ? "Voice provider unavailable. Try again later."
-              : "Recording upload rejected. Record again or type your question.",
+              ? "Voice provider unavailable. Retry the upload later or type your question."
+              : "Recording upload rejected. Retry the upload, record again or type your question.",
           );
         if (!response.ok || !response.body)
           return failed("Tutor unavailable. Please try again.");
