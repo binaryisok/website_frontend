@@ -1,0 +1,102 @@
+import { test, expect, type Locator, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { signup } from "./account";
+
+// Screenshot baselines for every Stitch screen the web applies in full, at
+// the phone width of the Stitch export and at the 1280 px desktop width where
+// the Learn Contents sidebar appears.
+const widths = {
+  mobile: { width: 390, height: 884 },
+  desktop: { width: 1280, height: 800 },
+};
+
+// Each setup opens the screen with stable data and returns the parts that
+// change between runs, which the comparison masks.
+type Setup = (page: Page) => Promise<Locator[]>;
+const seeded = (page: Page) =>
+  page.addInitScript(() =>
+    localStorage.setItem("jee.practice.v1.physics", "[1,0]"),
+  );
+const screens: Record<string, Setup> = {
+  "/library": async (page) => {
+    await seeded(page);
+    await page.goto("/library");
+    await expect(page.getByText("2 questions · 1 solved")).toBeVisible();
+    return [];
+  },
+  "/learn": async (page) => {
+    await page.goto("/learn");
+    await expect(
+      page.getByRole("heading", { name: "1. First derivative test", level: 2 }),
+    ).toBeVisible();
+    await expect(page.locator("main math").first()).toBeAttached();
+    return [];
+  },
+  "/assessment": async (page) => {
+    await seeded(page);
+    await page.goto("/assessment");
+    await expect(
+      page.getByText("Chapter test: Motion & energy · 1/2"),
+    ).toBeVisible();
+    return [];
+  },
+  "/settings": async (page) => {
+    const email = await signup(page);
+    await page.goto("/settings");
+    await expect(
+      page.getByRole("heading", { name: "Account", level: 1 }),
+    ).toBeVisible();
+    // The account email is random, so its text and initials are masked.
+    return [
+      page.getByText(email),
+      page.locator('section[aria-labelledby="profile-email"] > span'),
+    ];
+  },
+  "/review": async (page) => {
+    await seeded(page);
+    await page.goto("/review");
+    await expect(
+      page.getByRole("heading", { name: "1 question due · ~1 min" }),
+    ).toBeVisible();
+    return [];
+  },
+};
+
+test("covers every screen applied.md marks as applied on the web", () => {
+  const applied = readFileSync("design-system/applied.md", "utf8")
+    .split("\n")
+    .filter((line) => /^\| \d+ /.test(line))
+    .map((line) => line.split("|").map((cell) => cell.trim()))
+    .filter((cells) => cells[6] === "Applied")
+    .map((cells) => cells[5].match(/^`(\/[^`]*)`/)?.[1]);
+  expect(applied).toHaveLength(5);
+  expect(applied.sort()).toEqual(Object.keys(screens).sort());
+});
+
+for (const [size, viewport] of Object.entries(widths)) {
+  test.describe(size, () => {
+    test.use({ viewport });
+    for (const [route, setup] of Object.entries(screens)) {
+      test("Stitch " + size + " layout " + route, async ({ page }) => {
+        const mask = await setup(page);
+        await page.mouse.move(0, 0);
+        await page.evaluate(() => document.fonts.ready);
+        // A full-page capture paints fixed bars (study nav, lesson actions)
+        // where they sit in the first viewport, over the middle of a long
+        // page. Growing the viewport to the page height keeps them at the
+        // bottom, as a student sees them after scrolling to the end.
+        const height = await page.evaluate(
+          () => document.documentElement.scrollHeight,
+        );
+        await page.setViewportSize({
+          width: viewport.width,
+          height: Math.max(viewport.height, height),
+        });
+        await expect(page).toHaveScreenshot(
+          route.slice(1) + "-" + size + ".png",
+          { fullPage: true, mask, maxDiffPixelRatio: 0.002 },
+        );
+      });
+    }
+  });
+}

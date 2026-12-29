@@ -34,6 +34,8 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 
 Web applies 5 screens and covers 4 more in part. Android covers 4 screens in part and has nothing for the other 9.
 
+`e2e/applied.spec.ts` compares each of the 5 applied web screens with a committed full-page screenshot at 390 × 884 (mobile) and 1280 × 800 (desktop), and fails if the Applied rows in this summary and the routes it captures differ.
+
 ## Shared shell and components
 
 These gaps affect every screen, so the per-screen sections do not repeat them.
@@ -148,7 +150,7 @@ Gaps:
 
 ## 9. Library (`09-library-collections`, J4-07)
 
-**Web: Applied.** Route `/library`, file `components/Library.tsx`, with `lib/library.ts`. Tests: `tests/library.test.ts` and `e2e/library.spec.ts`, which check that cards, the selected tab and the focused search field resolve to token variables. The search field has a leading search icon and a primary border while focused, as in the design.
+**Web: Applied.** Route `/library`, file `components/Library.tsx`, with `lib/library.ts`. Tests: `tests/library.test.ts`, `e2e/library.spec.ts`, which check that cards, the selected tab and the focused search field resolve to token variables, and `e2e/applied.spec.ts`. The search field has a leading search icon and a primary border while focused, as in the design.
 
 Gaps:
 
@@ -160,7 +162,7 @@ Gaps:
 
 ## 10. Lesson reader (`10-learn-lesson-reader`, J3-04)
 
-**Web: Applied.** Route `/learn`, file `components/Learn.tsx`, with `lib/lessons.ts`. Tests: `tests/learn.test.ts` and `e2e/learn.spec.ts`. It shows one bundled lesson (Maxima and Minima) with sections, typeset math, a theorem card, worked examples with their exam label and a bordered hint row, an inline concept check, a progress bar, Previous and Next, and Ask tutor. From 1280 px wide a Contents sidebar (`layout.sidebar-width`, 280 px) sits beside the 720 px reader, marks the current section and opens any section.
+**Web: Applied.** Route `/learn`, file `components/Learn.tsx`, with `lib/lessons.ts`. Tests: `tests/learn.test.ts`, `e2e/learn.spec.ts` and `e2e/applied.spec.ts`. It shows one bundled lesson (Maxima and Minima) with sections, typeset math, a theorem card, worked examples with their exam label and a bordered hint row, an inline concept check, a progress bar, Previous and Next, and Ask tutor. From 1280 px wide a Contents sidebar (`layout.sidebar-width`, 280 px) sits beside the 720 px reader, marks the current section and opens any section.
 
 Gaps:
 
@@ -172,7 +174,7 @@ Gaps:
 
 ## 11. Tests hub (`11-assessment-tests-hub`, J5-01)
 
-**Web: Applied.** Route `/assessment`, file `components/Assessment.tsx`, with `lib/assessment.ts`. Tests: `tests/assessment.test.ts` and `e2e/assessment.spec.ts`. Tabs are Recommended, Mocks, Chapter tests, Custom and History.
+**Web: Applied.** Route `/assessment`, file `components/Assessment.tsx`, with `lib/assessment.ts`. Tests: `tests/assessment.test.ts`, `e2e/assessment.spec.ts` and `e2e/applied.spec.ts`. Tabs are Recommended, Mocks, Chapter tests, Custom and History.
 
 Gaps:
 
@@ -184,7 +186,7 @@ Gaps:
 
 ## 12. Account (`12-account`, J8-02)
 
-**Web: Applied.** Route `/settings`, file `components/Account.tsx`, with `lib/account.ts` and `app/settings/export/route.ts`. The sticky app bar, truncated profile line, grouped danger zone and the confirmation as a phone bottom sheet with a Close button follow the reference. Tests: `tests/account.test.ts`, `e2e/account.spec.ts` and `e2e/privacy.spec.ts`.
+**Web: Applied.** Route `/settings`, file `components/Account.tsx`, with `lib/account.ts` and `app/settings/export/route.ts`. The sticky app bar, truncated profile line, grouped danger zone and the confirmation as a phone bottom sheet with a Close button follow the reference. Tests: `tests/account.test.ts`, `e2e/account.spec.ts`, `e2e/privacy.spec.ts` and `e2e/applied.spec.ts`.
 
 Gaps:
 
@@ -196,7 +198,7 @@ Gaps:
 
 ## 13. Review home (`13-flashcards-review-home`, J7-01)
 
-**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts` and `e2e/review.spec.ts`. It shows the due card with count and minutes, Start review, Latest accuracy and the Decks list.
+**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts`, `e2e/review.spec.ts` and `e2e/applied.spec.ts`. It shows the due card with count and minutes, Start review, Latest accuracy and the Decks list.
 
 Gaps:
 
