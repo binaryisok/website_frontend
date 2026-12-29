@@ -3,8 +3,21 @@ import Link from "next/link";
 import { useState } from "react";
 import { sets } from "../lib/questions";
 import { score } from "../lib/practice";
-export default function Practice({ subject }: { subject: string }) {
-  const { name, questions } = sets[subject];
+import { misses, saveResult } from "../lib/history";
+export default function Practice({
+  subject,
+  previous,
+  onReturn,
+}: {
+  subject: string;
+  previous?: number[];
+  onReturn?: () => void;
+}) {
+  const [saved, setSaved] = useState(false);
+  const { name, questions: all } = sets[subject];
+  const questions = previous
+    ? misses(subject, previous).map((i) => all[i])
+    : all;
   const [answers, setAnswers] = useState<number[]>([]);
   const [choice, choose] = useState<number>();
   const [checked, check] = useState(false);
@@ -15,7 +28,10 @@ export default function Practice({ subject }: { subject: string }) {
       check(true);
       return;
     }
-    setAnswers([...answers, choice]);
+    const next = [...answers, choice];
+    if (next.length === questions.length)
+      setSaved(saveResult(subject, next, previous));
+    setAnswers(next);
     choose(undefined);
     check(false);
   }
@@ -74,7 +90,21 @@ export default function Practice({ subject }: { subject: string }) {
           <h2 role="status">
             Score {score(questions, answers)} / {questions.length}
           </h2>
-          <button onClick={() => setAnswers([])}>Try again</button>
+          <p className="my-4">
+            {saved
+              ? "Saved in this browser."
+              : "Result not saved. Storage is unavailable or your previous result changed."}
+          </p>
+          {onReturn ? (
+            <button onClick={onReturn}>Back to review</button>
+          ) : (
+            <>
+              <button onClick={() => setAnswers([])}>Try again</button>
+              <Link className="ml-4 underline" href="/review">
+                My review
+              </Link>
+            </>
+          )}
         </section>
       )}
     </main>
