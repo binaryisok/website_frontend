@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chat, statusPrefix, type Turn } from "../lib/socket/state";
-import { forget, recall, remember } from "../lib/socket/memory";
+import { forget, recall, remember, restoredError } from "../lib/socket/memory";
 
 const done: Turn = {
   id: 1,
@@ -83,4 +83,51 @@ test("F7: the recording bar has no browser progress styling", () => {
   const notes = readFileSync("components/VoiceNotes.tsx", "utf8");
   assert.doesNotMatch(notes, /<progress/);
   assert.doesNotMatch(notes, /#[0-9a-f]{3,8}\b|rgb\(|-\[#/i);
+});
+
+test("F16: a restored failed voice turn drops the upload advice", () => {
+  const failed: Turn = {
+    id: 3,
+    question: "Voice question",
+    answer: "",
+    next: 0,
+    status: "failed",
+    error:
+      "Voice provider failed. Retry the upload, record again or type your question.",
+  };
+  remember("a@example.org", [done, failed], { id: "c1", cursor: 2 });
+  const kept = recall("a@example.org")!;
+  assert.equal(kept.turns[0], done);
+  assert.equal(
+    kept.turns[1].error,
+    "Voice provider failed. Record again or type your question.",
+  );
+  assert.equal(kept.turns[1].status, "failed");
+  forget();
+  for (const [shown, restored] of [
+    [
+      "Voice provider unavailable. Retry the upload later or type your question.",
+      "Voice provider unavailable. Try again later or type your question.",
+    ],
+    [
+      "Recording upload rejected. Retry the upload, record again or type your question.",
+      "Recording upload rejected. Record again or type your question.",
+    ],
+    [
+      "No voice reply received. Retry the upload or record again.",
+      "No voice reply received. Record again.",
+    ],
+    [
+      "The tutor could not finish this answer. Try again.",
+      "The tutor could not finish this answer. Try again.",
+    ],
+  ])
+    assert.equal(restoredError(shown), restored);
+});
+
+test("F15: the account toggle uses the link button style", () => {
+  const auth = readFileSync("app/auth/Auth.tsx", "utf8");
+  assert.match(auth, /className="link"[\s\S]*Use existing account/);
+  const css = readFileSync("app/globals.css", "utf8");
+  assert.match(css, /button\.link:enabled:hover/);
 });

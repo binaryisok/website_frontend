@@ -179,7 +179,7 @@ export default function Auth({
         <button
           disabled={pending}
           type="button"
-          className="border-0 p-0 underline"
+          className="link"
           onClick={() => {
             toggle(!register);
             setErrors({});

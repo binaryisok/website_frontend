@@ -85,6 +85,11 @@
   label.panel:has(:checked) {
     border-color: var(--color-primary);
   }
+  /* A button that reads as a text link, like "← Study desk". */
+  button.link,
+  button.link:enabled:hover {
+    @apply min-h-6 rounded-none border-0 bg-transparent p-0 text-base font-normal text-primary underline underline-offset-4;
+  }
   input.panel {
     background: var(--color-bg);
     @apply p-3;

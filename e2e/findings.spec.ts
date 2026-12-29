@@ -376,3 +376,62 @@ test("F13, F14: a failed voice turn is laid out cleanly", async ({ page }) => {
   }, message);
   expect(shown).toBe(1);
 });
+
+// F15: the Create an account toggle reads as a text link, like Study desk.
+test("F15: the account toggle on /auth reads as a text link", async ({
+  page,
+}) => {
+  await page.goto("/auth");
+  const look = (node: Element) => {
+    const s = getComputedStyle(node);
+    return {
+      background: s.backgroundColor,
+      color: s.color,
+      line: s.textDecorationLine,
+      border: s.borderTopWidth,
+      fontSize: s.fontSize,
+    };
+  };
+  const desk = await page
+    .getByRole("link", { name: "← Study desk" })
+    .evaluate(look);
+  for (const name of ["Create an account", "Use existing account"]) {
+    const toggle = page.getByRole("button", { name });
+    for (const hovered of [false, true]) {
+      if (hovered) await toggle.hover();
+      expect(await toggle.evaluate(look)).toEqual({
+        ...desk,
+        background: "rgba(0, 0, 0, 0)",
+        border: "0px",
+      });
+    }
+    expect(desk.color).toBe(await token(page, "primary"));
+    const box = await toggle.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+    expect(box!.height).toBeLessThan(44);
+    await toggle.click();
+  }
+});
+
+// F16: a failed voice turn restored after another page drops the upload
+// advice, because the recording is not kept and Retry upload is gone.
+test("F16: a restored failed voice turn offers only working actions", async ({
+  page,
+}) => {
+  await failVoiceTurn(page);
+  const answer = page.locator(".answer");
+  await expect(answer).toContainText("Retry the upload");
+  await expect(page.getByText("Retry upload")).toBeVisible();
+  await page.getByRole("link", { name: "Create worksheet" }).click();
+  await expect(page.getByLabel("Topic")).toBeVisible();
+  await page.getByRole("link", { name: "Back to tutor" }).click();
+  await expect(answer).toHaveAttribute("data-state", "error");
+  await expect(answer).toContainText(
+    "Voice provider failed. Record again or type your question.",
+  );
+  await expect(answer).not.toContainText("Retry the upload");
+  await expect(page.getByText("Retry upload")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Record voice", exact: true }),
+  ).toBeVisible();
+});

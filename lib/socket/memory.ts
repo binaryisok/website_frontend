@@ -18,16 +18,43 @@ export function remember(
     : null;
 }
 
+// Upload advice in failed voice turns, and the advice that still applies once
+// the recording is gone. Only the turns are kept, not the recording, so a
+// restored turn has no Retry upload button.
+const uploadAdvice: [string, string][] = [
+  [
+    "Retry the upload, record again or type your question.",
+    "Record again or type your question.",
+  ],
+  [
+    "Retry the upload later or type your question.",
+    "Try again later or type your question.",
+  ],
+  ["Retry the upload or record again.", "Record again."],
+];
+
+export function restoredError(message: string) {
+  return uploadAdvice.reduce(
+    (text, [advice, kept]) => text.replace(advice, kept),
+    message,
+  );
+}
+
 // The saved conversation for `email`. An answer that was still being written
 // when the tutor closed was cancelled with it, so it comes back as stopped
 // and the next question starts a new backend conversation.
 export function recall(email: string): Omit<Saved, "email"> | null {
   if (!saved || saved.email !== email) return null;
-  const last = saved.turns.at(-1)!;
+  const turns = saved.turns.map((turn) =>
+    turn.status === "failed" && turn.error
+      ? { ...turn, error: restoredError(turn.error) }
+      : turn,
+  );
+  const last = turns.at(-1)!;
   if (last.status !== "writing")
-    return { turns: saved.turns, conversation: { ...saved.conversation } };
+    return { turns, conversation: { ...saved.conversation } };
   return {
-    turns: [...saved.turns.slice(0, -1), { ...last, status: "stopped" }],
+    turns: [...turns.slice(0, -1), { ...last, status: "stopped" }],
     conversation: { id: "", cursor: 0 },
   };
 }
