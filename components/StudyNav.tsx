@@ -10,13 +10,26 @@ const tabs = [
   ["Practice", "/pyq", "M3 5h14M3 10h10M3 15h5m3 6 1-4 7-7 3 3-7 7z"],
   ["Review", "/review", "M11 3h10v15H11zM7 6l-4 2 4 13 9-1"],
 ];
-export function StudyNav({ active }: { active?: string }) {
+// Screens whose content widens on tablets pass `wide` so the tabs span the
+// same 768 px column from the md breakpoint.
+export function StudyNav({
+  active,
+  wide,
+}: {
+  active?: string;
+  wide?: boolean;
+}) {
   return (
     <nav
       aria-label="Study"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg"
     >
-      <div className="mx-auto flex max-w-xl justify-between px-4 py-2">
+      <div
+        className={
+          "mx-auto flex max-w-xl justify-between px-4 py-2" +
+          (wide ? " md:max-w-3xl" : "")
+        }
+      >
         {tabs.map(([label, href, path]) => (
           <Link
             key={href}

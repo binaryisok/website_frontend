@@ -157,7 +157,7 @@ export default function Account() {
     void accountProfile().then(setProfile);
   }, []);
   return (
-    <main className="account mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-10 pt-2">
+    <main className="account mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-10 pt-2 sm:my-0">
       <header className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-bg px-4 py-3">
         <Link
           href="/"

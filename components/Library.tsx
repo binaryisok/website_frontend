@@ -114,7 +114,7 @@ export default function Library() {
   }
   const shown = results && search(collections(results), query);
   return (
-    <main className="study library mx-auto my-0 max-w-xl space-y-4 pb-24">
+    <main className="study library mx-auto my-0 max-w-xl space-y-4 pb-24 md:max-w-3xl">
       <header className="space-y-2">
         <div className="flex items-center justify-between">
           <h1 className="m-0 text-title-lg text-text">Library</h1>
@@ -198,7 +198,10 @@ export default function Library() {
               </p>
             )}
             {!shown ? (
-              <div aria-busy="true" className="grid grid-cols-2 gap-3">
+              <div
+                aria-busy="true"
+                className="grid grid-cols-2 gap-3 md:grid-cols-3"
+              >
                 {[0, 1, 2, 3].map((i) => (
                   <div key={i} className="panel h-40 bg-surface-2" />
                 ))}
@@ -208,7 +211,7 @@ export default function Library() {
                 No collections match “{query}”.
               </p>
             ) : (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 {shown.map((item) => (
                   <Card key={item.id} item={item} />
                 ))}
@@ -217,7 +220,7 @@ export default function Library() {
           </>
         )}
       </section>
-      <StudyNav active="Practice" />
+      <StudyNav active="Practice" wide />
     </main>
   );
 }

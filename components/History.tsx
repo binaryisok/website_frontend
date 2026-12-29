@@ -110,7 +110,7 @@ export default function History() {
   const list = decks(results ?? {});
   const total = summary(list);
   return (
-    <main className="study review mx-auto my-0 max-w-xl space-y-4 pb-24">
+    <main className="study review mx-auto my-0 max-w-xl space-y-4 pb-24 md:max-w-3xl">
       <header className="sticky top-0 z-10 -mx-4 bg-bg px-4 py-3">
         <h1 className="m-0 text-title-lg text-text">Review</h1>
       </header>
@@ -196,7 +196,7 @@ export default function History() {
           <h2 id="review-decks" className="m-0 px-1 text-title text-text">
             Decks
           </h2>
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
             {list.map((deck) => (
               <DeckRow
                 key={deck.id}
@@ -216,7 +216,7 @@ export default function History() {
           Clear results
         </button>
       )}
-      <StudyNav active="Review" />
+      <StudyNav active="Review" wide />
     </main>
   );
 }

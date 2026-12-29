@@ -249,7 +249,8 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={value}
-          className="h-1 bg-surface-3"
+          // Full bleed on phones; aligned with the reader column from 768 px.
+          className="h-1 bg-surface-3 md:mx-4 xl:mx-0"
         >
           <div className="h-full bg-primary" style={{ width: value + "%" }} />
         </div>
@@ -282,7 +283,7 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
       <footer className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg">
         <nav
           aria-label="Lesson sections"
-          className="mx-auto grid max-w-[720px] grid-cols-2 gap-3 p-4 xl:max-w-[1032px] xl:grid-cols-[280px_344px_344px] xl:gap-x-8"
+          className="mx-auto grid max-w-[720px] grid-cols-2 gap-3 p-4 md:max-w-[752px] xl:max-w-[1032px] xl:grid-cols-[280px_344px_344px] xl:gap-x-8"
         >
           <button
             type="button"

@@ -177,7 +177,7 @@
     @apply bg-error-container no-underline;
   }
   .review .deck {
-    @apply flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-border-strong bg-surface p-4 text-left font-normal text-text no-underline;
+    @apply flex h-full min-h-11 w-full items-center justify-between gap-3 rounded-md border border-border-strong bg-surface p-4 text-left font-normal text-text no-underline;
   }
   .review .deck:hover {
     @apply bg-surface-2 no-underline;

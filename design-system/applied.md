@@ -34,7 +34,9 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 
 Web applies 5 screens and covers 4 more in part. Android covers 4 screens in part and has nothing for the other 9.
 
-`e2e/applied.spec.ts` compares each of the 5 applied web screens with a committed full-page screenshot at 390 × 884 (mobile) and 1280 × 800 (desktop), and fails if the Applied rows in this summary and the routes it captures differ.
+`e2e/applied.spec.ts` compares each of the 5 applied web screens with a committed full-page screenshot at 390 × 884 (mobile), 768 × 1024 (tablet), 1024 × 768 (tablet landscape) and 1280 × 800 (desktop), checks that none scrolls sideways, and fails if the Applied rows in this summary and the routes it captures differ.
+
+**Tablet layout.** From Tailwind's `md` breakpoint (768 px), Library, Tests and Review widen their column from 576 px to 768 px and the study bar tabs follow it (`StudyNav` `wide`). Library shows three collection cards per row, Tests shows mock and chapter test cards two per row, and Review shows decks two per row. The Learn progress bar and Previous and Next buttons line up with the 720 px reader instead of overhanging it by 16 px or sitting 16 px inside it. Account drops the base `main` margin from 640 px, so its sticky app bar starts at the top as on phones. The study bar stays a bottom bar at every width; the medium-width rail and the 280 px expanded sidebar in `design-system.md` are not built, because they would change every study page, not just these five.
 
 ## Shared shell and components
 

@@ -115,7 +115,7 @@ export default function Assessment() {
   const pick = results && recommend(results);
   const done = results && attempts(results);
   return (
-    <main className="study tests mx-auto my-0 max-w-xl space-y-4 pb-24">
+    <main className="study tests mx-auto my-0 max-w-xl space-y-4 pb-24 md:max-w-3xl">
       <header className="space-y-2">
         <h1 className="m-0 pt-3 text-title-lg text-text">Tests</h1>
         <div
@@ -155,7 +155,12 @@ export default function Assessment() {
         role="tabpanel"
         id={"panel-" + slug(tab)}
         aria-labelledby={"tab-" + slug(tab)}
-        className="space-y-4"
+        // From 768 px, mock and chapter test cards sit two to a row.
+        className={
+          tab === "Mocks" || tab === "Chapter tests"
+            ? "grid gap-4 md:grid-cols-2"
+            : "space-y-4"
+        }
       >
         {error && (tab === "Recommended" || tab === "History") && (
           <p role="alert" className="text-body-sm">
@@ -210,7 +215,7 @@ export default function Assessment() {
           </>
         )}
       </section>
-      <StudyNav active="Practice" />
+      <StudyNav active="Practice" wide />
     </main>
   );
 }

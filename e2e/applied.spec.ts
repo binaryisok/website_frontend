@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 import { signup } from "./account";
 
 // Screenshot baselines for every Stitch screen the web applies in full, at
-// the phone width of the Stitch export and at the 1280 px desktop width where
-// the Learn Contents sidebar appears.
+// the phone width of the Stitch export, at portrait (768 px) and landscape
+// (1024 px) tablet widths, and at the 1280 px desktop width where the Learn
+// Contents sidebar appears.
 const widths = {
   mobile: { width: 390, height: 884 },
+  tablet: { width: 768, height: 1024 },
+  "tablet-landscape": { width: 1024, height: 768 },
   desktop: { width: 1280, height: 800 },
 };
 
@@ -85,6 +88,10 @@ for (const [size, viewport] of Object.entries(widths)) {
         // where they sit in the first viewport, over the middle of a long
         // page. Growing the viewport to the page height keeps them at the
         // bottom, as a student sees them after scrolling to the end.
+        // No screen may scroll sideways at any of the widths.
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(viewport.width);
         const height = await page.evaluate(
           () => document.documentElement.scrollHeight,
         );
