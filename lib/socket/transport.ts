@@ -14,7 +14,15 @@ export function connect(
     socket: WebSocket,
     timer: ReturnType<typeof setTimeout>;
   function start() {
-    const active = (socket = open(url));
+    let active: WebSocket;
+    try {
+      active = socket = open(url);
+    } catch {
+      queueMicrotask(() => {
+        if (!stopped) onStatus("closed");
+      });
+      return;
+    }
     active.onopen = () => {
       if (!stopped) onStatus("online");
     };
@@ -48,7 +56,7 @@ export function connect(
     close() {
       stopped = true;
       clearTimeout(timer);
-      socket.close();
+      socket?.close();
     },
   };
 }
@@ -69,6 +77,7 @@ export function streamTurn(
   receive: (frame: Output) => void,
   failed: (message: string) => void,
   open?: (url: string) => WebSocket,
+  progress: (message: string) => void = () => {},
 ) {
   let ready = false,
     ended = false,
@@ -79,7 +88,7 @@ export function streamTurn(
     ended = true;
     clearTimeout(timeout);
     clearTimeout(retry);
-    socket.close();
+    socket?.close();
   }
   function fail(message: string) {
     if (ended) return;
@@ -97,7 +106,10 @@ export function streamTurn(
     socket.send(JSON.stringify(frame));
   }
   function submit() {
-    if (ready && !ended) send(turn);
+    if (ready && !ended) {
+      progress("Waiting for the tutor…");
+      send(turn);
+    }
   }
   function handle({ data }: MessageEvent) {
     try {
@@ -109,6 +121,8 @@ export function streamTurn(
       }
       if (frame.type === "error") {
         if (frame.code === "BUSY" && attempts++ < 24) {
+          progress("Tutor busy. Retrying…");
+          clearTimeout(retry);
           retry = setTimeout(submit, 2000);
           return;
         }
@@ -135,6 +149,7 @@ export function streamTurn(
         frame.client_message_id !== turn.client_message_id
       )
         throw Error();
+      progress("");
       conversation.cursor = frame.event_id;
       arm();
       if (frame.type === "done" || frame.type === "failed") close();
@@ -149,6 +164,8 @@ export function streamTurn(
     (status) => {
       ready = false;
       clearTimeout(retry);
+      if (status === "retrying")
+        progress("Reconnecting to resume your answer…");
       if (status === "closed") fail("Connection closed. Try again.");
       if (status === "online")
         send({

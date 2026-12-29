@@ -1,6 +1,8 @@
 # JEE study web application
 
-Ship a usable offline-data practice journey first. The backend at cb5e463 has no published contracts. Keep local exercises independent of wire models. Use browser system defaults for color until Stitch supplies tokens. Each numbered milestone below is one independently releasable task in commit order. Commit this plan before M0. Run the entire available suite locally before each commit, push main and verify Actions. Stop after M2 for review.
+## Release status
+
+M0–M2 shipped. Registration includes web age attestation and Stitch tokens are installed. M3 chat now reports reconnect and busy states and restores failed questions. Next steps are voice failure handling, server-only tutor authentication and a Compose journey. The milestone descriptions below record scope.
 
 ## M0 — build and deployment
 

@@ -28,6 +28,7 @@ export default function Tutor() {
   const mounted = useRef(false);
   const muted = useRef(false);
   const [voice, setVoice] = useState(false);
+  const [progress, setProgress] = useState("");
   const [notice, setNotice] = useState("");
   const cancel = useRef(() => {});
   const mic = useRef(() => {});
@@ -66,6 +67,7 @@ export default function Tutor() {
     if (busy || writing || !question || listening || capture.current) return;
     setBusy(true);
     setNotice("");
+    setProgress("Connecting to the tutor…");
     window.speechSynthesis?.cancel();
     player.current?.stop();
     player.current = null;
@@ -103,6 +105,7 @@ export default function Tutor() {
     function failed(message: string) {
       conversation.current = { id: "", cursor: 0 };
       setNotice(message);
+      if (!audio) setDraft((current) => current || question);
       dispatch({ type: "stopped", id });
     }
     cancel.current = streamTurn(
@@ -143,6 +146,8 @@ export default function Tutor() {
         }
       },
       failed,
+      undefined,
+      setProgress,
     );
   }
   function finishRecording(send: boolean) {
@@ -316,6 +321,7 @@ export default function Tutor() {
             className="w-full mb-2 rounded-full bg-surface-2 border border-border-strong p-4 text-body"
             placeholder="Ask anything about JEE…"
             maxLength={1000}
+            disabled={busy}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />
@@ -398,6 +404,7 @@ export default function Tutor() {
           tutor. Dictation may send audio to your browser’s speech service.
           Review the text before sending.
         </details>
+        {writing && progress && <p role="status">{progress}</p>}
         {notice && <p role="status">{notice}</p>}
       </form>
       <StudyNav active="Tutor" />

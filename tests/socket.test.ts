@@ -85,6 +85,7 @@ test("authenticates, resumes at the cursor and ignores duplicate events", async 
   const sent: unknown[] = [],
     received: number[] = [];
   const conversation = { id: randomUUID(), cursor: 0 };
+  const progress: string[] = [];
   const token = randomUUID();
   const turn = {
     type: "text",
@@ -111,6 +112,7 @@ test("authenticates, resumes at the cursor and ignores duplicate events", async 
       sockets.push(socket);
       return socket;
     },
+    (message) => progress.push(message),
   );
   function ready() {
     const active = sockets.at(-1)!;
@@ -139,11 +141,13 @@ test("authenticates, resumes at the cursor and ignores duplicate events", async 
   ready();
   send(1, "delta");
   sockets[0].onclose!({ code: 1006 } as CloseEvent);
+  assert.match(progress.at(-1)!, /Reconnecting/);
   await wait(550);
   ready();
   send(1, "delta");
   send(2, "done");
   stop();
+  assert.equal(progress.at(-1), "");
   assert.deepEqual(sent[2], {
     type: "auth",
     access_token: token,
@@ -249,4 +253,21 @@ test("audio queues adjacent PCM buffers then resynchronizes after underrun", asy
   player.stop();
   assert.deepEqual(starts, [0.01, 0.11, 3.01]);
   assert.equal(close.mock.callCount(), 1);
+});
+
+test("socket construction failure releases the pending turn", async () => {
+  const errors: string[] = [];
+  streamTurn(
+    "invalid",
+    randomUUID(),
+    { id: randomUUID(), cursor: 0 },
+    { type: "text", text: "why", client_message_id: randomUUID() },
+    () => assert.fail(),
+    (message) => errors.push(message),
+    () => {
+      throw Error();
+    },
+  );
+  await Promise.resolve();
+  assert.deepEqual(errors, ["Connection closed. Try again."]);
 });

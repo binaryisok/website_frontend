@@ -16,6 +16,7 @@ test("signup, stream, interrupt, sign out and return", async ({ page }) => {
   await expect(page.getByText(email)).toBeVisible();
   await page.getByRole("button", { name: /ball is thrown/ }).click();
   await expect(page.getByRole("log")).toContainText("At the top");
+  await expect(page.locator(".answer")).toHaveAttribute("aria-busy", "true");
   await expect(page.getByRole("log")).toContainText("Answer: 20 m.");
   await expect(page.getByRole("log").locator("math")).toHaveCount(1);
   expect(
