@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { signup } from "./account";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { microphone, signup } from "./account";
 test("responses isolate scripts and deny embedding", async ({
   page,
   request,
@@ -195,4 +197,81 @@ test("the relay rejects cross-site requests and browser-supplied auth frames", a
       })
     ).status(),
   ).toBe(403);
+});
+
+test("voice turns and playback keep credentials outside page JavaScript", async ({
+  page,
+  context,
+}) => {
+  await microphone(page);
+  const visible: string[] = [];
+  await page.exposeFunction("inspectVoice", (body: string) => {
+    visible.push(body);
+  });
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    const inspect = (
+      window as typeof window & { inspectVoice: (text: string) => void }
+    ).inspectVoice;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      inspect(
+        JSON.stringify([...response.headers]) + (await response.clone().text()),
+      );
+      return response;
+    };
+  });
+  const sockets: string[] = [];
+  page.on("websocket", (socket) => sockets.push(socket.url()));
+  page.on("console", (message) => visible.push(message.text()));
+  page.on("request", (request) =>
+    visible.push(request.url(), request.postData() ?? ""),
+  );
+  await signup(page);
+  await page.getByRole("button", { name: "Record voice" }).click();
+  await page.waitForTimeout(1100);
+  await page.getByRole("button", { name: "Send recording" }).click();
+  await expect(page.getByRole("log")).toContainText("Voice answer");
+  await expect(page.locator("body")).toHaveAttribute("data-played", "24000");
+  visible.push(
+    await page.evaluate(async () =>
+      JSON.stringify([
+        document.cookie,
+        localStorage,
+        sessionStorage,
+        document.documentElement.outerHTML,
+        await window.cookieStore?.getAll(),
+        // String-valued globals, which is where a leaked token would sit.
+        Object.keys(window)
+          .map((key) => (window as unknown as Record<string, unknown>)[key])
+          .filter((value) => typeof value === "string"),
+      ]),
+    ),
+  );
+  expect(visible.some((value) => value.includes('"type":"voice"'))).toBe(true);
+  expect(sockets).toEqual([]);
+  const secrets = (await context.cookies())
+    .filter((c) => ["study-access", "study-refresh"].includes(c.name))
+    .map((c) => c.value);
+  expect(secrets).toHaveLength(2);
+  // Only assert booleans so a failing check cannot print credentials in CI.
+  for (const secret of secrets)
+    expect(visible.some((value) => value.includes(secret))).toBe(false);
+  expect(
+    visible.some((value) => /access_token|refresh_token/.test(value)),
+  ).toBe(false);
+});
+
+test("browser bundles carry no session cookie or token field names", () => {
+  const files = readdirSync(".next/static", {
+    recursive: true,
+    encoding: "utf8",
+  })
+    .filter((name) => name.endsWith(".js"))
+    .map((name) => readFileSync(join(".next/static", name), "utf8"));
+  expect(files.length).toBeGreaterThan(0);
+  const leaked = files.filter((text) =>
+    /study-access|study-refresh|access_token|refresh_token/.test(text),
+  );
+  expect(leaked).toHaveLength(0);
 });

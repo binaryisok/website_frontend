@@ -6,14 +6,14 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { checkSession, logout } from "../auth/actions";
 import { chat } from "../../lib/socket/state";
 import { askTutor } from "../../lib/socket/browser";
+import { dictate, record, playback } from "../../lib/socket/audio";
+import { RecordingTimer, VoicePrivacy } from "../../components/VoiceNotes";
 import {
-  dictate,
-  record,
-  recordingSeconds,
-  playback,
-} from "../../lib/socket/audio";
-import { sets } from "../../lib/questions";
-const examples = Object.values(sets).flatMap((s) => s.questions);
+  FollowUps,
+  PracticePrompts,
+  subjectFor,
+} from "../../components/TutorSuggestions";
+import { useTutorFocus } from "../../components/useTutorFocus";
 
 export default function Tutor() {
   const [email, setEmail] = useState<string | null>();
@@ -42,10 +42,10 @@ export default function Tutor() {
   const mic = useRef(() => {});
   const log = useRef<HTMLDivElement>(null);
   const last = turns.at(-1);
-  const subject = Object.values(sets).find((set) =>
-    set.questions.some((q) => q.prompt === last?.question),
-  );
+  const subject = subjectFor(last?.question);
   const writing = last?.status === "writing";
+  const { focusAfterRender, audioControls, leaveAudioControls, stopProps } =
+    useTutorFocus(writing);
   useEffect(() => {
     mounted.current = true;
     checkSession().then((user) => {
@@ -65,6 +65,7 @@ export default function Tutor() {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns]);
   function stopAudio() {
+    leaveAudioControls();
     muted.current = true;
     utterance.current = null;
     window.speechSynthesis?.cancel();
@@ -130,7 +131,10 @@ export default function Tutor() {
     muted.current = false;
     if (audio || voice) {
       try {
-        player.current = playback(() => setPlaying(false));
+        player.current = playback(() => {
+          leaveAudioControls();
+          setPlaying(false);
+        });
       } catch {
         setNotice("Audio playback unavailable.");
       }
@@ -245,6 +249,7 @@ export default function Tutor() {
     setRetrySpeech("");
     setRetryQuestion("");
     setNotice("");
+    focusAfterRender(send && audio ? "stop-answer" : "record");
     if (send) {
       if (audio) ask("Voice question", audio);
       else setNotice("No audio recorded. Please try again.");
@@ -278,6 +283,7 @@ export default function Tutor() {
       capture.current = finish;
       setElapsed(0);
       setRecording(true);
+      setNotice("Recording started. Send or discard the recording when ready.");
     } catch (error) {
       setNotice(
         error instanceof DOMException && error.name === "NotAllowedError"
@@ -382,51 +388,14 @@ export default function Tutor() {
           </article>
         ))}
       </div>
-      {last?.status === "complete" && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          <Link className="chip" href="/pyq">
-            PYQ practice
-          </Link>
-          {!subject && (
-            <Link className="chip" href="/worksheet">
-              Create worksheet
-            </Link>
-          )}
-          {!subject && (
-            <Link className="chip" href="/evaluate">
-              Evaluate worksheet
-            </Link>
-          )}
-          {subject && (
-            <Link
-              className="chip"
-              href={
-                "/practice/" +
-                Object.keys(sets).find((key) => sets[key] === subject)
-              }
-            >
-              Try {subject.name}
-            </Link>
-          )}
-        </div>
-      )}
-      <details open={!last} className="mb-3 mt-auto">
-        <summary className="chip cursor-pointer">Practice questions</summary>
-        <div className="grid gap-2 my-3 sm:grid-cols-2">
-          {examples.map((q) => (
-            <button
-              key={q.prompt}
-              type="button"
-              className="text-body-sm text-left bg-surface border-border-strong p-3"
-              disabled={busy || writing || listening || recording}
-              onClick={() => ask(q.prompt)}
-            >
-              {q.prompt}
-            </button>
-          ))}
-        </div>
-      </details>
+      {last?.status === "complete" && <FollowUps subject={subject} />}
+      <PracticePrompts
+        open={!last}
+        disabled={busy || writing || listening || recording}
+        ask={ask}
+      />
       <form
+        aria-label="Ask the tutor"
         className="composer text-label-sm"
         onSubmit={(e) => {
           e.preventDefault();
@@ -436,6 +405,7 @@ export default function Tutor() {
         <label>
           <span className="sr-only">Your question</span>
           <input
+            data-focus="question"
             className="w-full mb-2 rounded-full bg-surface-2 border border-border-strong p-4 text-body"
             placeholder="Ask anything about JEE…"
             maxLength={1000}
@@ -446,7 +416,15 @@ export default function Tutor() {
         </label>
         <div className="flex flex-wrap gap-2 items-center">
           {writing ? (
-            <button type="button" onClick={stop}>
+            <button
+              type="button"
+              data-focus="stop-answer"
+              {...stopProps}
+              onClick={() => {
+                focusAfterRender("question");
+                stop();
+              }}
+            >
               Stop answer
             </button>
           ) : (
@@ -462,28 +440,38 @@ export default function Tutor() {
           >
             {listening ? "Cancel dictation" : "Dictate"}
           </button>
-          {recording ? (
-            <>
+          <div role="group" aria-label="Voice recording" className="contents">
+            {/* One button element toggles so keyboard focus stays on it. */}
+            {recording ? (
               <button
                 data-listening="true"
                 type="button"
+                aria-describedby="voice-privacy"
                 onClick={() => finishRecording(true)}
               >
                 Send recording
               </button>
-              <button type="button" onClick={() => finishRecording(false)}>
+            ) : (
+              <button
+                type="button"
+                data-focus="record"
+                aria-describedby="voice-privacy"
+                disabled={busy || writing || listening}
+                onClick={startRecording}
+              >
+                Record voice
+              </button>
+            )}
+            {recording && (
+              <button
+                type="button"
+                aria-label="Discard recording"
+                onClick={() => finishRecording(false)}
+              >
                 Discard
               </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              disabled={busy || writing || listening}
-              onClick={startRecording}
-            >
-              Record voice
-            </button>
-          )}
+            )}
+          </div>
           <label>
             <input
               type="checkbox"
@@ -500,48 +488,50 @@ export default function Tutor() {
             />{" "}
             Read aloud
           </label>
-          {playing && (
-            <>
-              <button type="button" onClick={toggleAudio}>
-                {paused ? "Resume audio" : "Pause audio"}
-              </button>
-              <button type="button" onClick={stopAudio}>
-                Stop audio
-              </button>
-            </>
-          )}
+          <div
+            ref={audioControls}
+            role="group"
+            aria-label="Reply audio"
+            className="contents"
+          >
+            {playing && (
+              <>
+                <button
+                  type="button"
+                  data-focus="pause-audio"
+                  onClick={toggleAudio}
+                >
+                  {paused ? "Resume audio" : "Pause audio"}
+                </button>
+                <button type="button" onClick={stopAudio}>
+                  Stop audio
+                </button>
+              </>
+            )}
+          </div>
         </div>
-        <details className="mt-2 text-text-2">
-          <summary className="cursor-pointer">
-            Voice privacy and recording limits
-          </summary>
-          Record up to 60 seconds. Choose Send recording to share audio with the
-          tutor. Dictation may send audio to your browser’s speech service.
-          Review the text before sending.
-        </details>
-        {recording && !saved && (
-          <p role="status">
-            Recording… {elapsed} / {recordingSeconds} seconds{" "}
-            <progress
-              aria-label="Recording time"
-              value={elapsed}
-              max={recordingSeconds}
-            />
-          </p>
-        )}
-        {writing && progress && <p role="status">{progress}</p>}
-        {notice && <p role="status">{notice}</p>}
+        <VoicePrivacy />
+        {recording && !saved && <RecordingTimer elapsed={elapsed} />}
+        {/* Stays mounted so screen readers announce changes to its text. */}
+        <div role="status">
+          {writing && progress && <p>{progress}</p>}
+          {notice && <p>{notice}</p>}
+        </div>
         {retryAudio && !writing && (
           <>
             <button
               type="button"
-              onClick={() => ask("Voice question", retryAudio)}
+              onClick={() => {
+                focusAfterRender("stop-answer");
+                ask("Voice question", retryAudio);
+              }}
             >
               Retry upload
             </button>
             <button
               type="button"
               onClick={() => {
+                focusAfterRender("record");
                 setRetryAudio("");
                 setNotice("");
               }}
@@ -551,7 +541,13 @@ export default function Tutor() {
           </>
         )}
         {retrySpeech && !writing && (
-          <button type="button" onClick={() => speak(retrySpeech)}>
+          <button
+            type="button"
+            onClick={() => {
+              focusAfterRender("pause-audio");
+              speak(retrySpeech);
+            }}
+          >
             Retry read aloud
           </button>
         )}
@@ -559,7 +555,10 @@ export default function Tutor() {
           <button
             type="button"
             disabled={busy || listening || recording}
-            onClick={() => ask(retryQuestion)}
+            onClick={() => {
+              focusAfterRender("stop-answer");
+              ask(retryQuestion);
+            }}
           >
             Retry question
           </button>

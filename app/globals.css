@@ -54,6 +54,16 @@
   [role="alert"] {
     color: var(--color-error);
   }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 @layer components {
   .panel {
@@ -100,7 +110,10 @@
     border-color: currentColor;
   }
   .composer [role="status"] {
-    @apply mt-2 text-warning;
+    @apply text-warning;
+  }
+  .composer [role="status"] p {
+    @apply mt-2;
   }
   .tutor .katex-display {
     @apply overflow-x-auto py-2;

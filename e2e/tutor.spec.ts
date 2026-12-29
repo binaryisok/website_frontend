@@ -1,4 +1,4 @@
-import { signup } from "./account";
+import { microphone, signup } from "./account";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("signup, stream, interrupt, sign out and return", async ({ page }) => {
@@ -180,30 +180,6 @@ test("resume a truncated stream from the last displayed event", async ({
   expect(cursors).toEqual([0, 1]);
 });
 
-async function microphone(page: import("@playwright/test").Page) {
-  await page.addInitScript(() => {
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      document.body.dataset.played = String(this.buffer?.sampleRate);
-      start.apply(this, args);
-    };
-    // Supply real audio samples without depending on host sound hardware.
-    Object.defineProperty(navigator, "mediaDevices", {
-      configurable: true,
-      value: {
-        async getUserMedia() {
-          const context = new AudioContext({ sampleRate: 16000 });
-          const source = context.createOscillator();
-          const sink = context.createMediaStreamDestination();
-          source.connect(sink);
-          source.start();
-          await context.resume();
-          return sink.stream;
-        },
-      },
-    });
-  });
-}
 test("recording stops at 60 seconds and waits for consent", async ({
   page,
 }) => {
@@ -213,7 +189,7 @@ test("recording stops at 60 seconds and waits for consent", async ({
   await page.getByText("Record voice", { exact: true }).click();
   await expect(page.getByRole("progressbar")).toHaveAttribute("max", "60");
   await page.clock.fastForward(59000);
-  await expect(page.getByRole("status")).toContainText("59 / 60");
+  await expect(page.getByRole("timer")).toContainText("59 / 60");
   await page.clock.fastForward(1000);
   await expect(page.getByRole("status")).toContainText("stopped at 60 seconds");
   await expect(page.getByRole("log")).toBeEmpty();
