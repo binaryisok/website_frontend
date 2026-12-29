@@ -51,7 +51,18 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
     });
     Object.defineProperty(window, "speechSynthesis", {
       value: {
+        pause: () => {
+          document.body.dataset.paused = "yes";
+        },
+        resume: () => {
+          delete document.body.dataset.paused;
+        },
         speak: (utterance: SpeechSynthesisUtterance) => {
+          if (!document.body.dataset.attempt) {
+            document.body.dataset.attempt = "1";
+            utterance.dispatchEvent(new Event("error"));
+            return;
+          }
           document.body.dataset.spoken = utterance.text;
         },
         cancel: () => {
@@ -71,6 +82,11 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
   await page.getByText("Dictate", { exact: true }).click();
   await expect(page.getByLabel("Your question")).toHaveValue("Explain gravity");
   await page.getByRole("button", { name: "Send" }).click();
+  await page.getByText("Retry read aloud").click();
+  await page.getByText("Pause audio").click();
+  await expect(page.locator("body")).toHaveAttribute("data-paused", "yes");
+  await page.getByText("Resume audio").click();
+  await expect(page.locator("body")).not.toHaveAttribute("data-paused", "yes");
   await expect(page.locator("body")).toHaveAttribute(
     "data-spoken",
     "First step. Second step.",
@@ -217,10 +233,13 @@ for (const [result, message] of [
     const wait = new Promise<void>((resolve) => {
       release = resolve;
     });
+    const uploads: string[] = [];
     await page.route("**/tutor/stream", async (route) => {
       const turn = route.request().postDataJSON().turn;
       expect(turn.audio.length).toBeGreaterThan(0);
+      uploads.push(turn.audio);
       await wait;
+      if (uploads.length > 1) return route.continue();
       if (result === "rejected") return route.fulfill({ status: 413 });
       const events =
         result === "empty"
@@ -251,6 +270,14 @@ for (const [result, message] of [
       release();
     }
     await expect(page.getByRole("status")).toContainText(message);
+    if (result === "empty") {
+      await expect(page.getByRole("log")).toContainText("No speech detected");
+      await expect(page.getByText("Retry upload")).toHaveCount(0);
+    } else {
+      await page.getByText("Retry upload").click();
+      await expect(page.getByRole("log")).toContainText("Voice answer");
+      expect(uploads.length === 2 && uploads[0] === uploads[1]).toBe(true);
+    }
     await expect(page.getByText("Record voice", { exact: true })).toBeEnabled();
   });
 }

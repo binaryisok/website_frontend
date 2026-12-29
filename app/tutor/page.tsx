@@ -8,7 +8,6 @@ import { chat } from "../../lib/socket/state";
 import { askTutor } from "../../lib/socket/browser";
 import {
   dictate,
-  speechBuffer,
   record,
   recordingSeconds,
   playback,
@@ -26,6 +25,10 @@ export default function Tutor() {
   const [elapsed, setElapsed] = useState(0);
   const [saved, setSaved] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [retryAudio, setRetryAudio] = useState("");
+  const [retrySpeech, setRetrySpeech] = useState("");
+  const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const capture = useRef<Awaited<ReturnType<typeof record>> | null>(null);
   const player = useRef<ReturnType<typeof playback> | null>(null);
   const conversation = useRef({ id: "", cursor: 0 });
@@ -51,6 +54,7 @@ export default function Tutor() {
     return () => {
       mounted.current = false;
       capture.current?.(false);
+      utterance.current = null;
       player.current?.stop();
       cancel.current();
       mic.current();
@@ -60,25 +64,69 @@ export default function Tutor() {
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns]);
-  function stop() {
-    cancel.current();
-    conversation.current = { id: "", cursor: 0 };
+  function stopAudio() {
+    muted.current = true;
+    utterance.current = null;
+    window.speechSynthesis?.cancel();
     player.current?.stop();
     player.current = null;
     setPlaying(false);
-    window.speechSynthesis?.cancel();
+    setPaused(false);
+  }
+  function speak(text: string) {
+    stopAudio();
+    setNotice("");
+    setRetrySpeech("");
+    function fail() {
+      stopAudio();
+      setNotice("Could not read the reply aloud. The text is still available.");
+      setRetrySpeech(text);
+    }
+    try {
+      const item = new SpeechSynthesisUtterance(text);
+      utterance.current = item;
+      item.onend = () => {
+        if (utterance.current === item) stopAudio();
+      };
+      item.onerror = () => {
+        if (utterance.current === item) fail();
+      };
+      setPlaying(true);
+      window.speechSynthesis.speak(item);
+    } catch {
+      fail();
+    }
+  }
+  async function toggleAudio() {
+    const active = player.current;
+    try {
+      if (active) await (paused ? active.resume() : active.pause());
+      else if (paused) speechSynthesis.resume();
+      else speechSynthesis.pause();
+      if (active === player.current && (active || utterance.current))
+        setPaused(!paused);
+    } catch {
+      if (active !== player.current) return;
+      stopAudio();
+      setNotice("Audio playback interrupted.");
+      if (last?.answer) setRetrySpeech(last.answer);
+    }
+  }
+  function stop() {
+    cancel.current();
+    conversation.current = { id: "", cursor: 0 };
+    stopAudio();
     if (last) dispatch({ type: "stopped", id: last.id });
   }
   function ask(question: string, audio?: string) {
     if (!email || busy || writing || !question || listening || capture.current)
       return;
+    setRetryAudio("");
+    setRetrySpeech("");
     setRetryQuestion("");
     setNotice("");
     setProgress(audio ? "Uploading recording…" : "Connecting to the tutor…");
-    window.speechSynthesis?.cancel();
-    player.current?.stop();
-    player.current = null;
-    setPlaying(false);
+    stopAudio();
     muted.current = false;
     if (audio || voice) {
       try {
@@ -91,10 +139,6 @@ export default function Tutor() {
     if (!audio)
       setDraft((current) => (current.trim() === question ? "" : current));
     dispatch({ type: "start", question, id });
-    const read = speechBuffer((sentence) => {
-      if (!muted.current && window.speechSynthesis)
-        speechSynthesis.speak(new SpeechSynthesisUtterance(sentence));
-    });
     const client_message_id = crypto.randomUUID();
     if (!conversation.current.id) conversation.current.id = crypto.randomUUID();
     let index = 0,
@@ -104,7 +148,9 @@ export default function Tutor() {
     function failed(message: string) {
       conversation.current = { id: "", cursor: 0 };
       setNotice(message);
-      if (!audio) {
+      if (audio && answer.trim()) setRetrySpeech(answer);
+      else if (audio) setRetryAudio(audio);
+      else {
         setRetryQuestion(question);
         setDraft((current) => current || question);
       }
@@ -119,7 +165,11 @@ export default function Tutor() {
       (frame) => {
         switch (frame.type) {
           case "transcript":
-            if (frame.data.trim()) hasTranscript = true;
+            if (!hasTranscript && !frame.data.trim()) {
+              setProgress("Listening for speech…");
+              break;
+            }
+            hasTranscript = true;
             setProgress("Preparing voice reply…");
             dispatch({ type: "transcript", id, text: frame.data });
             break;
@@ -134,6 +184,8 @@ export default function Tutor() {
                 hasAudio = true;
                 setPlaying(true);
               } catch {
+                hasAudio = false;
+                setPaused(false);
                 player.current.stop();
                 player.current = null;
                 setPlaying(false);
@@ -144,17 +196,25 @@ export default function Tutor() {
             }
             break;
           case "done":
-            if (audio && !hasTranscript)
+            if (audio && !hasTranscript) {
               setNotice(
                 "No speech detected. Record again or type your question.",
               );
-            if (audio && !hasAudio && !muted.current)
-              setNotice(
-                (old) =>
-                  old ||
-                  "No voice reply received. Check the conversation or try again.",
-              );
-            if (voice && !hasAudio) read(answer, true);
+              dispatch({ type: "transcript", id, text: "No speech detected" });
+              if (!answer)
+                answer = "Try recording again closer to the microphone.";
+              if (!index)
+                dispatch({ type: "chunk", id, index: index++, text: answer });
+            } else if (!hasAudio && !muted.current) {
+              if (voice && answer.trim()) speak(answer);
+              else if (audio) {
+                setNotice(
+                  (old) => old || "No voice reply received. Try again.",
+                );
+                if (answer.trim()) setRetrySpeech(answer);
+                else setRetryAudio(audio);
+              }
+            }
             if (!answer)
               dispatch({
                 type: "chunk",
@@ -181,6 +241,8 @@ export default function Tutor() {
     capture.current = null;
     setRecording(false);
     setSaved(false);
+    setRetryAudio("");
+    setRetrySpeech("");
     setRetryQuestion("");
     setNotice("");
     if (send) {
@@ -189,13 +251,12 @@ export default function Tutor() {
     }
   }
   async function startRecording() {
+    setRetryAudio("");
+    setRetrySpeech("");
     setRetryQuestion("");
     setNotice("");
     setBusy(true);
-    window.speechSynthesis?.cancel();
-    player.current?.stop();
-    player.current = null;
-    setPlaying(false);
+    stopAudio();
     try {
       const finish = await record(
         () => {
@@ -238,7 +299,9 @@ export default function Tutor() {
       setNotice("This browser does not support dictation. Type your question.");
       return;
     }
-    window.speechSynthesis?.cancel();
+    stopAudio();
+    setRetryAudio("");
+    setRetrySpeech("");
     setRetryQuestion("");
     setNotice("");
     setListening(true);
@@ -432,24 +495,20 @@ export default function Tutor() {
                   return;
                 }
                 setVoice(e.target.checked);
-                if (!e.target.checked) speechSynthesis.cancel();
+                if (!e.target.checked) stopAudio();
               }}
             />{" "}
             Read aloud
           </label>
-          {(voice || playing) && (
-            <button
-              type="button"
-              onClick={() => {
-                muted.current = true;
-                player.current?.stop();
-                player.current = null;
-                setPlaying(false);
-                window.speechSynthesis?.cancel();
-              }}
-            >
-              Stop audio
-            </button>
+          {playing && (
+            <>
+              <button type="button" onClick={toggleAudio}>
+                {paused ? "Resume audio" : "Pause audio"}
+              </button>
+              <button type="button" onClick={stopAudio}>
+                Stop audio
+              </button>
+            </>
           )}
         </div>
         <details className="mt-2 text-text-2">
@@ -472,6 +531,30 @@ export default function Tutor() {
         )}
         {writing && progress && <p role="status">{progress}</p>}
         {notice && <p role="status">{notice}</p>}
+        {retryAudio && !writing && (
+          <>
+            <button
+              type="button"
+              onClick={() => ask("Voice question", retryAudio)}
+            >
+              Retry upload
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRetryAudio("");
+                setNotice("");
+              }}
+            >
+              Discard recording
+            </button>
+          </>
+        )}
+        {retrySpeech && !writing && (
+          <button type="button" onClick={() => speak(retrySpeech)}>
+            Retry read aloud
+          </button>
+        )}
         {retryQuestion && !writing && (
           <button
             type="button"

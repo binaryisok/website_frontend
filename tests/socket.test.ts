@@ -213,8 +213,12 @@ test("audio queues adjacent PCM buffers then resynchronizes after underrun", asy
   const { playback, encode } = await import("../lib/socket/audio");
   const starts: number[] = [];
   const close = t.mock.fn();
+  const suspend = t.mock.fn();
+  const resume = t.mock.fn();
   let time = 0;
   class Context {
+    suspend = suspend;
+    resume = resume;
     get currentTime() {
       return time;
     }
@@ -248,7 +252,11 @@ test("audio queues adjacent PCM buffers then resynchronizes after underrun", asy
   assert.throws(() => player.push(""), /Empty PCM/);
   const data = encode(new Float32Array(2400));
   player.push(data);
+  await player.pause();
   player.push(data);
+  await player.resume();
+  assert.equal(suspend.mock.callCount(), 1);
+  assert.equal(resume.mock.callCount(), 1);
   time = 3;
   player.push(data);
   player.stop();

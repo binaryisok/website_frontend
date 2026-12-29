@@ -89,6 +89,8 @@ export function playback(idle: () => void = () => {}) {
       };
       next += buffer.duration;
     },
+    pause: () => context.suspend(),
+    resume: () => context.resume(),
     stop() {
       stopped = true;
       void context.close();
