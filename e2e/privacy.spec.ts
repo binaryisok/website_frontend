@@ -91,3 +91,22 @@ test("export, delete, blocked sign-in and restore", async ({
   await page.goto("/auth");
   await expect(blocked).toHaveCount(0);
 });
+
+test("the pinned registration API rejects missing and false attestation", async ({
+  request,
+}) => {
+  for (const age_attested of [undefined, false]) {
+    const result = await request.post(
+      "http://127.0.0.1:3199/v1/auth/register",
+      {
+        data: {
+          email: randomUUID() + "@example.org",
+          password: randomUUID(),
+          client_surface: "web",
+          age_attested,
+        },
+      },
+    );
+    expect(result.status()).toBe(422);
+  }
+});

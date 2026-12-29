@@ -22,6 +22,10 @@ export interface paths {
             /** Format: email */
             email: string;
             password: string;
+            /** @enum {boolean} */
+            age_attested: true;
+            /** @enum {string} */
+            client_surface: "web" | "android";
           };
         };
       };

@@ -60,7 +60,9 @@
                 "additionalProperties": false,
                 "required": [
                   "email",
-                  "password"
+                  "password",
+                  "age_attested",
+                  "client_surface"
                 ],
                 "properties": {
                   "email": {
@@ -74,6 +76,19 @@
                     "minLength": 12,
                     "maxLength": 128,
                     "writeOnly": true
+                  },
+                  "age_attested": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "client_surface": {
+                    "type": "string",
+                    "enum": [
+                      "web",
+                      "android"
+                    ]
                   }
                 }
               }
@@ -1346,6 +1361,53 @@
       }
     },
     "/v1/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ready": {
       "get": {
         "responses": {
           "200": {

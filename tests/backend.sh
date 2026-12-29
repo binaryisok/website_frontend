@@ -22,6 +22,7 @@ db=$(docker run -d --rm -e POSTGRES_PASSWORD -p 127.0.0.1::5432 postgres:18-alpi
 until docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null; do sleep 1; done
 export DATABASE_URL="postgres://postgres:$POSTGRES_PASSWORD@$(docker port "$db" 5432/tcp)/postgres"
 export JWT_SECRET=$(openssl rand -hex 32)
+npm run migrate
 PORT=3199 node dist/src/server.js &
 pid=$!
 wait "$pid"

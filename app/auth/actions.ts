@@ -39,7 +39,9 @@ export async function authenticate(_: string, form: FormData) {
     if (form.get("mode") === "register") {
       if (form.get("adult") !== "on")
         return "Confirm you are 18 or older to register.";
-      const registration = await api.POST("/v1/auth/register", options);
+      const registration = await api.POST("/v1/auth/register", {
+        body: { ...options.body, age_attested: true, client_surface: "web" },
+      });
       if (!registration.data?.accepted)
         return registration.error?.message || "Unable to register. Try again.";
     }
