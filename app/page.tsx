@@ -10,6 +10,14 @@ export default function Home() {
         <p>
           Choose a subject. Check each answer and work through the solution.
         </p>
+        <nav aria-label="Account" className="flex flex-wrap gap-5">
+          <Link className="underline" href="/auth">
+            Sign in
+          </Link>
+          <Link className="underline" href="/auth?mode=register">
+            Create account
+          </Link>
+        </nav>
         <div className="my-10 grid gap-4 sm:grid-cols-3">
           {Object.entries(sets).map(([id, s], i) => (
             <Link

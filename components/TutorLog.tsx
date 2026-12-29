@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Answer } from "./Answer";
-import { SLOW_AFTER_MS, type Phase, type Turn } from "../lib/socket/state";
+import {
+  SLOW_AFTER_MS,
+  statusPrefix,
+  type Phase,
+  type Turn,
+} from "../lib/socket/state";
 
 // True once `key` has stayed the same for `after` milliseconds.
 export function useSlowResponse(key: string | null, after = SLOW_AFTER_MS) {
@@ -35,7 +40,8 @@ export function TutorLog({
       {phase === "empty" && (
         <p data-state="empty" className="my-4 text-body-sm text-text-2">
           No questions yet. Ask a JEE question or try a practice prompt. Check
-          the tutor’s reasoning. Reloading starts a new conversation.
+          the tutor’s reasoning. The conversation stays while you open other
+          study pages. Reloading or signing out starts a new one.
         </p>
       )}
       <div
@@ -63,10 +69,12 @@ export function TutorLog({
                   Tutor is thinking…
                 </span>
               )}
-              {turn.status === "stopped" && <small> · Stopped</small>}
+              {turn.status === "stopped" && (
+                <small>{statusPrefix(turn)}Stopped</small>
+              )}
               {turn.status === "failed" && (
                 <>
-                  <small> · Not finished</small>
+                  <small>{statusPrefix(turn)}Not finished</small>
                   <span className="block mt-2 text-body-sm text-error">
                     {turn.error}
                   </span>

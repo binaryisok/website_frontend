@@ -17,10 +17,18 @@ test("registration requires explicit confirmation and links to retention", async
   const submit = page.getByRole("button", { name: "Create account" });
   await submit.click();
   await expect(page.getByRole("checkbox")).toHaveJSProperty("checked", false);
-  await expect(page.locator("input:invalid")).toHaveCount(1);
+  await expect(page.getByRole("checkbox")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.getByText("Confirm you are 18 or older")).toBeVisible();
+  // Get past the inline check while the box stays unchecked in the form data,
+  // so the server action's own check answers.
   await page
     .getByRole("checkbox")
-    .evaluate((input) => input.removeAttribute("required"));
+    .evaluate((input) =>
+      Object.defineProperty(input, "checked", { get: () => true }),
+    );
   await submit.click();
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "18 or older",

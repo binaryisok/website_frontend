@@ -259,7 +259,10 @@ test("recording stops at 60 seconds and waits for consent", async ({
   await page.clock.install();
   await signup(page);
   await page.getByText("Record voice", { exact: true }).click();
-  await expect(page.getByRole("progressbar")).toHaveAttribute("max", "60");
+  await expect(page.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuemax",
+    "60",
+  );
   await page.clock.fastForward(59000);
   await expect(page.getByRole("timer")).toContainText("59 / 60");
   await page.clock.fastForward(1000);

@@ -11,9 +11,13 @@ type Action =
   | { type: "transcript"; id: number; text: string }
   | { type: "chunk"; id: number; index: number; text: string }
   | { type: "complete" | "stopped"; id: number }
-  | { type: "failed"; id: number; message: string };
+  | { type: "failed"; id: number; message: string }
+  | { type: "restore"; turns: Turn[] };
 export function chat(turns: Turn[], action: Action): Turn[] {
   const last = turns.at(-1);
+  // A remembered conversation only fills an empty tutor.
+  if (action.type === "restore")
+    return turns.length ? turns : action.turns.slice(-50);
   if (action.type === "start") {
     if (last && (last.status === "writing" || last.id >= action.id))
       return turns;
@@ -69,4 +73,9 @@ export function activity(last: Turn | undefined) {
   return last?.status === "writing"
     ? `${last.id}:${last.next}:${last.question}`
     : null;
+}
+// Separates a finished turn's status from its answer text. With no text the
+// status leads the bubble on its own.
+export function statusPrefix(turn: Pick<Turn, "answer">) {
+  return turn.answer ? " · " : "";
 }

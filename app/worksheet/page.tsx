@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { StudyNav } from "../../components/StudyNav";
 import { useEffect, useState, useRef } from "react";
 import { checkSession } from "../auth/actions";
 import { progress } from "../evaluate/actions";
@@ -150,8 +151,10 @@ export default function WorksheetPage() {
     setBusy(false);
   }
   return (
-    <main className="mx-auto max-w-xl space-y-5">
-      <Link href="/tutor">Back to tutor</Link>
+    <main className="study mx-auto max-w-xl space-y-5 pb-20">
+      <Link href="/tutor" className="underline">
+        ← Back to tutor
+      </Link>
       <h1>Practice worksheet</h1>
       <form
         className="panel space-y-4"
@@ -166,7 +169,7 @@ export default function WorksheetPage() {
           Topic
           <input
             ref={topicInput}
-            className="block w-full bg-surface-2 p-3"
+            className="panel mt-1 w-full"
             name="topic"
             required
             maxLength={TOPIC_MAX}
@@ -184,7 +187,7 @@ export default function WorksheetPage() {
           Number of questions
           <input
             ref={countInput}
-            className="block bg-surface-2 p-3"
+            className="panel mt-1 w-40"
             type="number"
             name="count"
             required
@@ -230,7 +233,12 @@ export default function WorksheetPage() {
         </button>
       )}
       {url && (
-        <a ref={download} className="chip" href={url} download="worksheet.pdf">
+        <a
+          ref={download}
+          className="flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-3 text-label text-on-primary hover:underline"
+          href={url}
+          download="worksheet.pdf"
+        >
           Download worksheet PDF
         </a>
       )}
@@ -252,6 +260,8 @@ export default function WorksheetPage() {
           </ol>
         </section>
       )}
+      {/* Worksheet has no tab of its own, so no tab is marked current. */}
+      <StudyNav />
     </main>
   );
 }

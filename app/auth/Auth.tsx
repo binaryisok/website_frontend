@@ -1,12 +1,22 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { authenticate, forgetDeadline } from "./actions";
 import { Retention } from "../../components/Retention";
-export default function Auth({ blocked: deadline }: { blocked?: string }) {
+export default function Auth({
+  blocked: deadline,
+  register: registering = false,
+}: {
+  blocked?: string;
+  register?: boolean;
+}) {
   const restoring = deadline && deadline !== "closed" && deadline !== "pending";
-  const [register, toggle] = useState(false);
+  const [register, toggle] = useState(registering && !deadline);
   const [error, action, pending] = useActionState(authenticate, "");
+  // The age confirmation is checked inline instead of with the browser's
+  // `required` bubble, which stays over Create account after the box is checked.
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const adult = useRef<HTMLInputElement>(null);
   return (
     <main className="mx-auto max-w-md">
       <Link href="/" className="underline">
@@ -45,7 +55,16 @@ export default function Auth({ blocked: deadline }: { blocked?: string }) {
       ) : (
         <p>Use your study account to open the tutor.</p>
       )}
-      <form action={action} className="my-6 grid gap-5">
+      <form
+        action={action}
+        className="my-6 grid gap-5"
+        onSubmit={(event) => {
+          if (!register || restoring || adult.current?.checked) return;
+          event.preventDefault();
+          setUnconfirmed(true);
+          adult.current?.focus();
+        }}
+      >
         <input
           type="hidden"
           name="mode"
@@ -75,15 +94,27 @@ export default function Auth({ blocked: deadline }: { blocked?: string }) {
           />
         </label>
         {register && (
-          <label className="flex items-start gap-3">
-            <input
-              className="mt-1 size-4"
-              type="checkbox"
-              required
-              name="adult"
-            />
-            I confirm I am 18 years old or older.
-          </label>
+          <div>
+            <label className="flex items-start gap-3">
+              <input
+                ref={adult}
+                className="mt-1 size-4"
+                type="checkbox"
+                name="adult"
+                aria-invalid={unconfirmed}
+                aria-describedby={unconfirmed ? "adult-error" : undefined}
+                onChange={(event) => {
+                  if (event.target.checked) setUnconfirmed(false);
+                }}
+              />
+              I confirm I am 18 years old or older.
+            </label>
+            {unconfirmed && (
+              <p id="adult-error" className="mt-2 text-body-sm text-error">
+                Confirm you are 18 or older to register.
+              </p>
+            )}
+          </div>
         )}
         {error && <p role="alert">{error}</p>}
         {deadline !== "closed" && (
@@ -112,7 +143,10 @@ export default function Auth({ blocked: deadline }: { blocked?: string }) {
           disabled={pending}
           type="button"
           className="border-0 p-0 underline"
-          onClick={() => toggle(!register)}
+          onClick={() => {
+            toggle(!register);
+            setUnconfirmed(false);
+          }}
         >
           {register ? "Use existing account" : "Create an account"}
         </button>

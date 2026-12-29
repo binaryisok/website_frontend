@@ -10,7 +10,7 @@ const tabs = [
   ["Practice", "/pyq", "M3 5h14M3 10h10M3 15h5m3 6 1-4 7-7 3 3-7 7z"],
   ["Review", "/review", "M11 3h10v15H11zM7 6l-4 2 4 13 9-1"],
 ];
-export function StudyNav({ active }: { active: string }) {
+export function StudyNav({ active }: { active?: string }) {
   return (
     <nav
       aria-label="Study"

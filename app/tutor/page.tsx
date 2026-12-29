@@ -5,6 +5,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { checkSession, logout } from "../auth/actions";
 import { activity, chat, phase } from "../../lib/socket/state";
 import { askTutor } from "../../lib/socket/browser";
+import { forget, recall, remember } from "../../lib/socket/memory";
 import { dictate, record, playback } from "../../lib/socket/audio";
 import {
   microphoneProblem,
@@ -19,6 +20,7 @@ import {
   subjectFor,
 } from "../../components/TutorSuggestions";
 import { useTutorFocus } from "../../components/useTutorFocus";
+import { TutorRetries } from "../../components/TutorRetries";
 import {
   SLOW_MESSAGE,
   TutorLog,
@@ -91,6 +93,15 @@ export default function Tutor() {
       window.speechSynthesis?.cancel();
     };
   }, []);
+  useEffect(() => {
+    const kept = email && recall(email);
+    if (!kept) return;
+    conversation.current = kept.conversation;
+    dispatch({ type: "restore", turns: kept.turns });
+  }, [email]);
+  useEffect(() => {
+    if (email) remember(email, turns, conversation.current);
+  }, [email, turns]);
   function stopAudio() {
     leaveAudioControls();
     muted.current = true;
@@ -395,12 +406,14 @@ export default function Tutor() {
           aria-label="Account settings"
           className="chip min-w-0"
         >
-          <span className="text-warning">●</span>
+          <span aria-hidden="true" data-account-dot className="text-text-3">
+            ●
+          </span>
           <span className="truncate">
             {subject ? "JEE · " + subject.name : email}
           </span>
         </Link>
-        <form className="ml-auto" action={logout}>
+        <form className="ml-auto" action={logout} onSubmit={forget}>
           <button
             type="submit"
             className="whitespace-nowrap border-none bg-bg p-0 text-label text-text-2"
@@ -494,8 +507,9 @@ export default function Tutor() {
               </button>
             )}
           </div>
-          <label>
+          <label className="inline-flex min-h-11 items-center gap-2 px-1">
             <input
+              className="m-0 size-4"
               type="checkbox"
               disabled={writing || busy}
               checked={voice}
@@ -507,7 +521,7 @@ export default function Tutor() {
                 setVoice(e.target.checked);
                 if (!e.target.checked) stopAudio();
               }}
-            />{" "}
+            />
             Read aloud
           </label>
           <div
@@ -538,59 +552,37 @@ export default function Tutor() {
         <div role="status">
           {writing && progress && <p>{progress}</p>}
           {state === "slow" && <p>{SLOW_MESSAGE}</p>}
-          {notice && <p>{notice}</p>}
+          {notice && (
+            // The failed answer already shows this error, so only announce it.
+            <p className={notice === last?.error ? "sr-only" : undefined}>
+              {notice}
+            </p>
+          )}
         </div>
-        {retryAudio && !writing && (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                focusAfterRender("stop-answer");
-                ask("Voice question", retryAudio);
-              }}
-            >
-              Retry upload
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                focusAfterRender("record");
-                setRetryAudio("");
-                setNotice("");
-              }}
-            >
-              Discard recording
-            </button>
-          </>
-        )}
-        {retrySpeech && !writing && (
-          <button
-            type="button"
-            onClick={() => {
-              focusAfterRender("pause-audio");
-              speak(retrySpeech);
-            }}
-          >
-            Retry read aloud
-          </button>
-        )}
-        {retryQuestion && !writing && (
-          <button
-            type="button"
-            disabled={busy || listening || recording}
-            onClick={() => {
-              focusAfterRender("stop-answer");
-              ask(retryQuestion);
-            }}
-          >
-            Retry question
-          </button>
-        )}
-        {/sign in again/i.test(notice) && (
-          <a className="chip" href="/auth" target="_blank" rel="noopener">
-            Sign in again
-          </a>
-        )}
+        <TutorRetries
+          audio={!!retryAudio && !writing}
+          speech={!!retrySpeech && !writing}
+          question={!!retryQuestion && !writing}
+          notice={notice}
+          disabled={busy || listening || recording}
+          retryUpload={() => {
+            focusAfterRender("stop-answer");
+            ask("Voice question", retryAudio);
+          }}
+          discardRecording={() => {
+            focusAfterRender("record");
+            setRetryAudio("");
+            setNotice("");
+          }}
+          retrySpeech={() => {
+            focusAfterRender("pause-audio");
+            speak(retrySpeech);
+          }}
+          retryQuestion={() => {
+            focusAfterRender("stop-answer");
+            ask(retryQuestion);
+          }}
+        />
       </form>
       <StudyNav active="Tutor" />
     </main>

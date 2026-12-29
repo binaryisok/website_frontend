@@ -21,12 +21,21 @@ export function VoicePrivacy() {
 export function RecordingTimer({ elapsed }: { elapsed: number }) {
   return (
     <p role="timer" className="mt-2 text-warning">
-      Recording… {elapsed} / {recordingSeconds} seconds{" "}
-      <progress
+      Recording… {elapsed} / {recordingSeconds} seconds
+      {/* Token colours instead of the browser's default progress styling. */}
+      <span
+        role="progressbar"
         aria-label="Recording time"
-        value={elapsed}
-        max={recordingSeconds}
-      />
+        aria-valuemin={0}
+        aria-valuemax={recordingSeconds}
+        aria-valuenow={elapsed}
+        className="mt-1 block h-1 max-w-48 rounded-full bg-surface-3"
+      >
+        <span
+          className="block h-full rounded-full bg-warning"
+          style={{ width: (100 * elapsed) / recordingSeconds + "%" }}
+        />
+      </span>
     </p>
   );
 }
