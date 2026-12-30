@@ -1,6 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { microphone, signup } from "./account";
+import { microphone, onboard, signup } from "./account";
 
 // Computed colours of `button` and of the primary tokens, read in the page.
 function colours(button: Locator) {
@@ -41,6 +41,8 @@ test("F1: hovered primary buttons keep a readable label", async ({ page }) => {
   await page.goto("/auth");
   await keepsPrimaryOnHover(page.getByRole("button", { name: "Sign in" }));
   await page.getByText("Create an account").click();
+  await keepsPrimaryOnHover(page.getByRole("button", { name: "Continue" }));
+  await onboard(page);
   await keepsPrimaryOnHover(
     page.getByRole("button", { name: "Create account" }),
   );
@@ -159,9 +161,9 @@ test("F5: the conversation survives a visit to the worksheet page", async ({
   const email = randomUUID() + "@example.org";
   const password = randomUUID();
   await page.goto("/auth?mode=register");
+  await onboard(page);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel(/Password/).fill(password);
-  await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText(/Reloading or signing out starts/)).toBeVisible();
@@ -202,27 +204,50 @@ test("F5: the conversation survives a visit to the worksheet page", async ({
 });
 
 // F6: an unchecked age box gets an inline message, not the native bubble.
+// The first-run step checks the age box, then the data agreement.
 test("F6: the age confirmation is validated inline", async ({ page }) => {
   await page.goto("/auth");
   await page.getByText("Create an account").click();
-  const email = randomUUID() + "@example.org";
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel(/Password/).fill(randomUUID());
   const adult = page.getByLabel(/I confirm I am 18/);
+  const consent = page.getByLabel(/I agree that my questions/);
   // Nothing for Chromium to report with its own validation bubble.
   expect(await adult.evaluate((box: HTMLInputElement) => box.required)).toBe(
     false,
   );
-  await page.getByRole("button", { name: "Create account" }).click();
+  const next = page.getByRole("button", { name: "Continue" });
+  await next.click();
   await expect(adult).toBeFocused();
   await expect(adult).toHaveAttribute("aria-invalid", "true");
   await expect(adult).toHaveAccessibleDescription(
     "Confirm you are 18 or older to register.",
   );
+  await expect(consent).toHaveAccessibleDescription(
+    "Confirm you agree to how your data is stored to register.",
+  );
   await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByLabel("Email")).toHaveCount(0);
   await adult.check();
   await expect(page.getByText("Confirm you are 18 or older")).toHaveCount(0);
   await expect(adult).toHaveAttribute("aria-invalid", "false");
+  await next.click();
+  await expect(consent).toBeFocused();
+  await expect(page.getByLabel("Email")).toHaveCount(0);
+  await consent.check();
+  await expect(consent).toHaveAttribute("aria-invalid", "false");
+  await next.click();
+  await expect(
+    page.getByRole("heading", { name: "Step 2 of 2: Email and password" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeFocused();
+  // Back keeps both boxes checked.
+  await page.getByRole("button", { name: "Back to age and data" }).click();
+  await expect(adult).toBeFocused();
+  await expect(adult).toBeChecked();
+  await expect(consent).toBeChecked();
+  await next.click();
+  const email = randomUUID() + "@example.org";
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/Password/).fill(randomUUID());
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(email)).toBeVisible();
 });

@@ -38,9 +38,9 @@ test("auth fields show inline messages and send nothing while invalid", async ({
   await password.fill("x".repeat(12));
   await expect(password).toHaveAttribute("aria-invalid", "false");
 
-  // Registration also checks the age box, after the other fields.
+  // Registration starts with the age box, before any credentials.
   await page.getByText("Create an account").click();
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   const adult = page.getByLabel(/I confirm I am 18/);
   await expect(adult).toBeFocused();
   await expect(adult).toHaveAccessibleDescription(

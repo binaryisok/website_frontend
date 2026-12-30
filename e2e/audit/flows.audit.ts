@@ -66,18 +66,22 @@ test("register, attest, tutor text and voice, worksheet, PDF, sign-out", async (
   });
   await step(page, "register-form", async () => {
     await page.getByText("Create an account").click();
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel(/Password/).fill(randomUUID());
     await expect(page.getByLabel(/I confirm I am 18/)).not.toBeChecked();
+    await expect(
+      page.getByLabel(/I agree that my questions/),
+    ).not.toBeChecked();
   });
   await step(page, "register-without-attestation", async () => {
-    await page.getByRole("button", { name: "Create account" }).click();
-    await page.waitForTimeout(1000);
-    await expect(page.getByText(email)).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByLabel("Email")).toHaveCount(0);
   });
   await step(page, "attest-checked", async () => {
     await page.getByLabel(/I confirm I am 18/).check();
+    await page.getByLabel(/I agree that my questions/).check();
     await expect(page.getByLabel(/I confirm I am 18/)).toBeChecked();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel(/Password/).fill(randomUUID());
   });
   await step(page, "registered", async () => {
     await page.getByRole("button", { name: "Create account" }).click();

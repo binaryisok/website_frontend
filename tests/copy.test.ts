@@ -24,6 +24,7 @@ import {
 } from "../lib/socket/voice";
 import { restoredError } from "../lib/socket/memory";
 import { CREDENTIAL_MESSAGES } from "../lib/credentials";
+import { ONBOARDING_MESSAGES } from "../lib/onboarding";
 import { GRADING_ERROR, LIMIT_ERROR } from "../lib/evaluation";
 import {
   EMPTY_MESSAGE,
@@ -148,6 +149,7 @@ test("voice and form messages follow the same rules", () => {
       if ("message" in outcome) error(outcome.message);
     }
   for (const text of Object.values(CREDENTIAL_MESSAGES)) error(text);
+  for (const text of Object.values(ONBOARDING_MESSAGES)) error(text);
   error(LIMIT_ERROR);
   error(GRADING_ERROR);
 });

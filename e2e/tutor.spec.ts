@@ -1,4 +1,4 @@
-import { microphone, signup } from "./account";
+import { microphone, onboard, signup } from "./account";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("signup, stream, interrupt, sign out and return", async ({ page }) => {
@@ -11,8 +11,8 @@ test("signup, stream, interrupt, sign out and return", async ({ page }) => {
     await page.getByLabel("Email").fill(email);
     await page.getByLabel(/Password/).fill(password);
   }
+  await onboard(page);
   await credentials();
-  await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(email)).toBeVisible();
   await page.getByRole("button", { name: /ball is thrown/ }).click();
@@ -73,9 +73,9 @@ test("dictation can be reviewed and streamed AI speech can be stopped", async ({
   });
   await page.goto("/auth");
   await page.getByText("Create an account").click();
+  await onboard(page);
   await page.getByLabel("Email").fill(randomUUID() + "@example.org");
   await page.getByLabel(/Password/).fill(randomUUID());
-  await page.getByLabel(/I confirm I am 18/).check();
   await page.getByRole("button", { name: "Create account" }).click();
 
   await page.getByLabel("Read aloud").check();

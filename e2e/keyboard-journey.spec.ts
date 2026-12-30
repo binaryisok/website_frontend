@@ -50,15 +50,22 @@ test("keyboard alone carries a student from sign-up through the tutor, a workshe
   await expect(
     page.getByRole("heading", { name: "Create account" }),
   ).toBeVisible();
-  const email = randomUUID() + "@example.org";
-  await tabTo(page, page.getByLabel("Email"));
-  await page.keyboard.type(email);
-  await tabTo(page, page.getByLabel(/Password/));
-  await page.keyboard.type(randomUUID());
   const adult = page.getByLabel(/I confirm I am 18/);
   await tabTo(page, adult);
   await page.keyboard.press("Space");
   await expect(adult).toBeChecked();
+  const consent = page.getByLabel(/I agree that my questions/);
+  await tabTo(page, consent);
+  await page.keyboard.press("Space");
+  await expect(consent).toBeChecked();
+  await tabTo(page, page.getByRole("button", { name: "Continue" }));
+  await page.keyboard.press("Enter");
+  // Continue moves focus to the email field.
+  await expect(page.getByLabel("Email")).toBeFocused();
+  const email = randomUUID() + "@example.org";
+  await page.keyboard.type(email);
+  await tabTo(page, page.getByLabel(/Password/));
+  await page.keyboard.type(randomUUID());
   await tabTo(page, page.getByRole("button", { name: "Create account" }));
   await page.keyboard.press("Enter");
   await expect(page.getByText(email)).toBeVisible();

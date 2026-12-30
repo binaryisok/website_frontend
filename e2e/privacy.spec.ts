@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { onboard } from "./account";
 test("registration requires explicit confirmation and links to retention", async ({
   page,
 }) => {
@@ -12,27 +13,41 @@ test("registration requires explicit confirmation and links to retention", async
   await expect(
     page.getByRole("link", { name: "Retention notice" }),
   ).toHaveAttribute("href", "/retention");
-  await page.getByLabel("Email").fill(randomUUID() + "@example.org");
-  await page.getByLabel(/Password/).fill(randomUUID());
-  const submit = page.getByRole("button", { name: "Create account" });
-  await submit.click();
-  await expect(page.getByRole("checkbox")).toHaveJSProperty("checked", false);
-  await expect(page.getByRole("checkbox")).toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
+  // First run asks for the age attestation and the data agreement before
+  // any credentials, and goes no further until both are checked.
+  await expect(page.getByLabel("Email")).toHaveCount(0);
+  const boxes = page.getByRole("checkbox");
+  await expect(boxes).toHaveCount(2);
+  await page.getByRole("button", { name: "Continue" }).click();
+  for (const box of await boxes.all()) {
+    await expect(box).toHaveJSProperty("checked", false);
+    await expect(box).toHaveAttribute("aria-invalid", "true");
+  }
   await expect(page.getByText("Confirm you are 18 or older")).toBeVisible();
-  // Get past the inline check while the box stays unchecked in the form data,
-  // so the server action's own check answers.
-  await page
-    .getByRole("checkbox")
-    .evaluate((input) =>
-      Object.defineProperty(input, "checked", { get: () => true }),
+  await expect(
+    page.getByText("Confirm you agree to how your data is stored"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveCount(0);
+  await onboard(page);
+  const submit = page.getByRole("button", { name: "Create account" });
+  // Drop each confirmation from the form data, so the server action's own
+  // check answers and no account is registered. The form clears its fields
+  // after each submission, so they are filled every time.
+  for (const [name, message] of [
+    ["adult", "18 or older"],
+    ["consent", "how your data is stored"],
+  ]) {
+    await page.getByLabel("Email").fill(randomUUID() + "@example.org");
+    await page.getByLabel(/Password/).fill(randomUUID());
+    const field = page.locator(`input[type=hidden][name=${name}]`);
+    await field.evaluate((input: HTMLInputElement) => (input.value = ""));
+    await submit.click();
+    await expect(page.locator("form").getByRole("alert")).toContainText(
+      message,
     );
-  await submit.click();
-  await expect(page.locator("form").getByRole("alert")).toContainText(
-    "18 or older",
-  );
+    await field.evaluate((input: HTMLInputElement) => (input.value = "on"));
+  }
+  await expect(page).toHaveURL(/\/auth$/);
 });
 test("export, delete, blocked sign-in and restore", async ({
   page,
@@ -65,8 +80,8 @@ test("export, delete, blocked sign-in and restore", async ({
   }
   await page.goto("/auth");
   await page.getByText("Create an account").click();
+  await onboard(page);
   await fill();
-  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(email)).toBeVisible();
   await page.goto("/");
