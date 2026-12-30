@@ -136,6 +136,11 @@ test("desktop shows plan and continue on the left, reviews and mastery on the ri
   expect(due.y).toBe(learning.y);
   expect(mastery.x).toBe(due.x);
   expect(mastery.y).toBeGreaterThan(due.y);
+  // Cards in a row share a height, so both columns keep the same gap.
+  expect(due.height).toBe(learning.height);
+  expect(mastery.height).toBe(plan.height);
+  expect(mastery.y - (due.y + due.height)).toBe(16);
+  expect(plan.y - (learning.y + learning.height)).toBe(16);
 });
 
 test("today renders without stored data when storage is denied", async ({

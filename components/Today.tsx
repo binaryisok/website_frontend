@@ -136,7 +136,9 @@ export default function Today() {
           </Link>
         </EmptyState>
       ) : (
-        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+        // From 1024 px the cards sharing a grid row stretch to the same height,
+        // so both columns keep the 16 px gap and their edges line up.
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
           <Link
             className="panel space-y-3 lg:col-start-1 lg:row-start-1"
             href={learning.href}
