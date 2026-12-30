@@ -33,6 +33,12 @@ export const routes = {
       "Colour, type and radius tokens and the shared components of JEE Practice, in the dark and light themes.",
     noindex: true,
   },
+  "/design/motion": {
+    title: "Motion audit",
+    description:
+      "Every animation and transition in JEE Practice, checked against the reduced-motion rule.",
+    noindex: true,
+  },
   "/evaluate": {
     title: "Evaluate answers",
     description:
