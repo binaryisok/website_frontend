@@ -18,7 +18,7 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 
 | #   | Slug                        | ID    | Screen                   | Web                                        | Web status | Android                               | Android status |
 | --- | --------------------------- | ----- | ------------------------ | ------------------------------------------ | ---------- | ------------------------------------- | -------------- |
-| 1   | `01-home-today`             | J0-02 | Today                    | `/dashboard`, `app/dashboard/page.tsx`     | Partial    | none                                  | None           |
+| 1   | `01-home-today`             | J0-02 | Today                    | `/dashboard`, `components/Today.tsx`       | Applied    | none                                  | None           |
 | 2   | `02-tutor-chat`             | J2-02 | Tutor conversation       | `/tutor`, `components/Tutor.tsx`           | Partial    | `Tutor.kt` `Tutor`                    | Partial        |
 | 3   | `03-voice-tutor`            | J2-04 | Voice tutor (live)       | voice controls inside `components/Tutor.tsx` | Partial    | voice controls inside `Tutor.kt`      | None           |
 | 4   | `04-lesson-roadmap`         | J3-01 | Roadmap                  | none                                       | None       | none (`Learn.kt` is a topic form)     | None           |
@@ -32,9 +32,9 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 | 12  | `12-account`                | J8-02 | Account                  | `/settings`, `components/Account.tsx`      | Applied    | `AccountPanel.kt` `AccountPanel`      | Partial        |
 | 13  | `13-flashcards-review-home` | J7-01 | Review home              | `/review`, `components/History.tsx`        | Applied    | `Library.kt` `Library` and `Review.kt` | Partial       |
 
-Web applies 6 screens and covers 5 more in part. Android covers 4 screens in part and has nothing for the other 9.
+Web applies 7 screens and covers 4 more in part. Android covers 4 screens in part and has nothing for the other 9.
 
-`e2e/applied.spec.ts` compares each of the 6 applied web screens with a committed full-page screenshot at 390 × 884 (mobile), 768 × 1024 (tablet), 1024 × 768 (tablet landscape) and 1280 × 800 (desktop), checks that none scrolls sideways, and fails if the Applied rows in this summary and the routes it captures differ.
+`e2e/applied.spec.ts` compares each of the 7 applied web screens with a committed full-page screenshot at 390 × 884 (mobile), 768 × 1024 (tablet), 1024 × 768 (tablet landscape) and 1280 × 800 (desktop), checks that none scrolls sideways, and fails if the Applied rows in this summary and the routes it captures differ.
 
 **Tablet layout.** From Tailwind's `md` breakpoint (768 px), Library, Tests and Review widen their column from 576 px to 768 px and the study bar tabs follow it (`StudyNav` `wide`). Library shows three collection cards per row, Tests shows mock and chapter test cards two per row, and Review shows decks two per row. The Learn progress bar and Previous and Next buttons line up with the 720 px reader instead of overhanging it by 16 px or sitting 16 px inside it. Account drops the base `main` margin from 640 px, so its sticky app bar starts at the top as on phones. The study bar stays a bottom bar at every width; the medium-width rail and the 280 px expanded sidebar in `design-system.md` are not built, because they would change every study page, not just these five.
 
@@ -56,7 +56,7 @@ These gaps affect every screen, so the per-screen sections do not repeat them.
 | TutorMessage  | `components/TutorLog.tsx`                                                              | `Tutor.kt` bubble and answer card                                    |
 | Composer      | `.composer` form in `components/Tutor.tsx`                                             | `Tutor.kt` composer                                                  |
 | MathBlock     | `components/Answer.tsx` (KaTeX MathML) and the lesson renderer in `components/Learn.tsx` | none: answers are plain text (A-10)                                |
-| MasteryRing   | inline SVG in `app/dashboard/page.tsx`, not a shared component                         | none                                                                 |
+| MasteryRing   | `MasteryRing` in `components/Today.tsx`, not a shared component                        | none                                                                 |
 | QuestionCard  | option panels in `components/Practice.tsx`                                             | `Remote.kt` `QuestionBody`, not reachable from navigation (A-03)     |
 | VoiceOrb      | none                                                                                   | none                                                                 |
 | PaletteGrid   | none                                                                                   | none                                                                 |
@@ -73,17 +73,17 @@ These gaps affect every screen, so the per-screen sections do not repeat them.
 
 ## 1. Today (`01-home-today`, J0-02)
 
-**Web: Partial.** Route `/dashboard`, file `app/dashboard/page.tsx`, with `lib/history.ts` and `lib/questions.ts`. `e2e/visual.spec.ts` compares the page with a committed mobile screenshot. It shows a Today header with a static JEE Main chip, Continue learning with a progress bar, a Review due card with Start review, Today's plan as a checklist of practice sets and three score rings.
+**Web: Applied.** Route `/dashboard`, file `components/Today.tsx`, with the view model in `lib/today.ts` built from `lib/lessons.ts`, `lib/review.ts` and `lib/history.ts`. It follows the reference: a graduation cap and the title Today, a greeting by the hour of the day ("Good morning", "Good afternoon", "Good evening"), a JEE Main chip, a Continue learning card for the Maxima and Minima lesson with its subject chip and chapter progress bar, a Flashcards due card with "N due · ~N min" and Start review (or "All caught up" and Open review), Today's plan as a Lesson, Practice and Review checklist, and Subject mastery rings in blue, teal and amber. On the first day, with no lesson opened and no set attempted, a "Build your plan" empty state replaces the cards. From 1024 px the cards sit in two columns: continue and plan on the left, flashcards due and mastery on the right. `tests/today.test.ts` covers `lib/today.ts` and rejects ad-hoc colours, `e2e/today.spec.ts` covers the states, links, token colours and the desktop columns, and `e2e/applied.spec.ts` and `e2e/visual.spec.ts` hold the screenshots with the clock fixed at 19:00 IST.
 
 Gaps:
 
-- No greeting, streak or days-to-exam chip. The backend has no profile, exam date or activity history.
-- Continue learning opens the next unstarted practice set, not a lesson, and its bar is the share of sets finished.
-- Review due counts missed questions. It has no minutes estimate because there are no flashcards (see J7-01).
-- Today's plan lists the practice sets because no roadmap exists (J3-01).
-- The rings show the latest practice score per set, not subject mastery, and use primary, secondary and warning instead of the subject colours.
-- No recent evaluation result, no upcoming tests and no "Build your plan" first-day empty state.
-- No two-column desktop layout.
+- No student name in the greeting, no streak and no days-to-exam count in the chip. The backend has no profile, exam date or activity history.
+- Continue learning always opens the one bundled lesson, because there are no lesson or progress endpoints.
+- Flashcards due counts missed practice questions under the browser-local schedule (see J7-02).
+- Today's plan is built from the lesson, the next unstarted practice set and the due reviews, because no roadmap exists (J3-01). Its header links to PYQ practice instead of a roadmap.
+- The rings show the latest practice score per set, not subject mastery, and use primary, secondary and warning, as the generated CSS has no subject colour variables yet.
+- No recent evaluation result and no upcoming tests.
+- No floating mic button (see the shared shell, J0-01).
 
 **Android: None.** No Today screen exists (A-02). The default page is `Library.kt` `Library`, headed "JEE study", which holds flashcards.
 

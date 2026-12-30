@@ -21,6 +21,16 @@ const seeded = (page: Page) =>
     localStorage.setItem("jee.practice.v1.physics", "[1,0]"),
   );
 const screens: Record<string, Setup> = {
+  // The Today greeting follows the hour, so the clock is fixed to 19:00 IST.
+  "/dashboard": async (page) => {
+    await seeded(page);
+    await page.clock.setFixedTime(new Date("2026-01-15T19:00:00+05:30"));
+    await page.goto("/dashboard");
+    await expect(
+      page.getByRole("heading", { name: "Good evening", level: 2 }),
+    ).toBeVisible();
+    return [];
+  },
   "/library": async (page) => {
     await seeded(page);
     await page.goto("/library");
@@ -82,13 +92,13 @@ test("covers every screen applied.md marks as applied on the web", () => {
     .map((line) => line.split("|").map((cell) => cell.trim()))
     .filter((cells) => cells[6] === "Applied")
     .map((cells) => cells[5].match(/^`(\/[^`]*)`/)?.[1]);
-  expect(applied).toHaveLength(6);
+  expect(applied).toHaveLength(7);
   expect(applied.sort()).toEqual(Object.keys(screens).sort());
 });
 
 for (const [size, viewport] of Object.entries(widths)) {
   test.describe(size, () => {
-    test.use({ viewport });
+    test.use({ viewport, timezoneId: "Asia/Kolkata" });
     for (const [route, setup] of Object.entries(screens)) {
       test("Stitch " + size + " layout " + route, async ({ page }) => {
         const mask = await setup(page);

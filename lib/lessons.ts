@@ -134,6 +134,15 @@ export function loadSection(storage: Pick<Storage, "getItem">, lesson: Lesson) {
     ? value
     : 0;
 }
+// The saved section, or undefined when the lesson has not been opened.
+export function savedSection(
+  storage: Pick<Storage, "getItem">,
+  lesson: Lesson,
+) {
+  return storage.getItem(prefix + lesson.id) === null
+    ? undefined
+    : loadSection(storage, lesson);
+}
 export function saveSection(
   storage: Pick<Storage, "setItem">,
   lesson: Lesson,

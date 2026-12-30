@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { signup } from "./account";
-test.use({ viewport: { width: 390, height: 884 } });
+// The Today greeting follows the hour, so the clock and zone are fixed.
+test.use({ viewport: { width: 390, height: 884 }, timezoneId: "Asia/Kolkata" });
 for (const route of ["dashboard", "practice/physics", "tutor"]) {
   test("Stitch mobile layout /" + route, async ({ page }) => {
     if (route === "tutor") {
@@ -11,6 +12,7 @@ for (const route of ["dashboard", "practice/physics", "tutor"]) {
       await page.addInitScript(() =>
         localStorage.setItem("jee.practice.v1.physics", "[1,0]"),
       );
+      await page.clock.setFixedTime(new Date("2026-01-15T19:00:00+05:30"));
       await page.goto("/" + route);
       if (route === "dashboard")
         await expect(page.getByText("1 missed question")).toBeVisible();
