@@ -82,6 +82,12 @@ export const routes = {
       "Manage sign-in, export your data, sign out or delete your JEE Practice account.",
     noindex: true,
   },
+  "/settings/display": {
+    title: "Display",
+    description:
+      "Choose the theme, text size and motion for JEE Practice in this browser, with no account needed.",
+    noindex: true,
+  },
   "/share": {
     title: "Shared practice result",
     description: "A shared answer to a JEE Advanced 2024 practice question.",

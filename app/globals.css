@@ -101,6 +101,32 @@
       animation-name: fade-in !important;
     }
   }
+  /* The same rules when the display settings ask for reduced motion
+     (lib/preferences.ts). */
+  [data-motion="reduce"],
+  [data-motion="reduce"] *,
+  [data-motion="reduce"] ::before,
+  [data-motion="reduce"] ::after {
+    animation-duration: var(--duration-reduced) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duration-reduced) !important;
+    transition-property:
+      opacity, color, background-color, border-color !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion="reduce"] :is(.enter, .flashcard, .account dialog[open]) {
+    animation-name: fade-in !important;
+  }
+  /* Text size display setting: token type sizes multiply by --text-scale
+     (tailwind.config.mjs) and rem sizes follow the root font size. */
+  html[data-text-size="large"] {
+    --text-scale: 1.125;
+    font-size: 112.5%;
+  }
+  html[data-text-size="larger"] {
+    --text-scale: 1.25;
+    font-size: 125%;
+  }
 }
 @keyframes fade-in {
   from {

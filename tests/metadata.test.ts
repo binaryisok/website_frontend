@@ -119,6 +119,7 @@ test("signed-in, review session, share, offline and design gallery routes are ex
     "/offline",
     "/review/session",
     "/settings",
+    "/settings/display",
     "/share",
     "/tutor",
     "/worksheet",

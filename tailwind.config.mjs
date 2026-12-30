@@ -8,6 +8,8 @@ function map(group, convert) {
   );
 }
 const px = (value) => value + "px";
+// Type sizes follow the text size display setting through --text-scale.
+const scaled = (value) => "calc(" + px(value) + " * var(--text-scale, 1))";
 const config = {
   content: ["./{app,components}/**/*.tsx"],
   theme: {
@@ -16,9 +18,9 @@ const config = {
       spacing: map(tokens.space, px),
       borderRadius: map(tokens.radius, px),
       fontSize: map(tokens.type, (t) => [
-        px(t.fontSize),
+        scaled(t.fontSize),
         {
-          lineHeight: px(t.lineHeight),
+          lineHeight: scaled(t.lineHeight),
           fontWeight: String(t.fontWeight),
           letterSpacing: px(t.letterSpacing),
         },

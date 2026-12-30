@@ -63,6 +63,9 @@ export default function Home() {
         <Link className="underline" href="/settings">
           Account settings
         </Link>
+        <Link className="underline" href="/settings/display">
+          Display settings
+        </Link>
         <Link className="underline" href="/retention">
           Retention notice
         </Link>

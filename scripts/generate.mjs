@@ -85,7 +85,7 @@ const motion = [
 await writeFile(
   "styles/tokens.css",
   `/* Generated from design-system/tokens.json. */
-:root { ${theme("dark")}
+:root, [data-theme="dark"] { ${theme("dark")}
 --radius-md:${resolve(tokens.radius.md)}px;
 --radius-xl:${resolve(tokens.radius.xl)}px;
 --reading-size:${reading.fontSize / 16}rem;
