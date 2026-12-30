@@ -78,6 +78,15 @@ test("every web file the mapping names exists", () => {
   for (const path of new Set(paths)) assert.ok(existsSync(path), path);
 });
 
+test("the contract revision read matches contracts/revision", () => {
+  const pin = readFileSync("contracts/revision", "utf8").trim();
+  const read = doc.match(
+    /\(\.\.\/contracts\/revision\) \(`([0-9a-f]{7,40})`\)/,
+  );
+  assert.ok(read, "the Contracts line names a revision");
+  assert.ok(pin.startsWith(read[1]), read[1] + " is a prefix of " + pin);
+});
+
 test("the Android revision is pinned to a full commit", () => {
   assert.match(
     doc,
