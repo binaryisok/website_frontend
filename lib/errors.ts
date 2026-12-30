@@ -4,7 +4,6 @@
 // is checked before the code. Backend `message` text is never shown to users.
 import type { components as Rest } from "./api/auth";
 import type { components as Frames } from "./api/frames";
-import { LIMIT_ERROR } from "./evaluation";
 
 export type ErrorCode = Rest["schemas"]["ApiError"]["code"];
 export type TutorErrorCode = Extract<
@@ -88,6 +87,9 @@ const byAction: Record<Action, Partial<Record<ErrorCode, string>>> = {
 
 const PASSWORD_LIMIT =
   "Too many password attempts. Wait a few minutes, then try again.";
+/** Shown when the grading limit is reached; lib/evaluation re-exports it. */
+export const LIMIT_ERROR =
+  "The grading limit was reached. Wait a minute, then select Retry.";
 const limits: Record<Action, string> = {
   register: "Too many sign-up attempts. Wait a few minutes, then try again.",
   login: PASSWORD_LIMIT,

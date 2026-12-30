@@ -149,8 +149,8 @@ export function gradedText(results: QuestionResult[]) {
   );
 }
 
-export const LIMIT_ERROR =
-  "The grading limit was reached. Wait a minute, then select Retry.";
+// Defined in lib/errors so pages that only show errors skip this module.
+export { LIMIT_ERROR } from "./errors";
 export const GRADING_ERROR =
   "The grading service did not respond. Select Retry.";
 

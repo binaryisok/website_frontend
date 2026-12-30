@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { Answer } from "../components/Answer";
 import { WorksheetSheet } from "../components/WorksheetSheet";
@@ -271,4 +272,39 @@ test("the worksheet print stylesheet keeps only the sheet, in system colours", (
   );
   assert.match(print, /\.question\s*{\s*break-inside: avoid/);
   assert.doesNotMatch(print, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+});
+
+// Relative modules a file loads at runtime, through imports and re-exports.
+// `import type` and `export type` are erased, so they are skipped.
+function runtimeImports(file: string): string[] {
+  const source = readFileSync(file, "utf8");
+  const specifiers = source.matchAll(
+    /^(?:import|export) (?!type )[^;]*?from "(\.[^"]+)"/gms,
+  );
+  return [...specifiers].map(([, path]) => {
+    const base = join(dirname(file), path);
+    for (const ext of [".ts", ".tsx", "/index.ts"])
+      try {
+        readFileSync(base + ext);
+        return base + ext;
+      } catch {}
+    throw Error(`${file}: cannot resolve ${path}`);
+  });
+}
+
+test("the worksheet client bundle does not load the evaluation module", () => {
+  const seen = new Set<string>();
+  const queue = ["app/worksheet/page.tsx"];
+  while (queue.length) {
+    const file = queue.pop()!;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    // Server actions reach the client as references, not as code.
+    if (/^"use server";/.test(readFileSync(file, "utf8"))) continue;
+    queue.push(...runtimeImports(file));
+  }
+  // The page shows errors through lib/errors, which once imported
+  // LIMIT_ERROR from lib/evaluation and so shipped the grading code.
+  assert.ok(seen.has("lib/errors.ts"));
+  assert.ok(!seen.has("lib/evaluation.ts"), [...seen].join(", "));
 });
