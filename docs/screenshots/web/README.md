@@ -1,8 +1,8 @@
 # Web screenshots
 
-Taken at commit `f23315a7781f0b533d6f69296b69290a095ff45a` (test: check the screenshot commit only in a full clone, since CI checks out one commit) on 2026-12-30.
+Taken at commit `763124199edb27ab4f16104c5bd632668f58d949` (fix: pin the study bar above the safe area and give the study desk the app shell and a landing state) on 2026-12-30.
 
-Every page route of the production build, full page, at desktop 1440×900 and mobile 390×844 CSS pixels, in headless Chromium against the integration stack (`tests/backend.sh`) with its deterministic model double. The two sign-in screens are captured signed out; every other screen is captured signed in with a fresh account, so pages that read browser storage show their empty state. In the full-page mobile captures the fixed bottom navigation appears where the first viewport ends.
+Every page route of the production build, full page, at desktop 1440×900 and mobile 390×844 CSS pixels, in headless Chromium against the integration stack (`tests/backend.sh`) with its deterministic model double. The two sign-in screens are captured signed out; every other screen is captured signed in with a fresh account, so pages that read browser storage show their empty state. The viewport grows to the page height before each capture, so the fixed bottom navigation appears at the end of the page.
 
 Recapture with `npm run screenshots` (`scripts/screenshots.ts`) on a host with Docker and Chromium. It refuses to run when the app source differs from the commit, builds, replaces these files and rewrites this README. Set `PLATFORM_URL` to capture a stack that is already running.
 
