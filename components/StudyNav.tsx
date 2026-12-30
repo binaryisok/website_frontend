@@ -10,6 +10,10 @@ const tabs = [
   ["Practice", "/pyq", "M3 5h14M3 10h10M3 15h5m3 6 1-4 7-7 3 3-7 7z"],
   ["Review", "/review", "M11 3h10v15H11zM7 6l-4 2 4 13 9-1"],
 ];
+// The bar is fixed to the viewport, not placed in the page flow, and pads
+// itself by the device's safe areas so the tabs sit above the home indicator.
+// Pages leave room for it at the end of their content (pb-20 or more on the
+// page's main), and the body adds the bottom safe area (app/globals.css).
 // Screens whose content widens on tablets pass `wide` so the tabs span the
 // same 768 px column from the md breakpoint.
 export function StudyNav({
@@ -22,7 +26,7 @@ export function StudyNav({
   return (
     <nav
       aria-label="Study"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
     >
       <div
         className={

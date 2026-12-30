@@ -15,9 +15,29 @@
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 3px;
   }
-  /* Keep focused controls and their rings clear of the fixed study bar. */
+  /* The root layout sets viewport-fit=cover, so the page reaches under the
+     notch and the home indicator. The body pads itself by the device's safe
+     areas, and by at least the usual 16 px (24 px from sm) margin. */
+  body {
+    padding: theme(spacing.4);
+    padding-left: max(theme(spacing.4), env(safe-area-inset-left));
+    padding-right: max(theme(spacing.4), env(safe-area-inset-right));
+    padding-bottom: calc(theme(spacing.4) + env(safe-area-inset-bottom));
+  }
+  @media (min-width: theme("screens.sm")) {
+    body {
+      padding: theme(spacing.6);
+      padding-left: max(theme(spacing.6), env(safe-area-inset-left));
+      padding-right: max(theme(spacing.6), env(safe-area-inset-right));
+      padding-bottom: calc(theme(spacing.6) + env(safe-area-inset-bottom));
+    }
+  }
+  /* Keep focused controls and their rings clear of the fixed study bar,
+     which grows by the bottom safe area (components/StudyNav.tsx). */
   html:has(nav[aria-label="Study"]) {
-    scroll-padding-bottom: theme(spacing.20);
+    scroll-padding-bottom: calc(
+      theme(spacing.20) + env(safe-area-inset-bottom)
+    );
   }
   main {
     @apply my-10 sm:my-20;
@@ -174,6 +194,10 @@
     background: var(--color-bg);
     @apply p-3;
     border-color: var(--color-border-strong);
+  }
+  /* The study desk banner (app/page.tsx). */
+  .brand h1 {
+    @apply m-0 text-title-lg text-text;
   }
   .kicker {
     @apply mb-1 text-xs font-semibold uppercase tracking-widest;

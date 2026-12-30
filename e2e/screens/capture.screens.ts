@@ -29,11 +29,22 @@ test("capture every screen", async ({ page }, info) => {
       .catch(() => {});
     await page.mouse.move(0, 0);
     await page.evaluate(() => document.fonts.ready);
+    // A full-page capture paints the fixed study bar where it sits in the
+    // first viewport, across the middle of a long page. Growing the viewport
+    // to the page height keeps it at the bottom, as e2e/applied.spec.ts does.
+    const height = await page.evaluate(
+      () => document.documentElement.scrollHeight,
+    );
+    await page.setViewportSize({
+      width: width.width,
+      height: Math.max(width.height, height),
+    });
     await page.screenshot({
       path: `${out}/${width.dir}/${screen.file}.png`,
       fullPage: true,
       animations: "disabled",
       caret: "hide",
     });
+    await page.setViewportSize({ width: width.width, height: width.height });
   }
 });
