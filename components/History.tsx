@@ -6,6 +6,7 @@ import { clearResults, loadResults } from "../lib/history";
 import { deckStatus, decks, plural, summary, type Deck } from "../lib/review";
 import Practice from "./Practice";
 import { StudyNav } from "./StudyNav";
+import { Illustration } from "./EmptyState";
 
 const tint: Record<string, string> = {
   physics: "text-primary",
@@ -140,6 +141,9 @@ export default function History() {
               </>
             ) : (
               <>
+                <Illustration
+                  name={total.answered ? "review-done" : "review-empty"}
+                />
                 <h2 id="review-due" className="m-0 text-headline text-text">
                   {total.answered ? "All caught up" : "Nothing to review yet"}
                 </h2>

@@ -5,6 +5,7 @@ import { StudyNav } from "./StudyNav";
 import { sets } from "../lib/questions";
 import { loadResults } from "../lib/history";
 import { collections, search, type Collection } from "../lib/library";
+import { EmptyState } from "./EmptyState";
 
 // Downloads from the design is left out: offline storage is Android only.
 const tabs = ["Bookmarks", "Collections", "Notes"] as const;
@@ -19,11 +20,23 @@ const short: Record<string, string> = {
   chemistry: "Chem",
   mathematics: "Math",
 };
-const empty: Record<Exclude<Tab, "Collections">, string> = {
-  Bookmarks:
-    "Bookmarking questions is not available yet. Saved questions will appear here.",
-  Notes: "Notes are not available yet. Notes from lessons will appear here.",
-};
+const empty = {
+  Bookmarks: {
+    illustration: "bookmarks",
+    title: "No bookmarks yet",
+    message:
+      "Bookmarking questions is not available yet. Saved questions will appear here.",
+  },
+  Notes: {
+    illustration: "notes",
+    title: "No notes yet",
+    message:
+      "Notes are not available yet. Notes from lessons will appear here.",
+  },
+} as const satisfies Record<
+  Exclude<Tab, "Collections">,
+  Parameters<typeof EmptyState>[0]
+>;
 
 function SearchIcon() {
   return (
@@ -188,7 +201,7 @@ export default function Library() {
         className="space-y-4"
       >
         {tab !== "Collections" ? (
-          <p className="panel text-body-sm text-text-2">{empty[tab]}</p>
+          <EmptyState {...empty[tab]} />
         ) : (
           <>
             {error && (
@@ -207,9 +220,11 @@ export default function Library() {
                 ))}
               </div>
             ) : shown.length === 0 ? (
-              <p className="panel text-body-sm text-text-2">
-                No collections match “{query}”.
-              </p>
+              <EmptyState
+                illustration="search"
+                title="No matching collections"
+                message={"No collections match “" + query + "”."}
+              />
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 {shown.map((item) => (

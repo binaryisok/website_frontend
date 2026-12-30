@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Answer } from "./Answer";
+import { EmptyState } from "./EmptyState";
 import {
   contents,
   isCorrect,
@@ -185,8 +186,10 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
     heading.current?.focus();
   }, [index]);
   const section = index === undefined ? undefined : lesson.sections[index];
-  const value = index === undefined ? 0 : progress(lesson, index);
-  const last = index === lesson.sections.length - 1;
+  // A lesson without sections shows the empty state and the practice link.
+  const blank = lesson.sections.length === 0;
+  const value = index === undefined || blank ? 0 : progress(lesson, index);
+  const last = blank || index === lesson.sections.length - 1;
   // 720px is layout.reading-max-width and 280px is layout.sidebar-width in
   // design-system/tokens.json. From 1280px the page widens past the body
   // column to fit the contents sidebar beside a full-width reader.
@@ -262,7 +265,13 @@ export default function Learn({ lesson }: { lesson: Lesson }) {
             saved.
           </p>
         )}
-        {index === undefined || !section ? (
+        {blank ? (
+          <EmptyState
+            illustration="lesson"
+            title="No sections yet"
+            message="This lesson has no sections yet. Practise questions on the topic in the meantime."
+          />
+        ) : index === undefined || !section ? (
           <div aria-busy="true" className="space-y-4">
             <div className="h-8 w-2/3 rounded-md bg-surface-2" />
             <div className="h-40 rounded-md bg-surface-2" />
