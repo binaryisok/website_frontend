@@ -36,6 +36,18 @@
   --radius-xl: 20px;
   --reading-size: 1.0625rem;
   --reading-line: 1.7058823529411764;
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-deliberate: 480ms;
+  --duration-flip: 360ms;
+  --duration-voice-pulse: 1600ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-linear: cubic-bezier(0, 0, 1, 1);
+  --duration-reduced: 120ms;
 }
 [data-theme="light"] {
   color-scheme: light;

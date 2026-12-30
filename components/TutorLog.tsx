@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Answer } from "./Answer";
 import { TurnError, TutorEmpty } from "./TutorStates";
+import { useReducedMotion } from "./useReducedMotion";
+import { revealedSentences } from "../lib/motion";
 import {
   SLOW_AFTER_MS,
   statusPrefix,
@@ -36,6 +38,7 @@ export function TutorLog({
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, phase]);
   const last = turns.at(-1);
+  const reduced = useReducedMotion();
   return (
     <>
       {phase === "empty" && <TutorEmpty />}
@@ -48,7 +51,7 @@ export function TutorLog({
         className="my-4 flex-auto max-h-[55dvh] overflow-auto space-y-4 empty:my-0 empty:flex-none"
       >
         {turns.map((turn) => (
-          <article key={turn.id}>
+          <article key={turn.id} className="enter">
             <div className="panel question">{turn.question}</div>
             <div
               className="panel answer whitespace-pre-wrap"
@@ -57,6 +60,9 @@ export function TutorLog({
             >
               {turn.status === "complete" ? (
                 <Answer text={turn.answer} />
+              ) : reduced && turn.status === "writing" ? (
+                // Reduced motion reveals a streaming answer per sentence.
+                revealedSentences(turn.answer)
               ) : (
                 turn.answer
               )}

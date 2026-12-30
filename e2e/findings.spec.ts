@@ -51,6 +51,10 @@ test("F1: hovered primary buttons keep a readable label", async ({ page }) => {
   const dictate = page.getByRole("button", { name: "Dictate" });
   const before = (await colours(dictate)).background;
   await dictate.hover();
+  // Read the colour once the hover transition has finished.
+  await dictate.evaluate((node) =>
+    Promise.all(node.getAnimations().map((a) => a.finished)),
+  );
   expect((await colours(dictate)).background).not.toBe(before);
 });
 

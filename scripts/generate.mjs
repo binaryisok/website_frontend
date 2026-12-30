@@ -68,6 +68,20 @@ function theme(name) {
   return "color-scheme:" + name + ";" + variables.join("\n");
 }
 const reading = resolve(tokens.type.reading);
+// Motion durations and easings, plus the reduced-motion fade length.
+const { duration, easing, reduced } = tokens.motion;
+const motion = [
+  ...Object.entries(duration)
+    .filter(([, item]) => item.$value)
+    .map(([key, item]) => "--duration-" + key + ":" + item.$value + ";"),
+  ...Object.entries(easing)
+    .filter(([, item]) => item.$value)
+    .map(
+      ([key, item]) =>
+        "--ease-" + key + ":cubic-bezier(" + item.$value.join(",") + ");",
+    ),
+  "--duration-reduced:" + reduced["fallback-duration"].$value + ";",
+].join("\n");
 await writeFile(
   "styles/tokens.css",
   `/* Generated from design-system/tokens.json. */
@@ -76,6 +90,7 @@ await writeFile(
 --radius-xl:${resolve(tokens.radius.xl)}px;
 --reading-size:${reading.fontSize / 16}rem;
 --reading-line:${reading.lineHeight / reading.fontSize};
+${motion}
 }
 [data-theme="light"] { ${theme("light")} }
 `,

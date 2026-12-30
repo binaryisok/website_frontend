@@ -187,7 +187,11 @@ test.describe("on a wide screen", () => {
     // Leave the entry so the hover surface does not apply.
     await page.mouse.move(0, 0);
 
-    const styles = await contents.evaluate((node) => {
+    const styles = await contents.evaluate(async (node) => {
+      // Read the colours once the state transitions have finished.
+      await Promise.all(
+        node.getAnimations({ subtree: true }).map((a) => a.finished),
+      );
       const root = getComputedStyle(document.documentElement);
       const color = (name: string) => {
         const probe = document.createElement("i");

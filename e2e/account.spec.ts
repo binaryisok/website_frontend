@@ -126,7 +126,9 @@ test("account screen shows the profile, sign-in, data, session and danger zone",
 
   // On a phone the dialog is a bottom sheet with a close button.
   await open.click();
-  const sheet = await dialog.evaluate((element) => {
+  const sheet = await dialog.evaluate(async (element) => {
+    // Measure where the sheet settles, after its entrance animation.
+    await Promise.all(element.getAnimations().map((a) => a.finished));
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
     return {
@@ -143,7 +145,9 @@ test("account screen shows the profile, sign-in, data, session and danger zone",
   // From 640px it is a centred dialog with rounded corners.
   await page.setViewportSize({ width: 1024, height: 884 });
   await open.click();
-  const centred = await dialog.evaluate((element) => {
+  const centred = await dialog.evaluate(async (element) => {
+    // Measure where the sheet settles, after its entrance animation.
+    await Promise.all(element.getAnimations().map((a) => a.finished));
     const box = element.getBoundingClientRect();
     return {
       gap: Math.abs(box.top - (window.innerHeight - box.bottom)) <= 1,

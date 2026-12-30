@@ -114,7 +114,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
       });
       expect(timing).toEqual(
         reducedMotion === "reduce"
-          ? [0.00001, 0.00001, "1", "auto"]
+          ? [0.12, 0.12, "1", "auto"]
           : [2, 2, "infinite", "auto"],
       );
     },
