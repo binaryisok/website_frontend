@@ -25,16 +25,16 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 | 5   | `05-pyq-search`             | J4-01 | PYQ semantic search      | none (`/pyq` is one sample question)       | None       | none                                  | None           |
 | 6   | `06-assessment-question`    | J5-04 | Test-taking              | `/practice/[subject]`, `Practice.tsx`      | Partial    | none                                  | None           |
 | 7   | `07-evaluation-review`      | J6-07 | Annotated review         | `/evaluate`, `components/EvaluationResult.tsx` | Partial    | none (`Grading.kt` is text grading)   | None           |
-| 8   | `08-flashcard-review`       | J7-02 | Flashcard review session | none (`/review` retries missed questions)  | None       | `Review.kt` `Review`                  | Partial        |
+| 8   | `08-flashcard-review`       | J7-02 | Flashcard review session | `/review/session`, `components/Flashcards.tsx` | Applied    | `Review.kt` `Review`                  | Partial        |
 | 9   | `09-library-collections`    | J4-07 | Library                  | `/library`, `components/Library.tsx`       | Applied    | none (`Library.kt` holds flashcards)  | None           |
 | 10  | `10-learn-lesson-reader`    | J3-04 | Lesson reader            | `/learn`, `components/Learn.tsx`           | Applied    | none                                  | None           |
 | 11  | `11-assessment-tests-hub`   | J5-01 | Tests hub                | `/assessment`, `components/Assessment.tsx` | Applied    | none (`Study.kt` `Assessment` is Worksheets) | None    |
 | 12  | `12-account`                | J8-02 | Account                  | `/settings`, `components/Account.tsx`      | Applied    | `AccountPanel.kt` `AccountPanel`      | Partial        |
 | 13  | `13-flashcards-review-home` | J7-01 | Review home              | `/review`, `components/History.tsx`        | Applied    | `Library.kt` `Library` and `Review.kt` | Partial       |
 
-Web applies 5 screens and covers 5 more in part. Android covers 4 screens in part and has nothing for the other 9.
+Web applies 6 screens and covers 5 more in part. Android covers 4 screens in part and has nothing for the other 9.
 
-`e2e/applied.spec.ts` compares each of the 5 applied web screens with a committed full-page screenshot at 390 × 884 (mobile), 768 × 1024 (tablet), 1024 × 768 (tablet landscape) and 1280 × 800 (desktop), checks that none scrolls sideways, and fails if the Applied rows in this summary and the routes it captures differ.
+`e2e/applied.spec.ts` compares each of the 6 applied web screens with a committed full-page screenshot at 390 × 884 (mobile), 768 × 1024 (tablet), 1024 × 768 (tablet landscape) and 1280 × 800 (desktop), checks that none scrolls sideways, and fails if the Applied rows in this summary and the routes it captures differ.
 
 **Tablet layout.** From Tailwind's `md` breakpoint (768 px), Library, Tests and Review widen their column from 576 px to 768 px and the study bar tabs follow it (`StudyNav` `wide`). Library shows three collection cards per row, Tests shows mock and chapter test cards two per row, and Review shows decks two per row. The Learn progress bar and Previous and Next buttons line up with the 720 px reader instead of overhanging it by 16 px or sitting 16 px inside it. Account drops the base `main` margin from 640 px, so its sticky app bar starts at the top as on phones. The study bar stays a bottom bar at every width; the medium-width rail and the 280 px expanded sidebar in `design-system.md` are not built, because they would change every study page, not just these five.
 
@@ -153,7 +153,14 @@ Gaps:
 
 ## 8. Flashcard review session (`08-flashcard-review`, J7-02)
 
-**Web: None.** Start review on `/review` opens `components/Practice.tsx` with the missed questions of one practice set and a "Back to review" button. There is no flip card, no four grade buttons with intervals, no Space and 1 to 4 shortcuts, no undo, edit or suspend. The backend has no flashcard or spaced-repetition endpoint.
+**Web: Applied.** Route `/review/session`, file `components/Flashcards.tsx`, with `lib/flashcards.ts`. Tests: `tests/flashcards.test.ts`, `e2e/flashcards.spec.ts` and `e2e/applied.spec.ts`. Start review on `/review` opens it. Each card is a missed question from the latest practice result: the top bar has a close button, a progress bar and the done count, then a subject dot and "Subject · Topic" chip, and a card (radius `lg`, `border-strong`) with the prompt. Show answer or Space flips it to the correct choice, the worked solution in a bordered box and a source link to the practice set. Again, Hard, Good and Easy sit in a bottom bar with their next interval (<1m, 6m, 1d and 4d for a new card) and keys 1 to 4. Again sends the card to the back of the session. The other grades schedule it in this browser (`jee.review.v1`), so `/review` counts it as scheduled until it is due, and the session resumes after a reload. Undo last grade restores the card and its schedule entry. The flip uses `duration.flip` and becomes a crossfade with reduced motion. The `srs.*` colours equal `error`, `warning`, `primary` and `success` in both themes, so the buttons use those classes.
+
+Gaps:
+
+- Cards are the missed multiple-choice questions, with the correct choice as the answer. The backend has no flashcard or spaced-repetition endpoint, so there are no authored cards, no sync across devices and no edit or suspend.
+- Prompts and answers are plain text from the bundled sets, so the session has no KaTeX or `\ce{}` rendering yet.
+- The session complete screen (J7-03) shows the cards reviewed, the Again count and the next due time, without retention or time spent.
+- A deck row on `/review` still retries its missed questions as multiple choice in `components/Practice.tsx`. There is no deck detail (J7-04).
 
 **Android: Partial.** `Review.kt` `Review` and `ReviewCard` show a prompt, Reveal answer, and Again or Good, scheduled by `Schedule.kt`. Gaps: no card surface, grade buttons sit inline instead of in thumb reach, two grades instead of four, no progress (A-22). Save failure text is not in the error colour (A-24). Leaving the tab discards the review (A-26). No flip or crossfade.
 
@@ -207,13 +214,13 @@ Gaps:
 
 ## 13. Review home (`13-flashcards-review-home`, J7-01)
 
-**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts`, `e2e/review.spec.ts` and `e2e/applied.spec.ts`. It shows the title in a sticky app bar on the page background, as in the reference, then the due card with count and minutes, Start review, Latest accuracy and the Decks list.
+**Web: Applied.** Route `/review`, file `components/History.tsx`, with `lib/review.ts`. Tests: `tests/review.test.ts`, `e2e/review.spec.ts` and `e2e/applied.spec.ts`. It shows the title in a sticky app bar on the page background, as in the reference, then the due card with count and minutes, Start review (which opens the J7-02 session at `/review/session`), Latest accuracy and the Decks list. Graded cards count as scheduled, not due, until their interval passes.
 
 Gaps:
 
 - Decks are practice sets and due items are missed questions. The backend has no flashcard or spaced-repetition endpoint.
 - No 7-day retention figure or 4-week heatmap, because results have no dates. Accuracy over the latest results replaces them.
-- No settings icon, daily limit or suggested-cards banner. "All caught up" has no next due time.
+- No settings icon, daily limit or suggested-cards banner. "All caught up" names the next due time only for cards graded in a review session.
 
 **Android: Partial.** `Library.kt` shows a Review cards button and `Review.kt` shows "All caught up" when nothing is due. Gaps: no due count or minutes before starting and no next due time (A-23). No decks list, accuracy or heatmap.
 

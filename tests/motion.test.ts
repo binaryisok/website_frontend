@@ -77,13 +77,14 @@ test("reduced motion turns movement into a 120ms opacity fade", () => {
   );
   assert.match(
     reducedBlock,
-    /\.enter,\s+\.account dialog\[open\] {\s+animation-name: fade-in !important;/,
+    /\.enter,\s+\.flashcard,\s+\.account dialog\[open\] {\s+animation-name: fade-in !important;/,
   );
   assert.match(keyframes("fade-in"), /opacity: 0;/);
   assert.doesNotMatch(keyframes("fade-in"), /translate|transform|scale/);
   // The full-motion keyframes are the ones that move.
   assert.match(keyframes("enter"), /translate: 0 4px;/);
   assert.match(keyframes("sheet-in"), /translate: 0 16px;/);
+  assert.match(keyframes("flip"), /rotateY\(-90deg\)/);
 });
 
 test("printing stops every transition and animation", () => {

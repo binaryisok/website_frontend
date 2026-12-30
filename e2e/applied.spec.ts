@@ -63,6 +63,16 @@ const screens: Record<string, Setup> = {
     ).toBeVisible();
     return [];
   },
+  // The reference shows the card with its answer and the four grades.
+  "/review/session": async (page) => {
+    await seeded(page);
+    await page.goto("/review/session");
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await expect(
+      page.getByRole("button", { name: "Easy, next in 4 days" }),
+    ).toBeVisible();
+    return [];
+  },
 };
 
 test("covers every screen applied.md marks as applied on the web", () => {
@@ -72,7 +82,7 @@ test("covers every screen applied.md marks as applied on the web", () => {
     .map((line) => line.split("|").map((cell) => cell.trim()))
     .filter((cells) => cells[6] === "Applied")
     .map((cells) => cells[5].match(/^`(\/[^`]*)`/)?.[1]);
-  expect(applied).toHaveLength(5);
+  expect(applied).toHaveLength(6);
   expect(applied.sort()).toEqual(Object.keys(screens).sort());
 });
 
@@ -100,7 +110,7 @@ for (const [size, viewport] of Object.entries(widths)) {
           height: Math.max(viewport.height, height),
         });
         await expect(page).toHaveScreenshot(
-          route.slice(1) + "-" + size + ".png",
+          route.slice(1).replaceAll("/", "-") + "-" + size + ".png",
           { fullPage: true, mask, maxDiffPixelRatio: 0.002 },
         );
       });

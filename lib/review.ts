@@ -1,62 +1,71 @@
 import { sets } from "./questions";
 import { misses } from "./history";
+import { cardId, isDue, type Schedule } from "./flashcards";
 
 export type Deck = {
   id: string;
   title: string;
   total: number;
   due: number;
+  later: number;
   solved: number;
   fresh: number;
 };
 export type Summary = {
   due: number;
+  later: number;
   minutes: number;
   fresh: number;
   correct: number;
   answered: number;
   accuracy?: number;
-  next?: string;
 };
 
 // A JEE multiple-choice question takes about a minute to re-attempt.
 export const minutesPerQuestion = 1;
 
 // Decks are the bundled question sets. Missed questions in the latest stored
-// result are due; sets never attempted count as new. The backend has no
-// flashcard or spaced-repetition endpoints yet.
-export function decks(results: Record<string, number[]>): Deck[] {
+// result are flashcards: due until graded, then again once the flashcard
+// schedule says so (`later` until then). Sets never attempted count as new.
+// The backend has no flashcard or spaced-repetition endpoints yet.
+export function decks(
+  results: Record<string, number[]>,
+  schedule: Schedule = {},
+  now = 0,
+): Deck[] {
   return Object.entries(sets).map(([id, set]) => {
     const total = set.questions.length;
     const answers = results[id];
-    const due = answers ? misses(id, answers).length : 0;
+    const missed = answers ? misses(id, answers) : [];
+    const due = missed.filter((i) =>
+      isDue(schedule, cardId(id, i), now),
+    ).length;
     return {
       id,
       title: set.topic,
       total,
       due,
-      solved: answers ? total - due : 0,
+      later: missed.length - due,
+      solved: answers ? total - missed.length : 0,
       fresh: answers ? 0 : total,
     };
   });
 }
 
-// The next deck to review is the one with the largest share of misses.
 export function summary(list: Deck[]): Summary {
-  const due = list.reduce((sum, d) => sum + d.due, 0);
-  const correct = list.reduce((sum, d) => sum + d.solved, 0);
-  const answered = list.reduce((sum, d) => sum + (d.fresh ? 0 : d.total), 0);
-  const next = list
-    .filter((d) => d.due > 0)
-    .sort((a, b) => b.due / b.total - a.due / a.total)[0]?.id;
+  const sum = (pick: (d: Deck) => number) =>
+    list.reduce((total, d) => total + pick(d), 0);
+  const due = sum((d) => d.due);
+  const correct = sum((d) => d.solved);
+  const answered = sum((d) => (d.fresh ? 0 : d.total));
   return {
     due,
+    later: sum((d) => d.later),
     minutes: Math.ceil(due * minutesPerQuestion),
-    fresh: list.reduce((sum, d) => sum + d.fresh, 0),
+    fresh: sum((d) => d.fresh),
     correct,
     answered,
     accuracy: answered ? Math.round((correct / answered) * 100) : undefined,
-    next,
   };
 }
 
@@ -65,6 +74,7 @@ export const plural = (n: number, word: string) =>
 
 export function deckStatus(deck: Deck) {
   if (deck.fresh) return plural(deck.fresh, "new question");
-  if (!deck.due) return deck.solved + " solved · all correct";
-  return deck.due + " due · " + deck.solved + " solved";
+  if (deck.due) return deck.due + " due · " + deck.solved + " solved";
+  if (deck.later) return deck.solved + " solved · " + deck.later + " scheduled";
+  return deck.solved + " solved · all correct";
 }

@@ -1,9 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { sets } from "../lib/questions";
 import { clearResults, loadResults } from "../lib/history";
 import { deckStatus, decks, plural, summary, type Deck } from "../lib/review";
+import {
+  clearSchedule,
+  intervalWords,
+  loadSchedule,
+  nextDue,
+  cards,
+  type Schedule,
+} from "../lib/flashcards";
 import Practice from "./Practice";
 import { StudyNav } from "./StudyNav";
 import { Illustration } from "./EmptyState";
@@ -51,7 +60,7 @@ function DeckRow({ deck, onReview }: { deck: Deck; onReview: () => void }) {
   );
   return (
     <li>
-      {deck.due > 0 ? (
+      {deck.due + deck.later > 0 ? (
         <button
           type="button"
           className="deck"
@@ -74,12 +83,17 @@ function DeckRow({ deck, onReview }: { deck: Deck; onReview: () => void }) {
 }
 
 export default function History() {
+  const router = useRouter();
   const [results, setResults] = useState<Record<string, number[]>>();
+  const [schedule, setSchedule] = useState<Schedule>({});
+  const [now, setNow] = useState(0);
   const [error, setError] = useState(false);
   const [active, setActive] = useState<string>();
   function refresh() {
     try {
       setResults(loadResults(localStorage));
+      setSchedule(loadSchedule(localStorage));
+      setNow(Date.now());
       setError(false);
     } catch {
       setError(true);
@@ -92,6 +106,7 @@ export default function History() {
     if (!confirm("Delete all practice results on this browser?")) return;
     try {
       clearResults();
+      clearSchedule(localStorage);
       refresh();
     } catch {
       setError(true);
@@ -108,8 +123,11 @@ export default function History() {
         }}
       />
     );
-  const list = decks(results ?? {});
+  const list = decks(results ?? {}, schedule, now);
   const total = summary(list);
+  const comeback = total.later
+    ? nextDue(cards(results ?? {}), schedule)
+    : undefined;
   return (
     <main className="study review mx-auto my-0 max-w-xl space-y-4 pb-24 md:max-w-3xl">
       <header className="sticky top-0 z-10 -mx-4 bg-bg px-4 py-3">
@@ -134,7 +152,7 @@ export default function History() {
                 </h2>
                 <button
                   className="w-full"
-                  onClick={() => setActive(total.next)}
+                  onClick={() => router.push("/review/session")}
                 >
                   Start review
                 </button>
@@ -148,9 +166,13 @@ export default function History() {
                   {total.answered ? "All caught up" : "Nothing to review yet"}
                 </h2>
                 <p className="text-body-sm text-text-2">
-                  {total.answered
-                    ? "Every answered question is correct. Practise a new set to add more."
-                    : "Complete a set to see your missed questions here."}
+                  {comeback !== undefined
+                    ? "Next card due in " +
+                      intervalWords(Math.max(comeback - now, 0)) +
+                      "."
+                    : total.answered
+                      ? "Every answered question is correct. Practise a new set to add more."
+                      : "Complete a set to see your missed questions here."}
                 </p>
               </>
             )}

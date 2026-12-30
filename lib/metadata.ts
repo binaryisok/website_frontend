@@ -70,6 +70,12 @@ export const routes = {
     description:
       "Questions you missed, grouped into decks, ready for spaced review.",
   },
+  "/review/session": {
+    title: "Review session",
+    description:
+      "Flip each missed question as a flashcard and grade it Again, Hard, Good or Easy to schedule the next review.",
+    noindex: true,
+  },
   "/settings": {
     title: "Account",
     description:

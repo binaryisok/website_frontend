@@ -23,7 +23,9 @@ test("saved results, interrupted retry, correction and deletion", async ({
     page.getByRole("heading", { name: "1 question due · ~1 min" }),
   ).toBeVisible();
   await expect(physicsDeck(page, "1 due · 1 solved")).toBeVisible();
-  await page.getByRole("button", { name: "Start review" }).click();
+  // A deck retries its missed questions as multiple choice; Start review
+  // opens the flashcard session (e2e/flashcards.spec.ts).
+  await physicsDeck(page, "1 due · 1 solved").click();
   await page.getByLabel("20 m", { exact: true }).check();
   await page.getByText("Check answer").click();
   await page.reload();
@@ -158,11 +160,12 @@ test("review home follows the flashcards design with the existing tokens", async
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.setViewportSize({ width: 390, height: 884 });
 
-  // Start review opens the deck with the largest share of misses.
+  // Start review opens the flashcard session over every due question.
   await page.getByRole("button", { name: "Start review" }).click();
+  await expect(page).toHaveURL(/\/review\/session$/);
   await expect(
-    page.getByRole("heading", { name: "Chemistry", level: 1 }),
-  ).toBeVisible();
+    page.getByRole("progressbar", { name: "Review progress" }),
+  ).toHaveAttribute("aria-valuemax", "3");
 });
 test("practice survives denied storage", async ({ page }) => {
   await page.addInitScript(() =>
