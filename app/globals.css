@@ -259,12 +259,19 @@
     @apply bg-bg text-text-2 hover:underline;
   }
 }
-/* Worksheet print: only the questions and the answer key, in the paper's own
-   colours (Canvas and CanvasText under a light colour scheme), one question
-   never split across pages. */
+/* Print and PDF (the browser's Save as PDF). The worksheet, the evaluation
+   results and the review home print as paper: Canvas and CanvasText under a
+   light colour scheme, because the dark-default tokens would print light grey
+   on white. Controls, navigation and progress bars are left off the page,
+   cards are not split across pages, and every page is numbered. */
 @media print {
   @page {
     margin: 15mm;
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 9pt;
+      color: GrayText;
+    }
   }
   /* Paper has no motion: print the final colours, not a transition frame. */
   *,
@@ -273,18 +280,24 @@
     transition: none !important;
     animation: none !important;
   }
-  :root:has(main.worksheet) {
+  :root:has(main.worksheet, main.review, main.evaluation > .results) {
     color-scheme: light;
   }
-  body:has(main.worksheet) {
+  body:has(main.worksheet, main.review, main.evaluation > .results) {
+    margin: 0;
+    padding: 0;
+    max-width: none;
     background: Canvas;
     color: CanvasText;
   }
-  main.worksheet {
+  main.worksheet,
+  main.review,
+  main.evaluation:has(> .results) {
     margin: 0;
     padding: 0;
     max-width: none;
   }
+  /* Worksheet: only the questions and, on its own page, the answer key. */
   main.worksheet > :not(.sheet) {
     display: none !important;
   }
@@ -308,5 +321,41 @@
   main.worksheet .sheet .key {
     display: block;
     break-before: page;
+  }
+  /* Evaluation: once there are results, only the graded questions, each with
+     its answer and the grader's feedback. */
+  main.evaluation:has(> .results) > :not(.results) {
+    display: none !important;
+  }
+  main.evaluation .results :is(a, button) {
+    display: none !important;
+  }
+  /* Review home: the due summary, accuracy and decks, without the buttons,
+     the accuracy bar or the study bar. The deck rows are links and buttons,
+     so they stay and print as plain bordered rows. */
+  main.review header {
+    position: static;
+    padding: 0 0 1rem;
+    margin: 0;
+  }
+  main.review nav,
+  main.review [role="progressbar"],
+  main.review button:not(.deck),
+  main.review > p:not([role]),
+  main.review .deck svg {
+    display: none !important;
+  }
+  /* Component rules such as .review .deck outrank this one, so it wins with
+     !important; it applies only on paper. */
+  :is(main.review, main.evaluation .results) * {
+    color: inherit !important;
+    background: none !important;
+    border-color: GrayText !important;
+    box-shadow: none !important;
+  }
+  main.review .panel,
+  main.review li,
+  main.evaluation .results li {
+    break-inside: avoid;
   }
 }

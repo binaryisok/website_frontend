@@ -254,3 +254,58 @@ test("Retry grading and Retry PDF update at once and roll back when the request 
     page.getByRole("link", { name: "Download annotated PDF" }),
   ).toBeFocused({ timeout: 60000 });
 });
+
+test("graded results print as paper without the form or controls", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  await upload(page, "Q1. Force = 6\nQ2.");
+  await page.getByRole("button", { name: "Evaluate" }).click();
+  const link = page.getByRole("link", { name: "Download annotated PDF" });
+  await expect(link).toBeVisible({ timeout: 60000 });
+  const first = page.getByRole("listitem", { name: "Question 1" });
+  await expect(first).toContainText("Include units: 6 N.");
+
+  await page.emulateMedia({ media: "print" });
+  for (const hidden of [
+    page.locator("form"),
+    page.getByRole("status"),
+    page.getByRole("link", { name: "Back to tutor" }),
+    page.getByRole("heading", { name: "Evaluate an answer" }),
+    link,
+    first.getByRole("link", { name: "Ask tutor about this" }),
+  ])
+    await expect(hidden).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Results" })).toBeVisible();
+  await expect(first.getByRole("region", { name: "Feedback" })).toBeVisible();
+  const paper = await first.evaluate((node) => {
+    const box = node.querySelector("p.whitespace-pre-wrap")!;
+    return {
+      body: getComputedStyle(document.body).backgroundColor,
+      ink: getComputedStyle(box).color,
+      fill: getComputedStyle(box).backgroundColor,
+      breakInside: getComputedStyle(node).breakInside,
+    };
+  });
+  expect(paper).toEqual({
+    body: "rgb(255, 255, 255)",
+    ink: "rgb(0, 0, 0)",
+    fill: "rgba(0, 0, 0, 0)",
+    breakInside: "avoid",
+  });
+
+  const parser = new PDFParse({ data: await page.pdf({ format: "A4" }) });
+  try {
+    const text = (await parser.getText()).text.replace(/\s+/g, " ");
+    expect(text).toMatch(
+      /Results Question 1 ✓ ?Graded Your answer Force = 6 Feedback AI grader Include units: 6 N\./,
+    );
+    expect(text).toContain("No answer written.");
+    expect(text).toContain("Page 1 of 1");
+    expect(text).not.toContain("Ask tutor about this");
+    expect(text).not.toContain("Answer script");
+  } finally {
+    await parser.destroy();
+  }
+});

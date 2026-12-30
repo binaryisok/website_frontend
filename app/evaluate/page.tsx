@@ -224,7 +224,7 @@ export default function Evaluate() {
     setBusy(false);
   }
   return (
-    <main className="mx-auto max-w-xl space-y-5">
+    <main className="evaluation mx-auto max-w-xl space-y-5">
       <Link href="/tutor">Back to tutor</Link>
       <h1>Evaluate an answer</h1>
       <form
@@ -295,7 +295,10 @@ export default function Evaluate() {
         </a>
       )}
       {results.length > 0 && (
-        <section aria-labelledby="results-heading" className="space-y-3">
+        <section
+          aria-labelledby="results-heading"
+          className="results space-y-3"
+        >
           <h2 id="results-heading">Results</h2>
           <ol className="space-y-3">
             {results.map((result, i) => (

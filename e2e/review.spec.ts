@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { PDFParse } from "pdf-parse";
 async function complete(page: Page) {
   await page.goto("/practice/physics");
   for (const [answer, next] of [
@@ -179,4 +180,70 @@ test("practice survives denied storage", async ({ page }) => {
     .getByRole("link", { name: "Practise Motion & energy, 2 new questions" })
     .click();
   await expect(page).toHaveURL(/\/practice\/physics$/);
+});
+
+test("the review home prints as paper and saves as a numbered PDF", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("jee.practice.v1.physics", "[1,0]");
+    localStorage.setItem("jee.practice.v1.chemistry", "[1,1]");
+  });
+  await page.goto("/review");
+  await expect(
+    page.getByRole("heading", { name: "3 questions due · ~3 min" }),
+  ).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  for (const hidden of [
+    page.getByRole("navigation", { name: "Study" }),
+    page.getByRole("button", { name: "Start review" }),
+    page.getByRole("button", { name: "Clear results" }),
+    page.getByRole("progressbar", { name: "Latest accuracy" }),
+    page.getByText(/Only your latest completed set/),
+    page.locator(".deck svg").first(),
+  ])
+    await expect(hidden).toBeHidden();
+  await expect(
+    page.getByRole("region", { name: "Decks" }).getByRole("listitem"),
+  ).toHaveCount(3);
+  await expect(page.getByText("1 of 4 correct")).toBeVisible();
+  const paper = await page.evaluate(() => {
+    const style = (selector: string) =>
+      getComputedStyle(document.querySelector(selector)!);
+    return {
+      body: style("body").backgroundColor,
+      header: style("main header").position,
+      title: style("h1").color,
+      deck: style(".deck").color,
+      deckFill: style(".deck").backgroundColor,
+      chip: style(".deck .chip").color,
+      panel: style("main section.panel").backgroundColor,
+      breakInside: style("main .deck").breakInside,
+      item: style("main li").breakInside,
+    };
+  });
+  expect(paper).toEqual({
+    body: "rgb(255, 255, 255)",
+    header: "static",
+    title: "rgb(0, 0, 0)",
+    deck: "rgb(0, 0, 0)",
+    deckFill: "rgba(0, 0, 0, 0)",
+    chip: "rgb(0, 0, 0)",
+    panel: "rgba(0, 0, 0, 0)",
+    breakInside: "auto",
+    item: "avoid",
+  });
+
+  const parser = new PDFParse({ data: await page.pdf({ format: "A4" }) });
+  try {
+    const text = (await parser.getText()).text.replace(/\s+/g, " ");
+    expect(text).toContain("3 questions due · ~3 min");
+    expect(text).toContain("Motion & energy");
+    expect(text).toContain("Page 1 of 1");
+    expect(text).not.toContain("Start review");
+    expect(text).not.toContain("Clear results");
+  } finally {
+    await parser.destroy();
+  }
 });
