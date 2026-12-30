@@ -175,6 +175,8 @@ test("keyboard reaches the conversation, recording and reply audio controls", as
     "PYQ practice",
     "Create worksheet",
     "Evaluate worksheet",
+    "Export Markdown",
+    "Export PDF",
     "Practice questions",
     "Your question",
   ];
@@ -268,6 +270,8 @@ test("keyboard reaches Stop answer and failed upload recovery", async ({
     "PYQ practice",
     "Create worksheet",
     "Evaluate worksheet",
+    "Export Markdown",
+    "Export PDF",
     "Practice questions",
     "Your question",
     "Dictate",

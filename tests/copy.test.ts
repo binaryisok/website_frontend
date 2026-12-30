@@ -66,9 +66,10 @@ const actions: Action[] = [
   "pdf",
   "worksheet",
   "worksheet-pdf",
+  "transcript-pdf",
 ];
 // PDF messages state the cause; the page adds the next step after them.
-const causeOnly = new Set<Action>(["pdf", "worksheet-pdf"]);
+const causeOnly = new Set<Action>(["pdf", "worksheet-pdf", "transcript-pdf"]);
 const statuses = [0, 400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 502];
 
 test("every backend error message names its cause and a next step", () => {

@@ -28,6 +28,7 @@ const actions: Action[] = [
   "pdf",
   "worksheet",
   "worksheet-pdf",
+  "transcript-pdf",
 ];
 const envelope = (code: string, message: string) => ({
   code,

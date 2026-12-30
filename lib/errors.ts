@@ -22,7 +22,8 @@ export type Action =
   | "evaluation"
   | "pdf"
   | "worksheet"
-  | "worksheet-pdf";
+  | "worksheet-pdf"
+  | "transcript-pdf";
 
 const CREDENTIALS =
   "Enter a valid email and a password of 12 to 128 characters.";
@@ -78,6 +79,11 @@ const byAction: Record<Action, Partial<Record<ErrorCode, string>>> = {
     BAD_REQUEST: "The PDF could not be built from this worksheet.",
     PAYLOAD_TOO_LARGE: "This worksheet is too long for one PDF.",
   },
+  "transcript-pdf": {
+    BAD_REQUEST: "The PDF could not be built from this conversation.",
+    PAYLOAD_TOO_LARGE:
+      "This conversation is too long for one PDF. Export Markdown instead.",
+  },
 };
 
 const PASSWORD_LIMIT =
@@ -93,6 +99,7 @@ const limits: Record<Action, string> = {
   pdf: "The PDF limit was reached. Wait a minute, then try again.",
   worksheet: "The worksheet limit was reached. Wait a minute, then try again.",
   "worksheet-pdf": "The PDF limit was reached. Wait a minute, then try again.",
+  "transcript-pdf": "The PDF limit was reached. Wait a minute, then try again.",
 };
 
 /** Shown when the backend cannot be reached or answers with a 502 or 503. */
@@ -115,6 +122,7 @@ const fallbacks: Record<Action, string> = {
   pdf: PDF_FAILURE,
   worksheet: "Could not create the worksheet. Check your topic and try again.",
   "worksheet-pdf": PDF_FAILURE,
+  "transcript-pdf": PDF_FAILURE,
 };
 
 function codeOf(error: unknown): ErrorCode | undefined {

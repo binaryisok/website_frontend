@@ -20,6 +20,7 @@ import { SessionFailure } from "./TutorStates";
 import { useTutorFocus } from "./useTutorFocus";
 import { TutorRetries } from "./TutorRetries";
 import { SLOW_MESSAGE, TutorLog, useSlowResponse } from "./TutorLog";
+import { TutorExport } from "./TutorExport";
 
 function canSpeak() {
   return (
@@ -420,6 +421,7 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
       </header>
       <TutorLog turns={turns} phase={state} retrySlow={retrySlow} />
       {!writing && <FollowUps subject={subject} />}
+      {!writing && last && <TutorExport turns={turns} announce={setNotice} />}
       <PracticePrompts
         prompts={prompts}
         open={!last}
