@@ -175,3 +175,18 @@ test("audit: the steps table matches the walk and its screenshots", () => {
   for (const shot of walked)
     assert.ok(existsSync(`docs/ui-audit/web/${shot}`), shot);
 });
+
+test("audit: every finding is fixed with a test or blocked in a named repo", () => {
+  const findings = readFileSync("docs/ui-audit/FINDINGS.md", "utf8");
+  const defects = findings.slice(findings.indexOf("## Defects"));
+  const rows = [...defects.matchAll(/^\| (F\d+)\s+\| ([^|]+?)\s+\|/gm)];
+  assert.equal(rows.length, 18);
+  const tests =
+    readFileSync("tests/findings.test.ts", "utf8") +
+    readFileSync("e2e/findings.spec.ts", "utf8");
+  for (const [, id, status] of rows) {
+    if (status === "Fixed")
+      assert.match(tests, new RegExp(`test\\("[^"]*\\b${id}\\b[^"]*"`), id);
+    else assert.match(status, /^Blocked \(website_[a-z_]+\)$/, id);
+  }
+});
