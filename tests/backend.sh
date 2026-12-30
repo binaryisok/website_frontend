@@ -12,8 +12,13 @@ trap cleanup EXIT
 trap 'exit' INT TERM
 git clone -q --no-checkout https://github.com/binaryisok/website_backend "$API_BUILD"
 git -C "$API_BUILD" checkout -q "$(cat contracts/revision)"
-cmp contracts/openapi.json "$API_BUILD/openapi.json"
-for name in client server; do cmp "contracts/tutor/$name.json" "$API_BUILD/contracts/tutor/$name.json"; done
+# Playwright drops webServer stdout, so report a contract mismatch on stderr.
+for file in openapi.json contracts/tutor/client.json contracts/tutor/server.json; do
+  cmp "contracts/${file#contracts/}" "$API_BUILD/$file" >&2 || {
+    echo "tests/backend.sh: contracts/${file#contracts/} differs from website_backend $(cat contracts/revision):$file; sync contracts/ and contracts/revision together" >&2
+    exit 1
+  }
+done
 (cd "$API_BUILD" && npm ci --silent && npm run build)
 node tests/model.mjs &
 model=$!

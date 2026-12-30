@@ -40,3 +40,17 @@ test("committed client declarations match regeneration from the pinned contracts
     );
   }
 });
+
+test("the CI contract pin and the e2e and platform backend pin name the same revision", () => {
+  // CI checks contracts/ against PINNED_BACKEND_SHA; tests/backend.sh and
+  // tests/platform.sh run the backend at contracts/revision. If they differ,
+  // the Playwright webServer exits before the stack starts.
+  const read = (file: string) => readFileSync(file, "utf8").trim();
+  const revision = read("contracts/revision");
+  assert.match(revision, /^[0-9a-f]{40}$/);
+  assert.equal(
+    read("contracts/PINNED_BACKEND_SHA"),
+    revision,
+    "contracts/PINNED_BACKEND_SHA and contracts/revision must move together",
+  );
+});
