@@ -243,6 +243,13 @@
   .account dialog::backdrop {
     background: var(--color-scrim);
   }
+  /* Command palette from the app shell: fades in over the scrim. */
+  dialog.palette[open] {
+    animation: fade-in var(--duration-fast) var(--ease-decelerate);
+  }
+  dialog.palette::backdrop {
+    background: var(--color-scrim);
+  }
   /* Route loading skeletons: token surfaces only; reduced motion stops the
      pulse through the base rule above. */
   .skeleton {
