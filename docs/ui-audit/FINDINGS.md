@@ -2,6 +2,36 @@
 
 Audited on 30 December 2026 at frontend `65837fa` against backend `6c2d32a` (the pin in `contracts/revision`). The stack was started with `deploy/platform/run.sh` from that backend revision, using the same harness setup as `tests/platform.sh` and `KEEP_STACK=1`. The platform smoke test passed before and after the audit. Chromium 154 ran headless at 1280×800.
 
+## Round seven
+
+Re-walked on 30 December 2026 at frontend `623d2d7` against backend `444dd2c`, the pin in `contracts/revision`. The setup was the same as round six, in `/dev/shm`: a sparse checkout of `deploy/platform` at `444dd2c`, `models.yaml` from llm_orchestration `34e135b`, and `deploy/platform/run.sh` with `E2E_NO_BUILD=1` and `KEEP_STACK=1` on the images already on the host. The backend smoke test `e2e.sh` gave the same result before and after the walks: 21 checks passed, up to the PDF render and the request ID checks, and the 4 trace checks from backend `cb5b8cd` failed, because the host's backend images still predate that commit (rounds five and six). The frontend container was stopped, and a production build of `623d2d7` (`next build`, standalone server, built in `/dev/shm`) served port 13000 with `STUDY_API_URL` and `STUDY_SOCKET_ORIGIN` set to the gateway on port 18080. System Chromium 154 ran headless at 1280×800.
+
+Seven commits landed since round six: keyboard navigation and focus management (`b3156c5`), the design token lint (`af93e70`), a keyboard-only journey (`22dadf9`), display settings at `/settings/display` (`46d5d77`), a refreshed screens map (`c5d9863`), optimistic tutor sending (`db5325b`) and the offline question queue (`623d2d7`). Three walks each failed only step 10 (F2), logged no console errors and no responses with status 400 or higher, and downloaded a `worksheet.pdf` that held both optics questions and the answer key. The fake-llm log again answered `POST /v1/audio/transcriptions` with 404. The screenshots in [web/](web/) are from the last walk.
+
+The visible changes are small. `01-landing.png` has the new footer with Account settings, Display settings and Retention notice. Every other screen matches round six apart from the account email. `07-tutor-text-question.png` caught the answer while it streamed, with Stop answer shown and Dictate and Record voice disabled, as the walk intends.
+
+The walk does not cover the new display settings or the offline queue, so their Chromium specs also ran against the same build and the live stack. `e2e/display.spec.ts` (5 tests) and `e2e/offline-queue.spec.ts` passed. In the offline spec the real backend answered the two queued questions in order after reconnecting. `e2e/worksheet.spec.ts`, which the platform smoke test drives, passed with `PLATFORM_URL` set. `e2e/keyboard-journey.spec.ts` reached the tutor answer and then failed on its mock answer text, "First step. Second step.", where the platform model double answers "Step 1: 2 + 2 = 4.". That spec is written for the mock backend in `tests/backend.sh`, and `playwright.config.ts` does not run it with `PLATFORM_URL`, so this is not recorded as a defect.
+
+No new defect was found. A new unit test in `tests/findings.test.ts` checks that the Steps walked table below lists the 17 screenshots `e2e/audit/flows.audit.ts` takes, in walk order, and that each file exists in [web/](web/).
+
+| ID      | Round six | Round seven                                                                                                                                                 |
+| ------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1      | Fixed     | Still fixed: Create account keeps its dark label on the primary background in `03-register-form.png` to `05-attest-checked.png`.                            |
+| F2      | Blocked   | Still blocked in website_backend: step 10 fails in all three walks, with a 404 from the transcription route.                                                |
+| F3, F13 | Fixed     | Still fixed: the failed voice turn reads Not finished with no Stopped. The retry row sits under the navigation in the full-page capture, as before.         |
+| F4      | Fixed     | Still fixed: step 11 opened the worksheet form from Create worksheet after the failed turn.                                                                 |
+| F5, F16 | Fixed     | Still fixed: `14-back-to-tutor.png` shows both turns, and the failed voice turn reads "The voice reply did not arrive. Record again or type your question." |
+| F6      | Fixed     | Still fixed: `04-register-without-attestation.png` shows the inline message, and `05-attest-checked.png` shows none.                                        |
+| F7      | Fixed     | Still fixed: `09-voice-recording.png` shows the token track and fill.                                                                                       |
+| F8      | Fixed     | Still fixed: `11-worksheet-form.png` to `13-worksheet-pdf-ready.png`.                                                                                       |
+| F9, F11 | Fixed     | Still fixed: `06-registered.png`.                                                                                                                           |
+| F10     | Fixed     | Still fixed: no walk logged a console error.                                                                                                                |
+| F12     | Fixed     | Still fixed: `01-landing.png`.                                                                                                                              |
+| F14     | Fixed     | Still fixed: the failed answer in `10-voice-reply.png` starts with Not finished, and the error shows once.                                                  |
+| F15     | Fixed     | Still fixed: the toggle in `02-auth-sign-in.png` to `05-attest-checked.png` is an underlined text link with no filled box.                                  |
+| F17     | Fixed     | Still fixed: `17-worksheet-after-sign-out.png`, and no `/favicon.ico` 404 in three walks.                                                                   |
+| F18     | Fixed     | Still fixed: step 10 failed on the Not finished marker in all three walks.                                                                                  |
+
 ## Round six
 
 Re-walked on 30 December 2026 at frontend `9f2213d` plus the F18 fix in this commit, against backend `444dd2c`, the pin in `contracts/revision`. Both disks again had under 100 MB free, so the setup stayed in `/dev/shm`: a sparse checkout of `deploy/platform` at `444dd2c`, `models.yaml` from llm_orchestration, and `deploy/platform/run.sh` with `E2E_NO_BUILD=1` and `KEEP_STACK=1` on the images already on the host. The backend smoke test `e2e.sh` gave the same result before and after the walk: every check passed up to the PDF render and the request ID checks, then the trace check from backend `cb5b8cd` failed (trace ID missing from the backend's `POST /v1/auth/login` log line). Round five traced that failure to backend images that predate `cb5b8cd`, and they still could not be rebuilt. The frontend container was stopped, and a production build of `9f2213d` (`next build`, standalone server, built in `/dev/shm`) served port 13000 with `STUDY_API_URL` and `STUDY_SOCKET_ORIGIN` set to the gateway on port 18080. System Chromium 154 ran headless at 1280×800.
@@ -142,11 +172,11 @@ Every step has a full-page screenshot in [web/](web/). File names are `NN-step.p
 1. Start the platform stack as in `tests/platform.sh`, but keep it running (`KEEP_STACK=1`), so the frontend is served on `http://127.0.0.1:13000`.
 2. Run `npx playwright test -c playwright.audit.config.ts`. Set `CHROMIUM_PATH` to use a system Chromium and `PLATFORM_URL` for another host.
 
-The spec in `e2e/audit/flows.audit.ts` walks the steps below, overwrites the screenshots and writes the failed expectations, console errors and responses with status 400 or higher to `test-results/ui-audit/observations.json`. A failed step is recorded as a soft failure so the remaining steps still run. While F2 is open, the run ends with a failure in step 10. In rounds three to six every other step passed. Check `10-voice-reply.png` as well as the result: in the first round six walk, step 10 passed while the turn still failed (F18).
+The spec in `e2e/audit/flows.audit.ts` walks the steps below, overwrites the screenshots and writes the failed expectations, console errors and responses with status 400 or higher to `test-results/ui-audit/observations.json`. A failed step is recorded as a soft failure so the remaining steps still run. While F2 is open, the run ends with a failure in step 10. In rounds three to seven every other step passed. Check `10-voice-reply.png` as well as the result: in the first round six walk, step 10 passed while the turn still failed (F18).
 
 ## Steps walked
 
-Results are from round six, the same as rounds three to five. Round one also failed step 11 (F4), and rounds one and two failed step 14 (F5).
+Results are from round seven, the same as rounds three to six. Round one also failed step 11 (F4), and rounds one and two failed step 14 (F5).
 
 | Step | Screenshot                            | Result                                                                                                    |
 | ---- | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -170,7 +200,7 @@ Results are from round six, the same as rounds three to five. Round one also fai
 
 ## Defects
 
-F1 and F3 to F18 are fixed. Round three confirmed F1 and F3 to F14 on the platform stack, round four confirmed F15 and F16, round five confirmed F17 and round six confirmed F18. F2 is still blocked: the fix belongs in the website_backend harness, which this repository does not change. `e2e/findings.spec.ts` covers each fix in Chromium against the integration stack, and `tests/findings.test.ts` covers the domain parts as unit tests.
+F1 and F3 to F18 are fixed. Round three confirmed F1 and F3 to F14 on the platform stack, round four confirmed F15 and F16, round five confirmed F17, round six confirmed F18 and round seven found no new defect. F2 is still blocked: the fix belongs in the website_backend harness, which this repository does not change. `e2e/findings.spec.ts` covers each fix in Chromium against the integration stack, and `tests/findings.test.ts` covers the domain parts as unit tests.
 
 - **F1, fixed.** In `app/globals.css` the surface hover now applies only to `type="button"` and `type="reset"` buttons. Primary buttons (no type or `type="submit"`) keep `--color-primary` with `--color-on-primary` text and get an underline on hover. The test hovers Sign in, Create account and Send and compares their computed colours with the tokens. It also checks that a secondary button still changes surface.
 - **F3, fixed by `d489a96`.** That commit landed after the audit. `failed()` in `app/tutor/page.tsx` now dispatches `failed`, and `lib/socket/state.ts` keeps the error. A failed voice turn shows "Not finished" and the error message inside the answer, with no "Stopped". The new test asserts this for a voice turn. The question bubble still reads "Voice question" when no transcript arrived.

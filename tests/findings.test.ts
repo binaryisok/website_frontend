@@ -1,7 +1,7 @@
 // Unit checks for the UI audit fixes in docs/ui-audit/FINDINGS.md.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { chat, statusPrefix, type Turn } from "../lib/socket/state";
 import { forget, recall, remember, restoredError } from "../lib/socket/memory";
 
@@ -152,4 +152,26 @@ test("F18: the audit voice step fails on the marker every failed turn shows", ()
     /answers\.last\(\)\)\.not\.toContainText\(\s*\/Not finished\|/,
   );
   assert.doesNotMatch(step, /\/failed\/i/);
+});
+
+test("audit: the steps table matches the walk and its screenshots", () => {
+  const audit = readFileSync("e2e/audit/flows.audit.ts", "utf8");
+  const walked = [...audit.matchAll(/await step\(page, "([a-z-]+)"/g)].map(
+    (m, i) => `${String(i + 1).padStart(2, "0")}-${m[1]}.png`,
+  );
+  const findings = readFileSync("docs/ui-audit/FINDINGS.md", "utf8");
+  const section = findings.slice(
+    findings.indexOf("## Steps walked"),
+    findings.indexOf("## Defects"),
+  );
+  const listed = [...section.matchAll(/^\| (\d+)\s+\| `([^`]+)`/gm)].map(
+    (m) => {
+      assert.equal(m[2].slice(0, 2), m[1].padStart(2, "0"));
+      return m[2];
+    },
+  );
+  assert.equal(walked.length, 17);
+  assert.deepEqual(listed, walked);
+  for (const shot of walked)
+    assert.ok(existsSync(`docs/ui-audit/web/${shot}`), shot);
 });
