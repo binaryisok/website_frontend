@@ -127,6 +127,7 @@ export interface components {
             code:
               | "bad_request"
               | "unauthenticated"
+              | "token_expired"
               | "plan_required"
               | "not_found"
               | "conflict"
