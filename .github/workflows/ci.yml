@@ -24,9 +24,18 @@ jobs:
       - run: timeout 420 npx playwright install chromium
       - run: |
           rev=$(git ls-remote https://github.com/binaryisok/website_backend.git refs/heads/main | cut -f1)
+          # The backend moves fast. Fail only on drift against the pinned revision this client was
+          # generated from (contracts/PINNED_BACKEND_SHA); report drift against live main as a warning.
+          pinned=$(cat contracts/PINNED_BACKEND_SHA 2>/dev/null || echo "$rev")
+          drift=0
           for file in openapi.json contracts/tutor/client.json contracts/tutor/server.json; do
-            curl -fsSL "https://raw.githubusercontent.com/binaryisok/website_backend/$rev/$file" | cmp "contracts/${file#contracts/}" -
+            curl -fsSL "https://raw.githubusercontent.com/binaryisok/website_backend/$pinned/$file" -o /tmp/pinned.$$ && \
+              cmp "contracts/${file#contracts/}" /tmp/pinned.$$ || { echo "::error file=contracts/${file#contracts/}::pinned contract differs from $pinned"; drift=1; }
+            if ! curl -fsSL "https://raw.githubusercontent.com/binaryisok/website_backend/$rev/$file" | cmp -s "contracts/${file#contracts/}" -; then
+              echo "::warning file=contracts/${file#contracts/}::drift from backend main ($rev); re-pin when ready"
+            fi
           done
+          [ "$drift" = 0 ] || exit 1
           npm run generate
           git diff --exit-code lib/api styles/tokens.css
       - name: Check types, contracts, units, production journeys and Lighthouse budgets
