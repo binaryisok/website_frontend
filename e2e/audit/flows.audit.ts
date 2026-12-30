@@ -103,8 +103,11 @@ test("register, attest, tutor text and voice, worksheet, PDF, sign-out", async (
     const before = await answers.count();
     await page.getByRole("button", { name: "Send recording" }).click();
     await expect(answers).toHaveCount(before + 1, { timeout: 45000 });
-    await expect(page.getByRole("status")).not.toContainText(/failed/i);
-    await expect(answers.last()).not.toContainText(/Stopped|No text/);
+    // F18: match the failed-turn marker from TutorLog, not the error copy,
+    // which changes with the copy rules.
+    await expect(answers.last()).not.toContainText(
+      /Not finished|Stopped|No text/,
+    );
   });
   await step(page, "worksheet-form", async () => {
     const link = page.getByRole("link", { name: "Create worksheet" });

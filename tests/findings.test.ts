@@ -138,3 +138,18 @@ test("F15: the account toggle uses the link button style", () => {
   const css = readFileSync("app/globals.css", "utf8");
   assert.match(css, /button\.link:enabled:hover/);
 });
+
+test("F18: the audit voice step fails on the marker every failed turn shows", () => {
+  const audit = readFileSync("e2e/audit/flows.audit.ts", "utf8");
+  const step = audit.slice(
+    audit.indexOf('"voice-reply"'),
+    audit.indexOf('"worksheet-form"'),
+  );
+  const log = readFileSync("components/TutorLog.tsx", "utf8");
+  assert.match(log, /\{statusPrefix\(turn\)\}Not finished</);
+  assert.match(
+    step,
+    /answers\.last\(\)\)\.not\.toContainText\(\s*\/Not finished\|/,
+  );
+  assert.doesNotMatch(step, /\/failed\/i/);
+});
