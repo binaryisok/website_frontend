@@ -52,7 +52,16 @@ test("the README names each screen, both widths and a real commit", () => {
   const text = readFileSync(join(dir, "README.md"), "utf8");
   const commit = /Taken at commit `([0-9a-f]{40})`/.exec(text)?.[1];
   assert.ok(commit, "commit line");
-  execFileSync("git", ["cat-file", "-e", commit + "^{commit}"]);
+  // CI checks out one commit, so the captured commit is only checked locally.
+  const shallow = execFileSync(
+    "git",
+    ["rev-parse", "--is-shallow-repository"],
+    {
+      encoding: "utf8",
+    },
+  ).trim();
+  if (shallow === "false")
+    execFileSync("git", ["merge-base", "--is-ancestor", commit, "HEAD"]);
   for (const s of screens) {
     assert.match(
       text,
