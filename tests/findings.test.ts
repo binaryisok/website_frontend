@@ -79,6 +79,13 @@ test("F10: the app icon uses the primary tokens", () => {
   assert.deepEqual(colours, [token("primary"), token("on-primary")]);
 });
 
+test("F17: /favicon.ico is served by the app icon", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  assert.deepEqual(await config.rewrites(), [
+    { source: "/favicon.ico", destination: "/icon.svg" },
+  ]);
+});
+
 test("F7: the recording bar has no browser progress styling", () => {
   const notes = readFileSync("components/VoiceNotes.tsx", "utf8");
   assert.doesNotMatch(notes, /<progress/);

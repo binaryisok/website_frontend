@@ -322,6 +322,18 @@ test("F10: pages load without console errors or 404s", async ({ page }) => {
   expect(icon.headers()["content-type"]).toContain("image/svg+xml");
 });
 
+// F17: a browser asking for /favicon.ico, as Chromium does after the
+// server action redirect from /worksheet to /auth, gets the app icon.
+test("F17: /favicon.ico serves the app icon", async ({ page }) => {
+  const favicon = await page.request.get("/favicon.ico");
+  expect(favicon.status()).toBe(200);
+  expect(favicon.headers()["content-type"]).toContain("image/svg+xml");
+  await page.goto("/");
+  const href = await page.locator('link[rel="icon"]').getAttribute("href");
+  const icon = await page.request.get(href!);
+  expect(await favicon.text()).toBe(await icon.text());
+});
+
 // F11: the dot before the account is neutral, not a warning.
 test("F11: the account dot is neutral", async ({ page }) => {
   await signup(page);

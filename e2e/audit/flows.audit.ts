@@ -26,6 +26,16 @@ async function step(page: Page, name: string, check: () => Promise<void>) {
     });
     expect.soft(error, `${name}: ${shot}`).toBeUndefined();
   }
+  // Let entrance fades finish so a screenshot does not catch a half-drawn
+  // turn. Looping or paused animations never finish, so wait at most 1 s.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document.getAnimations().map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((done) => setTimeout(done, 1000)),
+    ]),
+  );
   await page.screenshot({ path: `${shots}/${shot}`, fullPage: true });
 }
 

@@ -2,6 +2,11 @@ const config = {
   output: "standalone",
   experimental: { cpus: 2 },
   poweredByHeader: false,
+  // F17: browsers still ask for /favicon.ico when the icon link is missing
+  // for a moment, for example after a server action redirect.
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon.svg" }];
+  },
   async headers() {
     return [
       {
