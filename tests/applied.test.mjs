@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 const doc = readFileSync("design-system/applied.md", "utf8");
 const manifest = JSON.parse(
@@ -93,4 +94,25 @@ test("the Android revision is pinned to a full commit", () => {
     /binaryisok\/5thbrain-android\/tree\/[0-9a-f]{40}\)/,
     "Android links name a fixed commit",
   );
+});
+
+// Every page under app/ is either mapped to a Stitch screen or listed under
+// "Screens without Stitch output", so a new screen fails until the map names it.
+function pageRoutes(dir = "app", route = "") {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name === "page.tsx") found.push(route || "/");
+    if (entry.isDirectory())
+      found.push(
+        ...pageRoutes(join(dir, entry.name), route + "/" + entry.name),
+      );
+  }
+  return found;
+}
+
+test("every page route is named in the map", () => {
+  const routes = pageRoutes();
+  assert.ok(routes.length > 15, "app/ has page routes");
+  for (const route of routes)
+    assert.ok(doc.includes("`" + route + "`"), route + " is named");
 });
