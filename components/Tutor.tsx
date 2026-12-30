@@ -21,6 +21,7 @@ import { useTutorFocus } from "./useTutorFocus";
 import { TutorRetries } from "./TutorRetries";
 import { SLOW_MESSAGE, TutorLog, useSlowResponse } from "./TutorLog";
 import { TutorExport } from "./TutorExport";
+import { TutorOffline, useOfflineQueue } from "./TutorOffline";
 
 function canSpeak() {
   return (
@@ -64,6 +65,8 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
   const writing = last?.status === "writing";
   const slow = useSlowResponse(activity(last));
   const state = phase(last, slow);
+  const idle = !busy && !writing && !listening && !recording && !retryQuestion;
+  const outbox = useOfflineQueue({ email, idle, ask, setDraft, setNotice });
   const tutorFocus = useTutorFocus(writing);
   const { focusAfterRender, audioControls, leaveAudioControls, stopProps } =
     tutorFocus;
@@ -429,15 +432,16 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
         prompts={prompts}
         open={!last}
         disabled={busy || writing || listening || recording}
-        ask={ask}
+        ask={outbox.ask}
       />
+      <TutorOffline {...outbox} />
       <form
         aria-label="Ask the tutor"
         className="composer text-label-sm"
         onKeyDown={(e) => tutorFocus.onComposerKey(e, stop)}
         onSubmit={(e) => {
           e.preventDefault();
-          ask(draft.trim());
+          outbox.ask(draft.trim());
         }}
       >
         <label>

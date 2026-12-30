@@ -1,4 +1,5 @@
 import type { Turn } from "./state";
+import { forgetQueue } from "./outbox";
 
 export type Conversation = { id: string; cursor: number };
 type Saved = { email: string; turns: Turn[]; conversation: Conversation };
@@ -62,6 +63,8 @@ export function recall(email: string): Omit<Saved, "email"> | null {
   };
 }
 
+// Signing out also drops any questions queued while offline.
 export function forget() {
   saved = null;
+  forgetQueue();
 }
