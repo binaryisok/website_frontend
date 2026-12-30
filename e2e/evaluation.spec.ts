@@ -195,7 +195,7 @@ test("a failed PDF export keeps the results and can be retried", async ({
   const retry = page.getByRole("button", { name: "Retry PDF" });
   await expect(retry).toBeFocused({ timeout: 30000 });
   await expect(page.getByRole("status")).toHaveText(
-    "Graded 1 of 1 question. PDF export failed. Your results are still shown below. Select Retry PDF to try again.",
+    "Graded 1 of 1 question. The PDF could not be made. Your results are still shown below. Select Retry PDF to try again.",
   );
   await expect(page.getByRole("listitem", { name: "Answer" })).toContainText(
     "Include units: 6 N.",

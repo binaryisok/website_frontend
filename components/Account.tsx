@@ -5,6 +5,7 @@ import Link from "next/link";
 import { accountProfile, logout, requestDeletion } from "../app/auth/actions";
 import { initials, planLabel, type Plan } from "../lib/account";
 import { PASSWORD_MAX, passwordError } from "../lib/credentials";
+import { UNAVAILABLE } from "../lib/errors";
 
 type Profile = { email: string; plan: Plan };
 const card = "overflow-hidden rounded-md border border-border bg-surface";
@@ -258,9 +259,7 @@ export default function Account() {
         </>
       ) : (
         <p role={profile === null ? "alert" : "status"}>
-          {profile === null
-            ? "Service unavailable. Please try again."
-            : "Checking session…"}
+          {profile === null ? UNAVAILABLE : "Checking session…"}
         </p>
       )}
     </main>

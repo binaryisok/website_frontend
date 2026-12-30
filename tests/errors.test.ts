@@ -114,7 +114,7 @@ test("the HTTP status decides when the backend reuses a code", () => {
   );
   assert.equal(
     friendlyError("evaluation", failure(409, "CONFLICT")),
-    "This answer is already being graded. Select Retry shortly.",
+    "This answer is already being graded. Wait a moment, then select Retry.",
   );
   assert.equal(
     friendlyError("worksheet", failure(429, "CONFLICT")),
@@ -130,7 +130,7 @@ test("the HTTP status decides when the backend reuses a code", () => {
   );
   assert.equal(
     friendlyError("restore", failure(409, "CONFLICT")),
-    "This account can no longer be restored. Its 30-day window has closed.",
+    "This account can no longer be restored. Its 30-day window has closed, so register a new account to keep studying.",
   );
   assert.equal(
     friendlyError("password-export", failure(409, "CONFLICT")),
@@ -179,15 +179,21 @@ test("bodies outside the envelope fall back by status, then by action", () => {
     friendlyError("export", { response: { status: 401 } }),
     "Sign in to export your data.",
   );
-  assert.equal(friendlyError("register"), "Unable to register. Try again.");
-  assert.equal(friendlyError("pdf"), "PDF export failed.");
+  assert.equal(
+    friendlyError("register"),
+    "Your account was not created. Try again.",
+  );
+  assert.equal(friendlyError("pdf"), "The PDF could not be made.");
 });
 
 test("tutor error frames map to their cause and the turn kind", () => {
-  assert.equal(tutorError("QUOTA", false), "Daily tutor limit reached.");
+  assert.equal(
+    tutorError("QUOTA", false),
+    "You have used today’s tutor questions. Ask again tomorrow, or keep practising until then.",
+  );
   assert.equal(
     tutorError("UNAUTHORIZED", true),
-    "Tutor session expired. Retry or sign in again.",
+    "Your tutor session has ended. Retry, or sign in again.",
   );
   assert.equal(
     tutorError("BAD_REQUEST", false),
@@ -199,20 +205,23 @@ test("tutor error frames map to their cause and the turn kind", () => {
   );
   assert.equal(
     tutorError("INTERNAL_ERROR", false),
-    "Tutor unavailable. Try again later.",
+    "The tutor is unavailable. Try again in a minute.",
   );
   assert.equal(
     tutorError("INTERNAL_ERROR", true),
-    "Voice provider unavailable. Try again later.",
+    "Voice replies are unavailable. Try again in a minute, or type your question.",
   );
-  assert.equal(tutorError("BUSY", false), "Tutor is busy. Try again shortly.");
+  assert.equal(
+    tutorError("BUSY", false),
+    "The tutor is busy. Try again in a minute.",
+  );
   assert.equal(
     tutorError("CONFLICT", false),
     "This tutor session is gone. Retry to start a new conversation.",
   );
   assert.equal(
     tutorError("NEW_CODE", false),
-    "Tutor unavailable. Try again later.",
+    "The tutor is unavailable. Try again in a minute.",
   );
 });
 

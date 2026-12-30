@@ -1,6 +1,6 @@
 import { studyApi } from "../../../lib/api/client";
 import { activeSession } from "../../../lib/api/active";
-import { friendlyError } from "../../../lib/errors";
+import { EXPORT_FAILURE, friendlyError } from "../../../lib/errors";
 
 const MISSING = friendlyError("export", { response: { status: 401 } });
 
@@ -43,7 +43,7 @@ async function download(request?: Request) {
       },
     });
   } catch {
-    return new Response("Export unavailable. Please try again.", {
+    return new Response(EXPORT_FAILURE, {
       status: 502,
     });
   }

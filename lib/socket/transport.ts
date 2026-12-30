@@ -1,7 +1,7 @@
 import "server-only";
 import validate from "../api/server-validator.cjs";
 import type { components } from "../api/frames";
-import { tutorError } from "../errors";
+import { TUTOR_SIGN_IN, tutorError } from "../errors";
 
 // Reopen the socket only. The protocol layer handles authentication and replay.
 export function connect(
@@ -99,7 +99,7 @@ export function streamTurn(
   function arm() {
     clearTimeout(timeout);
     timeout = setTimeout(
-      () => fail("Tutor timed out. Please try again."),
+      () => fail("The tutor took too long to answer. Try again."),
       60000,
     );
   }
@@ -151,7 +151,7 @@ export function streamTurn(
       if (frame.type === "done" || frame.type === "failed") close();
       receive(frame);
     } catch {
-      fail("Invalid tutor reply. Please retry.");
+      fail("The tutor reply could not be read. Retry your question.");
     }
   }
   const socket = connect(
@@ -162,9 +162,9 @@ export function streamTurn(
       clearTimeout(retry);
       if (status === "retrying")
         progress("Reconnecting to resume your answer…");
-      if (status === "expired")
-        fail("Tutor session expired. Retry or sign in again.");
-      if (status === "closed") fail("Connection closed. Try again.");
+      if (status === "expired") fail(TUTOR_SIGN_IN);
+      if (status === "closed")
+        fail("The connection to the tutor closed. Try again.");
       if (status === "online")
         send({
           type: "auth",

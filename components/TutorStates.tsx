@@ -6,7 +6,7 @@
 export const EMPTY_TITLE = "Ask your first question";
 export const EMPTY_MESSAGE =
   "No questions yet. Ask a JEE question or try a practice prompt. Check the tutor’s reasoning. The conversation stays while you open other study pages. Reloading or signing out starts a new one.";
-export const SESSION_FAILURE = "Study service unavailable.";
+export const SESSION_FAILURE = "Study service unavailable";
 export const SESSION_HELP =
   "The tutor could not check your sign-in. Try again, or sign in again if it keeps failing.";
 

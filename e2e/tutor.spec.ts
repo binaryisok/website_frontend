@@ -216,7 +216,7 @@ test("missing reply audio without browser speech keeps the text and no dead retr
   await page.getByLabel("Read aloud").click();
   await expect(page.getByLabel("Read aloud")).not.toBeChecked();
   await expect(page.getByRole("status")).toContainText(
-    "Speech playback unavailable",
+    "Read aloud is not available in this browser",
   );
 });
 
@@ -275,7 +275,7 @@ test("recording stops at 60 seconds and waits for consent", async ({
 for (const [result, message] of [
   ["rejected", "upload rejected"],
   ["empty", "No speech detected"],
-  ["failed", "Voice provider failed"],
+  ["failed", "The voice reply did not arrive"],
 ]) {
   test("voice recovery: " + result, async ({ page }) => {
     await microphone(page);

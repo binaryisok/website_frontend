@@ -181,7 +181,7 @@ test("a malformed server event closes the stream without moving its cursor", () 
       data: JSON.stringify({ type: "delta", event_id: 1 }),
     }),
   );
-  assert.match(error, /Invalid/);
+  assert.match(error, /could not be read/);
   assert.equal(conversation.cursor, 0);
 });
 
@@ -278,7 +278,7 @@ test("socket construction failure releases the pending turn", async () => {
     },
   );
   await Promise.resolve();
-  assert.deepEqual(errors, ["Connection closed. Try again."]);
+  assert.deepEqual(errors, ["The connection to the tutor closed. Try again."]);
 });
 
 test("a full minute fits the voice contract and relay body limit", () => {
@@ -317,5 +317,7 @@ test("an expired session close asks for sign-in without replaying the question",
   open.mock.calls[0].result!.onclose!({ code: 4401 } as CloseEvent);
   t.mock.timers.tick(120000);
   assert.equal(open.mock.callCount(), 1);
-  assert.deepEqual(errors, ["Tutor session expired. Retry or sign in again."]);
+  assert.deepEqual(errors, [
+    "Your tutor session has ended. Retry, or sign in again.",
+  ]);
 });

@@ -5,7 +5,12 @@ import { checkSession } from "../auth/actions";
 import { annotate, grade, progress } from "./actions";
 import { EvaluationResult } from "../../components/EvaluationResult";
 import { decodePdf } from "../../lib/worksheet";
-import { ServiceError, shownError } from "../../lib/errors";
+import {
+  PDF_FAILURE,
+  ServiceError,
+  UNAVAILABLE,
+  shownError,
+} from "../../lib/errors";
 import {
   GRADING_ERROR,
   QUESTION_MAX,
@@ -56,7 +61,7 @@ export default function Evaluate() {
   useEffect(() => {
     mounted.current = true;
     checkSession().then((user) =>
-      user ? setReady(true) : setMessage("Study service unavailable."),
+      user ? setReady(true) : setMessage(UNAVAILABLE),
     );
     return () => {
       mounted.current = false;
@@ -166,7 +171,7 @@ export default function Evaluate() {
       store.set(exportFailed);
       if (!mounted.current) return;
       setMessage(
-        `${gradedText(list())} ${shownError(error, "PDF export failed.")} ${PDF_KEPT}`,
+        `${gradedText(list())} ${shownError(error, PDF_FAILURE)} ${PDF_KEPT}`,
       );
     } finally {
       if (mounted.current) setStage(undefined);

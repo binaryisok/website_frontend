@@ -139,11 +139,17 @@ test("error state shows the failure and retries the question", async ({
   const answers = page.locator(".answer");
   await expect(answers).toHaveAttribute("data-state", "error");
   await expect(answers).toContainText("Not finished");
-  await expect(answers).toContainText("Tutor unavailable. Please try again.");
-  await expect(page.getByRole("status")).toContainText("Tutor unavailable");
+  await expect(answers).toContainText(
+    "The tutor is unavailable. Try again in a minute.",
+  );
+  await expect(page.getByRole("status")).toContainText(
+    "The tutor is unavailable",
+  );
   // The error sits on the error container tint beside a glyph.
   const row = answers.locator('[data-state="turn-error"]');
-  await expect(row).toHaveText("!Tutor unavailable. Please try again.");
+  await expect(row).toHaveText(
+    "!The tutor is unavailable. Try again in a minute.",
+  );
   await expect(row.locator('[data-glyph="error"]')).toBeVisible();
   const tint = {
     "background-color": "--color-error-container",
@@ -169,7 +175,7 @@ test("session check failure can be retried", async ({ page }) => {
   );
   await page.reload();
   await expect(page.getByRole("alert").getByText("Study service")).toHaveText(
-    "Study service unavailable.",
+    "Study service unavailable",
   );
   await expect(
     page.getByRole("heading", { name: "Tutor", level: 1 }),

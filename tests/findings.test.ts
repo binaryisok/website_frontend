@@ -93,21 +93,21 @@ test("F16: a restored failed voice turn drops the upload advice", () => {
     next: 0,
     status: "failed",
     error:
-      "Voice provider failed. Retry the upload, record again or type your question.",
+      "The voice reply did not arrive. Retry the upload, record again or type your question.",
   };
   remember("a@example.org", [done, failed], { id: "c1", cursor: 2 });
   const kept = recall("a@example.org")!;
   assert.equal(kept.turns[0], done);
   assert.equal(
     kept.turns[1].error,
-    "Voice provider failed. Record again or type your question.",
+    "The voice reply did not arrive. Record again or type your question.",
   );
   assert.equal(kept.turns[1].status, "failed");
   forget();
   for (const [shown, restored] of [
     [
-      "Voice provider unavailable. Retry the upload later or type your question.",
-      "Voice provider unavailable. Try again later or type your question.",
+      "Voice replies are unavailable. Retry the upload in a minute, or type your question.",
+      "Voice replies are unavailable. Try again in a minute, or type your question.",
     ],
     [
       "Recording upload rejected. Retry the upload, record again or type your question.",

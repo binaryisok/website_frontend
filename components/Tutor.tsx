@@ -186,7 +186,7 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
           setPlaying(false);
         });
       } catch {
-        setNotice("Audio playback unavailable.");
+        setNotice("Audio playback is unavailable. Read the reply instead.");
       }
     }
     const id = (last?.id ?? 0) + 1;
@@ -287,7 +287,7 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
           case "failed":
             failed(
               audio
-                ? "Voice provider failed. Retry the upload, record again or type your question."
+                ? "The voice reply did not arrive. Retry the upload, record again or type your question."
                 : "The tutor could not finish this answer. Try again.",
             );
         }
@@ -308,7 +308,10 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
     focusAfterRender(send && audio ? "stop-answer" : "record");
     if (send) {
       if (audio) ask("Voice question", audio);
-      else setNotice("No audio recorded. Please try again.");
+      else
+        setNotice(
+          "No audio was recorded. Record again, or type your question.",
+        );
     }
   }
   async function startRecording() {
@@ -510,7 +513,9 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
               checked={voice}
               onChange={(e) => {
                 if (!window.speechSynthesis) {
-                  setNotice("Speech playback unavailable.");
+                  setNotice(
+                    "Read aloud is not available in this browser. Read the reply instead.",
+                  );
                   return;
                 }
                 setVoice(e.target.checked);

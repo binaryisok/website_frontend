@@ -27,7 +27,7 @@ export type Action =
 const CREDENTIALS =
   "Enter a valid email and a password of 12 to 128 characters.";
 const PASSWORD = "Check your email and password.";
-const SIGN_IN = "Your session has ended. Sign in again, then retry.";
+export const SIGN_IN = "Your session has ended. Sign in again, then retry.";
 
 const byCode: Record<ErrorCode, string> = {
   BAD_REQUEST: "Some details were not accepted. Check them and try again.",
@@ -49,7 +49,7 @@ const byAction: Record<Action, Partial<Record<ErrorCode, string>>> = {
     BAD_REQUEST: CREDENTIALS,
     UNAUTHORIZED: PASSWORD,
     CONFLICT:
-      "This account can no longer be restored. Its 30-day window has closed.",
+      "This account can no longer be restored. Its 30-day window has closed, so register a new account to keep studying.",
   },
   delete: { BAD_REQUEST: "Enter your password.", UNAUTHORIZED: PASSWORD },
   export: { UNAUTHORIZED: "Sign in to export your data." },
@@ -61,8 +61,10 @@ const byAction: Record<Action, Partial<Record<ErrorCode, string>>> = {
   },
   evaluation: {
     BAD_REQUEST: "This answer could not be graded. Edit it, then select Retry.",
-    PAYLOAD_TOO_LARGE: "This answer is too long to grade. Shorten it.",
-    CONFLICT: "This answer is already being graded. Select Retry shortly.",
+    PAYLOAD_TOO_LARGE:
+      "This answer is too long to grade. Shorten it, then select Retry.",
+    CONFLICT:
+      "This answer is already being graded. Wait a moment, then select Retry.",
   },
   pdf: {
     BAD_REQUEST: "The PDF could not be built from these results.",
@@ -93,21 +95,27 @@ const limits: Record<Action, string> = {
   "worksheet-pdf": "The PDF limit was reached. Wait a minute, then try again.",
 };
 
-const fallbacks: Record<Action, string> = {
-  register: "Unable to register. Try again.",
-  login: PASSWORD,
-  restore: "Unable to restore. Try again.",
-  delete: "Deletion failed. Try again.",
-  export: "Export unavailable. Please try again.",
-  "password-export": "Export unavailable. Please try again.",
-  evaluation: "The grading service did not respond. Select Retry.",
-  pdf: "PDF export failed.",
-  worksheet: "Could not create the worksheet. Check your topic and try again.",
-  "worksheet-pdf": "PDF export failed.",
-};
-
-const UNAVAILABLE =
+/** Shown when the backend cannot be reached or answers with a 502 or 503. */
+export const UNAVAILABLE =
   "The study service is busy or offline. Try again in a minute.";
+/** Shown when an account export cannot be built or downloaded. */
+export const EXPORT_FAILURE =
+  "Your data could not be exported. Try again in a minute.";
+/** The cause of a failed PDF. Pages follow it with the next step. */
+export const PDF_FAILURE = "The PDF could not be made.";
+
+const fallbacks: Record<Action, string> = {
+  register: "Your account was not created. Try again.",
+  login: PASSWORD,
+  restore: "Your account was not restored. Try again.",
+  delete: "Your account was not deleted. Try again.",
+  export: EXPORT_FAILURE,
+  "password-export": EXPORT_FAILURE,
+  evaluation: "The grading service did not respond. Select Retry.",
+  pdf: PDF_FAILURE,
+  worksheet: "Could not create the worksheet. Check your topic and try again.",
+  "worksheet-pdf": PDF_FAILURE,
+};
 
 function codeOf(error: unknown): ErrorCode | undefined {
   const code =
@@ -136,21 +144,28 @@ export function friendlyError(
   return fallbacks[action];
 }
 
+export const TUTOR_UNAVAILABLE =
+  "The tutor is unavailable. Try again in a minute.";
+export const TUTOR_SIGN_IN =
+  "Your tutor session has ended. Retry, or sign in again.";
+
 const tutorText: Record<
   TutorErrorCode,
   string | { text: string; voice: string }
 > = {
-  QUOTA: "Daily tutor limit reached.",
-  UNAUTHORIZED: "Tutor session expired. Retry or sign in again.",
+  QUOTA:
+    "You have used today’s tutor questions. Ask again tomorrow, or keep practising until then.",
+  UNAUTHORIZED: TUTOR_SIGN_IN,
   BAD_REQUEST: {
     text: "Check your question and try again.",
     voice: "Recording upload rejected. Record again or type your question.",
   },
-  BUSY: "Tutor is busy. Try again shortly.",
+  BUSY: "The tutor is busy. Try again in a minute.",
   CONFLICT: "This tutor session is gone. Retry to start a new conversation.",
   INTERNAL_ERROR: {
-    text: "Tutor unavailable. Try again later.",
-    voice: "Voice provider unavailable. Try again later.",
+    text: TUTOR_UNAVAILABLE,
+    voice:
+      "Voice replies are unavailable. Try again in a minute, or type your question.",
   },
 };
 
@@ -159,7 +174,7 @@ export const TUTOR_ERROR_CODES = Object.keys(tutorText) as TutorErrorCode[];
 /** Friendly message for a tutor socket `error` frame. */
 export function tutorError(code: unknown, voice: boolean) {
   const known = TUTOR_ERROR_CODES.find((item) => item === code);
-  if (!known) return "Tutor unavailable. Try again later.";
+  if (!known) return TUTOR_UNAVAILABLE;
   const entry = tutorText[known];
   return typeof entry === "string" ? entry : entry[voice ? "voice" : "text"];
 }

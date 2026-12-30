@@ -73,7 +73,7 @@ test("library shows collections with local progress, tabs and search", async ({
   await expect(cards).toHaveCount(1);
   await field.fill("organic");
   await expect(
-    panel.getByText("No collections match “organic”."),
+    panel.getByText(/^No collections match “organic”\. Try a shorter search/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Search library" }).click();
   await expect(cards).toHaveCount(5);

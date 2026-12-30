@@ -28,7 +28,7 @@ export function dictate(
     end(
       e.error === "not-allowed" || e.error === "service-not-allowed"
         ? "Microphone access denied. Allow access or type your question."
-        : "Voice input failed. Try typing instead.",
+        : "Voice input stopped. Type your question instead.",
     );
   recognition.onend = () => end();
   try {

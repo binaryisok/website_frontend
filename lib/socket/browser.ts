@@ -33,11 +33,11 @@ export function askTutor(
         if (turn.type === "voice" && !response.ok)
           return failed(
             response.status >= 500
-              ? "Voice provider unavailable. Retry the upload later or type your question."
+              ? "Voice replies are unavailable. Retry the upload in a minute, or type your question."
               : "Recording upload rejected. Retry the upload, record again or type your question.",
           );
         if (!response.ok || !response.body)
-          return failed("Tutor unavailable. Please try again.");
+          return failed("The tutor is unavailable. Try again in a minute.");
         const reader = response.body
           .pipeThrough(new TextDecoderStream())
           .getReader();
@@ -61,7 +61,9 @@ export function askTutor(
                 frame.client_message_id !== turn.client_message_id ||
                 frame.event_id !== conversation.cursor + 1
               )
-                return failed("Invalid tutor reply. Please retry.");
+                return failed(
+                  "The tutor reply could not be read. Retry your question.",
+                );
               conversation.cursor = frame.event_id;
               receive(frame);
               if (frame.type === "failed" || frame.type === "done") return;
@@ -78,7 +80,8 @@ export function askTutor(
         await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
       }
     }
-    if (!signal.aborted) failed("Connection closed. Try again.");
+    if (!signal.aborted)
+      failed("The connection to the tutor closed. Try again.");
   }
   void run();
   return () => controller.abort();

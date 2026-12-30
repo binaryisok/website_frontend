@@ -30,7 +30,12 @@ import {
   type Step,
 } from "../../lib/worksheet";
 import { createStore } from "../../lib/optimistic";
-import { ServiceError, shownError } from "../../lib/errors";
+import {
+  PDF_FAILURE,
+  ServiceError,
+  UNAVAILABLE,
+  shownError,
+} from "../../lib/errors";
 
 type Progress = { step: Step; status?: JobStatus };
 
@@ -57,7 +62,7 @@ export default function WorksheetPage() {
   useEffect(() => {
     mounted.current = true;
     checkSession().then((user) =>
-      user ? setReady(true) : setMessage("Study service unavailable."),
+      user ? setReady(true) : setMessage(UNAVAILABLE),
     );
     return () => {
       mounted.current = false;
@@ -136,7 +141,7 @@ export default function WorksheetPage() {
       if (!mounted.current) return;
       setStage(undefined);
       setMessage(
-        `${shownError(error, "PDF export failed.")} Your questions are still available below. Select Retry PDF to try again.`,
+        `${shownError(error, PDF_FAILURE)} Your questions are still available below. Select Retry PDF to try again.`,
       );
     }
   }

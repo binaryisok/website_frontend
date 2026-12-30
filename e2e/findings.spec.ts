@@ -82,7 +82,7 @@ test("F3: a failed voice turn shows its error and Not finished", async ({
   const answer = page.locator(".answer");
   await expect(answer).toHaveAttribute("data-state", "error");
   await expect(answer).toContainText("Not finished");
-  await expect(answer).toContainText("Voice provider failed.");
+  await expect(answer).toContainText("The voice reply did not arrive.");
   await expect(answer).not.toContainText("Stopped");
   await expect(page.getByText("Retry upload")).toBeVisible();
 });
@@ -368,7 +368,7 @@ test("F13, F14: a failed voice turn is laid out cleanly", async ({ page }) => {
   );
   const answer = page.locator(".answer");
   expect((await answer.innerText()).trimStart()).toMatch(/^Not finished/);
-  const message = "Voice provider failed.";
+  const message = "The voice reply did not arrive.";
   await expect(page.getByRole("status")).toContainText(message);
   const shown = await page.evaluate((message) => {
     return [...document.querySelectorAll("p, span")].filter((node) => {
@@ -431,7 +431,7 @@ test("F16: a restored failed voice turn offers only working actions", async ({
   await page.getByRole("link", { name: "Back to tutor" }).click();
   await expect(answer).toHaveAttribute("data-state", "error");
   await expect(answer).toContainText(
-    "Voice provider failed. Record again or type your question.",
+    "The voice reply did not arrive. Record again or type your question.",
   );
   await expect(answer).not.toContainText("Retry the upload");
   await expect(page.getByText("Retry upload")).toHaveCount(0);

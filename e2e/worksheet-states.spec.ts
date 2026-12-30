@@ -126,7 +126,7 @@ test("progress shows each step and a failed PDF can be retried", async ({
 
   // The retries wait 1, 2 and 4 seconds before the export gives up.
   await expect(status).toHaveText(
-    "PDF export failed. Your questions are still available below. Select Retry PDF to try again.",
+    "The PDF could not be made. Your questions are still available below. Select Retry PDF to try again.",
     { timeout: 15000 },
   );
   await expect(bar).toHaveCount(0);

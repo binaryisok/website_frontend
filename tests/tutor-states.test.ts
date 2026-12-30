@@ -61,7 +61,7 @@ test("empty state is a titled card with the first-question guidance", () => {
 });
 
 test("a failed turn shows its message once on the error tint with a glyph", () => {
-  const message = "Tutor unavailable. Please try again.";
+  const message = "The tutor is unavailable. Try again in a minute.";
   const nodes = render(TurnError({ message }));
   const [row] = nodes;
   assert.equal(row.props["data-state"], "turn-error");

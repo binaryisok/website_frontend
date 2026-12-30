@@ -223,7 +223,11 @@ export default function Library() {
               <EmptyState
                 illustration="search"
                 title="No matching collections"
-                message={"No collections match “" + query + "”."}
+                message={
+                  "No collections match “" +
+                  query +
+                  "”. Try a shorter search, or clear it to see every collection."
+                }
               />
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">

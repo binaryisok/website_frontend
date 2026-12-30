@@ -27,8 +27,8 @@ const uploadAdvice: [string, string][] = [
     "Record again or type your question.",
   ],
   [
-    "Retry the upload later or type your question.",
-    "Try again later or type your question.",
+    "Retry the upload in a minute, or type your question.",
+    "Try again in a minute, or type your question.",
   ],
   ["Retry the upload or record again.", "Record again."],
 ];
