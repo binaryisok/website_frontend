@@ -237,3 +237,41 @@ test("each question is its own card and printing keeps only the sheet", async ({
   expect(ink).toBe("rgb(0, 0, 0)");
   expect(paper).toBe("rgb(255, 255, 255)");
 });
+
+test("a failed new request rolls back to the previous worksheet and its PDF", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  const calls = await actions(page);
+  await requestTwo(page);
+  const link = page.getByRole("link", { name: "Download worksheet PDF" });
+  await expect(link).toBeVisible({ timeout: 90000 });
+  const items = page.getByRole("listitem");
+  await expect(items).toHaveCount(2);
+
+  // The new request clears the sheet at once, before the backend answers.
+  await page.getByLabel("Topic").fill("Waves");
+  calls.holdNext((body) => body.startsWith('["Waves"'));
+  await page.getByRole("button", { name: "Request worksheet" }).click();
+  const held = await calls.held();
+  await expect(items).toHaveCount(0);
+  await expect(link).toHaveCount(0);
+  await held.abort();
+
+  await expect(page.getByRole("status")).toHaveText(
+    "Could not create the worksheet. Check your topic and try again. Your previous worksheet is still shown below.",
+  );
+  await expect(items).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Optics" })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await link.click();
+  const parser = new PDFParse({
+    data: await readFile(await (await download).path()),
+  });
+  try {
+    expect((await parser.getText()).text).toMatch(/Optics/);
+  } finally {
+    await parser.destroy();
+  }
+});

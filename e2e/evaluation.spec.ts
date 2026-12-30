@@ -206,3 +206,51 @@ test("a failed PDF export keeps the results and can be retried", async ({
   ).toBeFocused({ timeout: 60000 });
   await expect(retry).toHaveCount(0);
 });
+
+test("Retry grading and Retry PDF update at once and roll back when the request fails", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  const calls = await actions(page);
+  await upload(page, "Force = 6");
+  const grading = (body: string) => body.startsWith('["Force = 6"');
+  calls.on((body) => (grading(body) ? "abort" : undefined));
+  await page.getByRole("button", { name: "Evaluate" }).click();
+  const answer = page.getByRole("listitem", { name: "Answer" });
+  const retry = page.getByRole("button", { name: "Retry grading" });
+  await expect(retry).toBeFocused({ timeout: 30000 });
+
+  // The question shows as waiting before the backend answers, and returns
+  // to Not graded with its Retry grading button when the request fails.
+  calls.on((body) => (grading(body) ? "hold" : undefined));
+  await retry.click();
+  const held = await calls.held();
+  await expect(answer).toContainText("Waiting to grade");
+  await expect(retry).toHaveCount(0);
+  calls.on(undefined);
+  await held.abort();
+  await expect(answer.getByText("✗Not graded")).toBeVisible();
+  await expect(retry).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText(
+    "Answer could not be graded. The grading service did not respond. Select Retry.",
+  );
+
+  // The PDF request fails once, then Retry PDF hides while it is resent.
+  calls.on((body) => (body.startsWith("[[") ? "abort" : undefined));
+  await retry.click();
+  const retryPdf = page.getByRole("button", { name: "Retry PDF" });
+  await expect(retryPdf).toBeFocused({ timeout: 30000 });
+  calls.on((body) => (body.startsWith("[[") ? "hold" : undefined));
+  await retryPdf.click();
+  const pdf = await calls.held();
+  await expect(retryPdf).toHaveCount(0);
+  calls.on(undefined);
+  await pdf.abort();
+  await expect(retryPdf).toBeFocused();
+  await expect(answer).toContainText("Include units: 6 N.");
+  await retryPdf.click();
+  await expect(
+    page.getByRole("link", { name: "Download annotated PDF" }),
+  ).toBeFocused({ timeout: 60000 });
+});

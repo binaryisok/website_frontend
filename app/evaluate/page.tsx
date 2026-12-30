@@ -10,17 +10,24 @@ import {
   GRADING_ERROR,
   QUESTION_MAX,
   SCRIPT_MAX_BYTES,
+  exportFailed,
+  exporting,
+  failed as failedPatch,
   failureText,
   gradedText,
   gradingKey,
   progressPercent,
+  patchResult,
   progressText,
+  queued,
   startResults,
   validateScript,
-  type QuestionResult,
+  type GradingState,
   type Stage,
 } from "../../lib/evaluation";
+import { createStore } from "../../lib/optimistic";
 
+const EMPTY: GradingState = { results: [], pdfFailed: false };
 const PDF_KEPT =
   "Your results are still shown below. Select Retry PDF to try again.";
 
@@ -29,12 +36,15 @@ export default function Evaluate() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [fieldError, setFieldError] = useState("");
-  const [results, setResults] = useState<QuestionResult[]>([]);
+  const [{ results, pdfFailed }, setShown] = useState<GradingState>(EMPTY);
   const [stage, setStage] = useState<Stage>();
-  const [pdfFailed, setPdfFailed] = useState(false);
   const [url, setUrl] = useState("");
   const mounted = useRef(false);
-  const list = useRef<QuestionResult[]>([]);
+  const [store] = useState(() =>
+    createStore<GradingState>(EMPTY, (view) => {
+      if (mounted.current) setShown(view);
+    }),
+  );
   const run = useRef("");
   const attempts = useRef<number[]>([]);
   const jobs = useRef<(string | undefined)[]>([]);
@@ -62,16 +72,13 @@ export default function Evaluate() {
     if (failed >= 0 || pdfFailed) retryButton.current?.focus();
   }, [failed, pdfFailed]);
 
-  function update(index: number, patch: Partial<QuestionResult>) {
-    list.current = list.current.map((result, i) =>
-      i === index ? { ...result, ...patch } : result,
-    );
-    if (mounted.current) setResults(list.current);
+  function list() {
+    return store.view().results;
   }
   function show(next: Stage) {
     if (!mounted.current) return;
     setStage(next);
-    setMessage(progressText(list.current, next));
+    setMessage(progressText(list(), next));
   }
   async function poll<T>(read: () => Promise<T | undefined>) {
     for (let i = 0; i < 180 && mounted.current; i++) {
@@ -83,20 +90,27 @@ export default function Evaluate() {
   }
   async function gradeOne(index: number) {
     show({ step: "grading", index, state: "queued" });
-    update(index, { state: "queued", error: undefined });
-    // A failed poll can leave the job running. Resume it, because the
-    // backend refuses a second evaluation while one is queued or running.
+    // Shown as waiting until the backend accepts the job, then confirmed.
+    const update = store.apply(queued(index));
     let id = jobs.current[index];
-    if (id && (await progress("evaluation", id))?.status === "failed")
-      id = undefined;
-    if (!id) {
-      const job = await grade(
-        list.current[index].answer,
-        gradingKey(run.current, index, attempts.current[index]),
-      );
-      if ("error" in job) throw new ServiceError(job.error);
-      id = job.id;
+    try {
+      // A failed poll can leave the job running. Resume it, because the
+      // backend refuses a second evaluation while one is queued or running.
+      if (id && (await progress("evaluation", id))?.status === "failed")
+        id = undefined;
+      if (!id) {
+        const job = await grade(
+          list()[index].answer,
+          gradingKey(run.current, index, attempts.current[index]),
+        );
+        if ("error" in job) throw new ServiceError(job.error);
+        id = job.id;
+      }
+    } catch (error) {
+      store.rollback(update);
+      throw error;
     }
+    store.commit(update);
     jobs.current[index] = id;
     const feedback = await poll(async () => {
       const job = await progress("evaluation", id);
@@ -106,13 +120,13 @@ export default function Evaluate() {
       }
       if (job.result && "feedback" in job.result) return job.result.feedback;
       const state = job.status === "running" ? "running" : "queued";
-      update(index, { state });
+      store.set(patchResult(index, { state }));
       show({ step: "grading", index, state });
     });
-    update(index, { state: "graded", feedback });
+    store.set(patchResult(index, { state: "graded", feedback }));
   }
   async function exportPdf() {
-    setPdfFailed(false);
+    const update = store.apply(exporting);
     show({ step: "pdf" });
     try {
       let id = pdfJob.current;
@@ -120,7 +134,7 @@ export default function Evaluate() {
         id = undefined;
       if (!id) {
         const job = await annotate(
-          list.current.map(({ label, answer, feedback }) => ({
+          list().map(({ label, answer, feedback }) => ({
             label,
             answer,
             feedback,
@@ -142,16 +156,17 @@ export default function Evaluate() {
       });
       if (!mounted.current) return;
       const bytes = decodePdf(base64);
+      store.commit(update);
       setUrl(
         URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })),
       );
-      setPdfFailed(false);
-      setMessage(gradedText(list.current) + " Annotated PDF ready.");
+      setMessage(gradedText(list()) + " Annotated PDF ready.");
     } catch (error) {
+      store.rollback(update);
+      store.set(exportFailed);
       if (!mounted.current) return;
-      setPdfFailed(true);
       setMessage(
-        `${gradedText(list.current)} ${shownError(error, "PDF export failed.")} ${PDF_KEPT}`,
+        `${gradedText(list())} ${shownError(error, "PDF export failed.")} ${PDF_KEPT}`,
       );
     } finally {
       if (mounted.current) setStage(undefined);
@@ -160,21 +175,18 @@ export default function Evaluate() {
   // Grade the remaining questions in order, stopping at the first failure.
   async function continueGrading() {
     setBusy(true);
-    for (let index = 0; index < list.current.length; index++) {
-      const { state } = list.current[index];
+    for (let index = 0; index < list().length; index++) {
+      const { state } = list()[index];
       if (state !== "pending" && state !== "failed") continue;
       try {
         await gradeOne(index);
       } catch (error) {
         attempts.current[index]++;
-        update(index, {
-          state: "failed",
-          // Network failures carry browser text, so show only known causes.
-          error: shownError(error, GRADING_ERROR),
-        });
+        // Network failures carry browser text, so show only known causes.
+        store.set(failedPatch(index, shownError(error, GRADING_ERROR)));
         if (mounted.current) {
           setStage(undefined);
-          setMessage(failureText(list.current[index]));
+          setMessage(failureText(list()[index]));
           setBusy(false);
         }
         return;
@@ -197,9 +209,7 @@ export default function Evaluate() {
     attempts.current = questions.map(() => 0);
     jobs.current = [];
     pdfJob.current = undefined;
-    list.current = startResults(questions);
-    setResults(list.current);
-    setPdfFailed(false);
+    store.set(() => ({ results: startResults(questions), pdfFailed: false }));
     setUrl("");
     await continueGrading();
   }

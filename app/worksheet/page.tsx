@@ -9,8 +9,16 @@ import { requestWorksheet, worksheetStatus, renderWorksheet } from "./actions";
 import {
   COUNT_MAX,
   COUNT_MIN,
+  NO_SHEET,
+  PREVIOUS_KEPT,
   TOPIC_MAX,
   decodePdf,
+  exportFailed,
+  exported,
+  exporting,
+  pdfJobFor,
+  received,
+  requested,
   progressPercent,
   progressText,
   retryText,
@@ -18,9 +26,10 @@ import {
   withRetries,
   type JobStatus,
   type RequestErrors,
+  type SheetState,
   type Step,
-  type Worksheet,
 } from "../../lib/worksheet";
+import { createStore } from "../../lib/optimistic";
 import { ServiceError, shownError } from "../../lib/errors";
 
 type Progress = { step: Step; status?: JobStatus };
@@ -31,13 +40,17 @@ export default function WorksheetPage() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<RequestErrors>({});
   const [stage, setStage] = useState<Progress>();
-  const [sheet, setSheet] = useState<Worksheet>();
-  const [sheetId, setSheetId] = useState("");
-  const [pdfFailed, setPdfFailed] = useState(false);
-  const [url, setUrl] = useState("");
+  const [{ sheet, pdfFailed, url }, setShown] = useState(NO_SHEET);
   const mounted = useRef(false);
-  const attempt = useRef(0);
-  const pdfJob = useRef<string>(undefined);
+  // Object URLs are revoked once no confirmed state holds them, so a
+  // rolled-back request still offers the previous download.
+  const [store] = useState(() =>
+    createStore<SheetState>(NO_SHEET, (view, confirmed, previous) => {
+      if (previous.url && previous.url !== confirmed.url)
+        URL.revokeObjectURL(previous.url);
+      if (mounted.current) setShown(view);
+    }),
+  );
   const topicInput = useRef<HTMLInputElement>(null);
   const countInput = useRef<HTMLInputElement>(null);
   const download = useRef<HTMLAnchorElement>(null);
@@ -48,14 +61,13 @@ export default function WorksheetPage() {
     );
     return () => {
       mounted.current = false;
+      const { url } = store.confirmed();
+      if (url) URL.revokeObjectURL(url);
     };
-  }, []);
+  }, [store]);
   useEffect(() => {
     // Move focus to the result, which also replaces a focused Retry PDF.
     if (url) download.current?.focus();
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
   }, [url]);
   function show(next: Progress) {
     if (!mounted.current) return;
@@ -86,20 +98,21 @@ export default function WorksheetPage() {
     );
   }
   async function exportPdf(id: string) {
+    const update = store.apply(exporting);
     show({ step: "pdf" });
     try {
       // A poll can fail while the job still renders. Resume that job, since
       // the backend refuses a new PDF job while one is queued or running.
-      let pdfId = pdfJob.current;
+      let pdfId = store.view().pdfJob;
       if (pdfId && (await readPdf(pdfId)).status === "failed")
         pdfId = undefined;
       if (!pdfId) {
-        const created = await renderWorksheet(id, attempt.current);
+        const created = await renderWorksheet(id, store.view().attempt);
         if (!created) throw Error();
         if ("error" in created) throw new ServiceError(created.error);
         pdfId = created.id;
       }
-      pdfJob.current = pdfId;
+      store.set(pdfJobFor(pdfId));
       const base64 = await poll(async () => {
         const job = await readPdf(pdfId);
         if (job.status === "failed") throw Error();
@@ -109,17 +122,19 @@ export default function WorksheetPage() {
       });
       if (!mounted.current) return;
       const bytes = decodePdf(base64);
-      setUrl(
-        URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })),
+      store.commit(
+        update,
+        exported(
+          URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })),
+        ),
       );
       setStage(undefined);
-      setPdfFailed(false);
       setMessage("Worksheet ready.");
     } catch (error) {
+      store.rollback(update);
+      store.set(exportFailed);
       if (!mounted.current) return;
-      attempt.current++;
       setStage(undefined);
-      setPdfFailed(true);
       setMessage(
         `${shownError(error, "PDF export failed.")} Your questions are still available below. Select Retry PDF to try again.`,
       );
@@ -137,12 +152,7 @@ export default function WorksheetPage() {
       return;
     }
     setBusy(true);
-    setSheet(undefined);
-    setSheetId("");
-    setPdfFailed(false);
-    setUrl("");
-    attempt.current = 0;
-    pdfJob.current = undefined;
+    const update = store.apply(requested);
     show({ step: "questions" });
     let id = "";
     try {
@@ -155,17 +165,16 @@ export default function WorksheetPage() {
         show({ step: "questions", status: job.status });
       });
       if (!mounted.current) return;
-      setSheet(result);
-      setSheetId(id);
+      store.commit(update, received(result, id));
     } catch (error) {
+      store.rollback(update);
       if (!mounted.current) return;
       setStage(undefined);
-      setMessage(
-        shownError(
-          error,
-          "Could not create the worksheet. Check your topic and try again.",
-        ),
+      const text = shownError(
+        error,
+        "Could not create the worksheet. Check your topic and try again.",
       );
+      setMessage(store.view().sheet ? `${text} ${PREVIOUS_KEPT}` : text);
       setBusy(false);
       return;
     }
@@ -174,7 +183,7 @@ export default function WorksheetPage() {
   }
   async function retry() {
     setBusy(true);
-    await exportPdf(sheetId);
+    await exportPdf(store.view().sheetId);
     setBusy(false);
   }
   return (

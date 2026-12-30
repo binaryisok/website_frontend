@@ -4,6 +4,7 @@
 // create ten jobs a minute (src/queue.ts and src/admission.ts at the pinned
 // backend revision), so questions are graded one after another and a script
 // holds at most QUESTION_MAX questions, leaving room for the PDF and a retry.
+import type { Patch } from "./optimistic";
 
 export const SCRIPT_MAX_BYTES = 8000;
 export const QUESTION_MAX = 8;
@@ -176,3 +177,37 @@ export function evaluationHtml(
     )
     .join("");
 }
+
+// What the page shows for the current script, kept in an optimistic store
+// (lib/optimistic.ts).
+export type GradingState = { results: QuestionResult[]; pdfFailed: boolean };
+
+export function patchResult(
+  index: number,
+  patch: Partial<QuestionResult>,
+): Patch<GradingState> {
+  return (state) => ({
+    ...state,
+    results: state.results.map((result, i) =>
+      i === index ? { ...result, ...patch } : result,
+    ),
+  });
+}
+// Grading or Retry grading marks the question as waiting before the backend
+// accepts the job. If the request fails, the question rolls back to its
+// previous state, error and Retry grading button.
+export function queued(index: number) {
+  return patchResult(index, { state: "queued", error: undefined });
+}
+export function failed(index: number, error: string) {
+  return patchResult(index, { state: "failed", error });
+}
+// Retry PDF disappears as soon as it is selected and returns on failure.
+export const exporting: Patch<GradingState> = (state) => ({
+  ...state,
+  pdfFailed: false,
+});
+export const exportFailed: Patch<GradingState> = (state) => ({
+  ...state,
+  pdfFailed: true,
+});

@@ -1,4 +1,5 @@
 import type { paths } from "./api/schema";
+import type { Patch } from "./optimistic";
 
 type Job =
   paths["/v1/jobs/{id}"]["get"]["responses"][200]["content"]["application/vnd.study.worksheet+json"];
@@ -125,3 +126,47 @@ export async function withRetries<T>(
     }
   }
 }
+
+// What the page shows for the current worksheet, kept in an optimistic store
+// (lib/optimistic.ts). `attempt` and `pdfJob` belong to the shown worksheet,
+// so a rolled-back request restores them with it.
+export type SheetState = {
+  sheet?: Worksheet;
+  sheetId: string;
+  url: string;
+  pdfFailed: boolean;
+  attempt: number;
+  pdfJob?: string;
+};
+export const NO_SHEET: SheetState = {
+  sheetId: "",
+  url: "",
+  pdfFailed: false,
+  attempt: 0,
+};
+
+// A new request clears the shown worksheet at once. If the request fails,
+// rolling back brings the previous worksheet, its PDF and Retry PDF back.
+export const requested: Patch<SheetState> = () => NO_SHEET;
+export function received(sheet: Worksheet, sheetId: string): Patch<SheetState> {
+  return () => ({ ...NO_SHEET, sheet, sheetId });
+}
+// Retry PDF disappears as soon as it is selected and returns on failure.
+export const exporting: Patch<SheetState> = (state) => ({
+  ...state,
+  pdfFailed: false,
+});
+export function exported(url: string): Patch<SheetState> {
+  return (state) => ({ ...state, url, pdfFailed: false });
+}
+// Each retry needs a fresh PDF key, so a failure moves to the next attempt.
+export const exportFailed: Patch<SheetState> = (state) => ({
+  ...state,
+  pdfFailed: true,
+  attempt: state.attempt + 1,
+});
+export function pdfJobFor(pdfJob: string | undefined): Patch<SheetState> {
+  return (state) => ({ ...state, pdfJob });
+}
+
+export const PREVIOUS_KEPT = "Your previous worksheet is still shown below.";
