@@ -117,6 +117,22 @@ test("per-question progress and results, a failed question retried, and the PDF"
 
   await expect(first).toContainText("Graded", { timeout: 30000 });
   await expect(first).toContainText("Include units: 6 N.");
+  // Stitch 07-evaluation-review: question chip and status, the answer as the
+  // page, then the AI grader's Feedback card and Ask tutor about this.
+  await expect(first.getByRole("heading", { level: 3 })).toHaveText(
+    "Question 1",
+  );
+  await expect(first.getByText("✓Graded")).toBeVisible();
+  await expect(first.getByText("Your answer")).toBeVisible();
+  await expect(first.getByText("Force = 6", { exact: true })).toBeVisible();
+  const feedback = first.getByRole("region", { name: "Feedback" });
+  await expect(feedback).toContainText("AI grader");
+  await expect(feedback).toContainText("Include units: 6 N.");
+  const ask = feedback.getByRole("link", { name: "Ask tutor about this" });
+  await expect(ask).toHaveAttribute("href", "/tutor");
+  await expect(ask).toHaveAccessibleDescription("Question 1");
+  await expect(third.getByRole("region", { name: "Feedback" })).toHaveCount(0);
+  await expect(third).toContainText("No answer written.");
   const retry = page.getByRole("button", { name: "Retry grading" });
   await expect(retry).toBeFocused({ timeout: 30000 });
   await expect(status).toHaveText(
@@ -124,6 +140,10 @@ test("per-question progress and results, a failed question retried, and the PDF"
   );
   await expect(retry).toHaveAccessibleDescription("Question 2");
   await expect(second).toContainText("Not graded");
+  await expect(second.getByText("✗Not graded")).toBeVisible();
+  await expect(
+    second.getByRole("link", { name: "Ask tutor about this" }),
+  ).toHaveCount(0);
   await expect(bar).toHaveCount(0);
   await expect(page.getByText("Download annotated PDF")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Evaluate" })).toBeEnabled();

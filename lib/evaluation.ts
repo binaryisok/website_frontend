@@ -91,6 +91,17 @@ export const STATE_TEXT: Record<QuestionState, string> = {
   blank: "Not answered",
 };
 
+// Stitch 07-evaluation-review marks results with a glyph as well as a
+// colour (design-system.md, Grading), so the state never relies on hue.
+export const STATE_GLYPH: Record<QuestionState, string> = {
+  pending: "○",
+  queued: "○",
+  running: "◔",
+  graded: "✓",
+  failed: "✗",
+  blank: "–",
+};
+
 export type Stage =
   | { step: "grading"; index: number; state: "queued" | "running" }
   | { step: "pdf"; status?: "queued" | "running" };

@@ -24,7 +24,7 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 | 4   | `04-lesson-roadmap`         | J3-01 | Roadmap                  | none                                       | None       | none (`Learn.kt` is a topic form)     | None           |
 | 5   | `05-pyq-search`             | J4-01 | PYQ semantic search      | none (`/pyq` is one sample question)       | None       | none                                  | None           |
 | 6   | `06-assessment-question`    | J5-04 | Test-taking              | `/practice/[subject]`, `Practice.tsx`      | Partial    | none                                  | None           |
-| 7   | `07-evaluation-review`      | J6-07 | Annotated review         | none (`/evaluate` returns text and a PDF)  | None       | none (`Grading.kt` is text grading)   | None           |
+| 7   | `07-evaluation-review`      | J6-07 | Annotated review         | `/evaluate`, `components/EvaluationResult.tsx` | Partial    | none (`Grading.kt` is text grading)   | None           |
 | 8   | `08-flashcard-review`       | J7-02 | Flashcard review session | none (`/review` retries missed questions)  | None       | `Review.kt` `Review`                  | Partial        |
 | 9   | `09-library-collections`    | J4-07 | Library                  | `/library`, `components/Library.tsx`       | Applied    | none (`Library.kt` holds flashcards)  | None           |
 | 10  | `10-learn-lesson-reader`    | J3-04 | Lesson reader            | `/learn`, `components/Learn.tsx`           | Applied    | none                                  | None           |
@@ -32,7 +32,7 @@ This file maps each Stitch screen in [`screens/manifest.json`](screens/manifest.
 | 12  | `12-account`                | J8-02 | Account                  | `/settings`, `components/Account.tsx`      | Applied    | `AccountPanel.kt` `AccountPanel`      | Partial        |
 | 13  | `13-flashcards-review-home` | J7-01 | Review home              | `/review`, `components/History.tsx`        | Applied    | `Library.kt` `Library` and `Review.kt` | Partial       |
 
-Web applies 5 screens and covers 4 more in part. Android covers 4 screens in part and has nothing for the other 9.
+Web applies 5 screens and covers 5 more in part. Android covers 4 screens in part and has nothing for the other 9.
 
 `e2e/applied.spec.ts` compares each of the 5 applied web screens with a committed full-page screenshot at 390 × 884 (mobile), 768 × 1024 (tablet), 1024 × 768 (tablet landscape) and 1280 × 800 (desktop), checks that none scrolls sideways, and fails if the Applied rows in this summary and the routes it captures differ.
 
@@ -140,7 +140,14 @@ Gaps:
 
 ## 7. Annotated review (`07-evaluation-review`, J6-07)
 
-**Web: None.** `/evaluate` (`app/evaluate/page.tsx`, `app/evaluate/actions.ts`) takes a plain-text answer script of up to 8000 bytes, splits it into up to 8 questions, grades each in its own job with progress and a per-question retry, shows each question's feedback as text and offers the annotated PDF from the backend as a download. `e2e/evaluation.spec.ts` and `e2e/study.spec.ts` cover it. No scan view, annotation overlay, numbered pins, rubric panel, pin-to-comment linking, transcription toggle, "Ask tutor about this" or "Request re-check" exists. The evaluation API accepts text only, so there is no scan to annotate.
+**Web: Partial.** Route `/evaluate`, files `app/evaluate/page.tsx` and `components/EvaluationResult.tsx`, with `lib/evaluation.ts`. Tests: `tests/evaluation.test.ts`, `e2e/evaluation.spec.ts` and `e2e/study.spec.ts`. The page takes a plain-text answer script of up to 8000 bytes, splits it into up to 8 questions and grades each in its own job. Each result follows the Stitch layout: a question chip and a status chip that pairs a glyph with its label (✓ Graded, ✗ Not graded, – Not answered), the submitted answer as a bordered page in the reading style, then a Feedback card with an "AI grader" label and a full-width "Ask tutor about this" link to `/tutor`. Grading colours use their web stand-ins (`success`, `error`) from `docs/design-system-usage.md`.
+
+Gaps:
+
+- The evaluation API accepts text and returns one feedback string per question, so there is no scan, `grade.paper` backdrop, annotation overlay, numbered pins, margin deductions, step-wise rubric with marks, pin-to-comment linking, transcription or "Annotations on" toggle.
+- No "Request re-check": the backend has no re-check endpoint.
+- "Ask tutor about this" opens `/tutor` without the question, because the tutor page takes no starting prompt.
+- No marks in the question chip and no subject dot: the grader returns neither a score nor a subject.
 
 **Android: None.** `Grading.kt` `Grading` submits a question and worked answer as text and polls the result. The screen is unthemed and errors are not marked (A-27).
 

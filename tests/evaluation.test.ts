@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   QUESTION_MAX,
   SCRIPT_MAX_BYTES,
+  STATE_GLYPH,
+  STATE_TEXT,
   evaluationHtml,
   failureText,
   gradedText,
@@ -172,8 +174,27 @@ test("the annotated PDF escapes text and keeps each annotation with its answer",
   assert.match(html, /<h2>Question 2<\/h2><p>Not answered\.<\/p>$/);
 });
 
+test("every result state pairs its label with its own glyph", () => {
+  const states = Object.keys(STATE_TEXT);
+  assert.deepEqual(Object.keys(STATE_GLYPH).sort(), states.sort());
+  assert.equal(STATE_GLYPH.graded, "✓");
+  assert.equal(STATE_GLYPH.failed, "✗");
+  // Finished states are told apart by shape as well as colour.
+  const finished = (["graded", "failed", "blank"] as const).map(
+    (state) => STATE_GLYPH[state],
+  );
+  assert.equal(new Set(finished).size, finished.length);
+});
+
 test("the grading screen uses design tokens only, with no ad-hoc colours", () => {
-  const source = readFileSync("app/evaluate/page.tsx", "utf8");
-  assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-  assert.doesNotMatch(source, /(?:bg|text|border)-\[/);
+  for (const file of [
+    "app/evaluate/page.tsx",
+    "components/EvaluationResult.tsx",
+  ]) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, file);
+    assert.doesNotMatch(source, /(?:bg|text|border)-\[/, file);
+    // Grading colours use their web stand-ins (docs/design-system-usage.md).
+    assert.doesNotMatch(source, /grade-|--grade/, file);
+  }
 });

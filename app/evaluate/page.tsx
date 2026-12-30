@@ -3,13 +3,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { checkSession } from "../auth/actions";
 import { annotate, grade, progress } from "./actions";
+import { EvaluationResult } from "../../components/EvaluationResult";
 import { decodePdf } from "../../lib/worksheet";
 import { ServiceError, shownError } from "../../lib/errors";
 import {
   GRADING_ERROR,
   QUESTION_MAX,
   SCRIPT_MAX_BYTES,
-  STATE_TEXT,
   failureText,
   gradedText,
   gradingKey,
@@ -284,54 +284,14 @@ export default function Evaluate() {
           <h2 id="results-heading">Results</h2>
           <ol className="space-y-3">
             {results.map((result, i) => (
-              <li
+              <EvaluationResult
                 key={i}
-                aria-labelledby={`result-${i}`}
-                aria-busy={
-                  result.state === "queued" || result.state === "running"
-                }
-                data-state={result.state}
-                className="panel space-y-2 break-words"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 id={`result-${i}`}>{result.label}</h3>
-                  <span
-                    className={
-                      "chip " +
-                      (result.state === "graded"
-                        ? "text-success"
-                        : result.state === "failed"
-                          ? "text-error"
-                          : "")
-                    }
-                  >
-                    {STATE_TEXT[result.state]}
-                  </span>
-                </div>
-                <p className="whitespace-pre-wrap text-body-sm text-text-2">
-                  {result.answer || "No answer written."}
-                </p>
-                {result.feedback && (
-                  <div>
-                    <h4 className="text-label">Tutor annotation</h4>
-                    <p className="whitespace-pre-wrap">{result.feedback}</p>
-                  </div>
-                )}
-                {result.state === "failed" && (
-                  <>
-                    <p className="text-body-sm text-error">{result.error}</p>
-                    <button
-                      ref={retryButton}
-                      type="button"
-                      disabled={busy}
-                      aria-describedby={`result-${i}`}
-                      onClick={() => void continueGrading()}
-                    >
-                      Retry grading
-                    </button>
-                  </>
-                )}
-              </li>
+                result={result}
+                index={i}
+                busy={busy}
+                retryRef={retryButton}
+                onRetry={() => void continueGrading()}
+              />
             ))}
           </ol>
         </section>
