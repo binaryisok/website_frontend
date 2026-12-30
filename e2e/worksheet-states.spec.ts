@@ -264,6 +264,8 @@ test("a failed new request rolls back to the previous worksheet and its PDF", as
   );
   await expect(items).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Optics" })).toBeVisible();
+  // Focus returns to the topic the message asks the student to check.
+  await expect(page.getByLabel("Topic")).toBeFocused();
   const download = page.waitForEvent("download");
   await link.click();
   const parser = new PDFParse({
@@ -274,4 +276,70 @@ test("a failed new request rolls back to the previous worksheet and its PDF", as
   } finally {
     await parser.destroy();
   }
+});
+
+test("keyboard drives the worksheet: focus follows each step and arrows move between questions", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await openForm(page);
+  const calls = await actions(page);
+  await page.getByLabel("Topic").fill("Optics");
+  await page.getByLabel("Number of questions").fill("2");
+  const request = page.getByRole("button", { name: "Request worksheet" });
+  await request.focus();
+  calls.holdNext((body) => body.startsWith('["pdf"'));
+  await page.keyboard.press("Enter");
+  // While busy the button stays focusable, so focus is not dropped, and a
+  // second Enter sends nothing.
+  await expect(request).toHaveAttribute("aria-disabled", "true");
+  await expect(request).toBeFocused();
+  await page.keyboard.press("Enter");
+  const poll = await calls.held();
+  expect(calls.bodies.filter((b) => b.startsWith('["Optics"'))).toHaveLength(1);
+
+  // The question cards are one tab stop; the arrows move between them.
+  const first = page.getByRole("article", { name: "Question 1" });
+  const second = page.getByRole("article", { name: "Question 2" });
+  await expect(first).toHaveAccessibleDescription(
+    "Use the Up and Down arrow keys to move between questions, Home and End for the first and last.",
+  );
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Print worksheet" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(first).toBeFocused();
+  await expect(second).toHaveAttribute("tabindex", "-1");
+  await page.keyboard.press("ArrowDown");
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAttribute("tabindex", "0");
+  await expect(first).toHaveAttribute("tabindex", "-1");
+  await page.keyboard.press("ArrowDown");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(first).toBeFocused();
+  // Shift+Tab leaves the cards in one step.
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    page.getByRole("button", { name: "Print worksheet" }),
+  ).toBeFocused();
+
+  // A failed PDF moves focus to Retry PDF.
+  calls.dropPdfReads(3);
+  await poll.abort();
+  const retry = page.getByRole("button", { name: "Retry PDF" });
+  await expect(retry).toBeFocused({ timeout: 15000 });
+  // Retry PDF disappears while the PDF renders; the current question keeps
+  // focus, then the download link takes it.
+  await page.keyboard.press("Enter");
+  await expect(retry).toHaveCount(0);
+  await expect(first).toBeFocused();
+  const link = page.getByRole("link", { name: "Download worksheet PDF" });
+  await expect(link).toBeFocused({ timeout: 90000 });
+  await expect(page.getByRole("status")).toHaveText("Worksheet ready.");
 });

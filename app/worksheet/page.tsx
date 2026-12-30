@@ -36,6 +36,11 @@ import {
   UNAVAILABLE,
   shownError,
 } from "../../lib/errors";
+import {
+  worksheetFocus,
+  type WorksheetFocus,
+  type WorksheetOutcome,
+} from "../../lib/keyboard";
 
 type Progress = { step: Step; status?: JobStatus };
 
@@ -59,6 +64,10 @@ export default function WorksheetPage() {
   const topicInput = useRef<HTMLInputElement>(null);
   const countInput = useRef<HTMLInputElement>(null);
   const download = useRef<HTMLAnchorElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const running = useRef(false);
+  // The control that receives focus once the next render has placed it.
+  const nextFocus = useRef<WorksheetFocus | null>(null);
   useEffect(() => {
     mounted.current = true;
     checkSession().then((user) =>
@@ -71,9 +80,24 @@ export default function WorksheetPage() {
     };
   }, [store]);
   useEffect(() => {
-    // Move focus to the result, which also replaces a focused Retry PDF.
-    if (url) download.current?.focus();
-  }, [url]);
+    if (!nextFocus.current) return;
+    const node =
+      nextFocus.current === "questions"
+        ? document.querySelector<HTMLElement>('[data-question][tabindex="0"]')
+        : {
+            topic: topicInput,
+            count: countInput,
+            retry: retryButton,
+            download,
+          }[nextFocus.current].current;
+    if (node) {
+      nextFocus.current = null;
+      node.focus();
+    }
+  });
+  function focusAfter(outcome: WorksheetOutcome) {
+    nextFocus.current = worksheetFocus(outcome);
+  }
   function show(next: Progress) {
     if (!mounted.current) return;
     setStage(next);
@@ -127,6 +151,8 @@ export default function WorksheetPage() {
       });
       if (!mounted.current) return;
       const bytes = decodePdf(base64);
+      // Move focus to the result, which also replaces a focused Retry PDF.
+      focusAfter("ready");
       store.commit(
         update,
         exported(
@@ -137,6 +163,7 @@ export default function WorksheetPage() {
       setMessage("Worksheet ready.");
     } catch (error) {
       store.rollback(update);
+      if (mounted.current) focusAfter("pdf-failed");
       store.set(exportFailed);
       if (!mounted.current) return;
       setStage(undefined);
@@ -153,9 +180,10 @@ export default function WorksheetPage() {
     setErrors(errors);
     if (!request) {
       setMessage("Fix the marked fields to request a worksheet.");
-      (errors.topic ? topicInput : countInput).current?.focus();
+      focusAfter(errors.topic ? "invalid-topic" : "invalid-count");
       return;
     }
+    running.current = true;
     setBusy(true);
     const update = store.apply(requested);
     show({ step: "questions" });
@@ -173,7 +201,9 @@ export default function WorksheetPage() {
       store.commit(update, received(result, id));
     } catch (error) {
       store.rollback(update);
+      running.current = false;
       if (!mounted.current) return;
+      focusAfter("request-failed");
       setStage(undefined);
       const text = shownError(
         error,
@@ -184,11 +214,17 @@ export default function WorksheetPage() {
       return;
     }
     await exportPdf(id);
+    running.current = false;
     setBusy(false);
   }
   async function retry() {
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
+    // Retry PDF disappears while the PDF renders; the questions keep focus.
+    focusAfter("retrying");
     await exportPdf(store.view().sheetId);
+    running.current = false;
     setBusy(false);
   }
   return (
@@ -203,7 +239,9 @@ export default function WorksheetPage() {
         aria-busy={busy}
         onSubmit={(event) => {
           event.preventDefault();
-          void generate(new FormData(event.currentTarget));
+          // Enter in a field still submits while a request is running.
+          if (!running.current)
+            void generate(new FormData(event.currentTarget));
         }}
       >
         <label className="block">
@@ -249,7 +287,10 @@ export default function WorksheetPage() {
             From {COUNT_MIN} to {COUNT_MAX}.
           </p>
         )}
-        <button disabled={!ready || busy}>Request worksheet</button>
+        {/* Stays focusable while busy so keyboard focus is not lost. */}
+        <button disabled={!ready} aria-disabled={busy}>
+          Request worksheet
+        </button>
       </form>
       <p role="status">{message}</p>
       {stage && (
@@ -269,7 +310,12 @@ export default function WorksheetPage() {
         </div>
       )}
       {pdfFailed && (
-        <button type="button" disabled={busy} onClick={() => void retry()}>
+        <button
+          ref={retryButton}
+          type="button"
+          aria-disabled={busy}
+          onClick={() => void retry()}
+        >
           Retry PDF
         </button>
       )}

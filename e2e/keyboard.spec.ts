@@ -322,3 +322,45 @@ test("tutor and voice controls expose names that include their visible text", as
   );
   expect(unnamed).toEqual([]);
 });
+
+test("Escape in the composer stops a streaming answer and returns focus to the question", async ({
+  page,
+}) => {
+  await signup(page);
+  const held: (() => void)[] = [];
+  await page.route("**/tutor/stream", async (route) => {
+    // Hold every answer open so it is still being written.
+    await new Promise<void>((done) => held.push(done));
+    return route.abort().catch(() => {});
+  });
+  const question = page.getByLabel("Your question");
+  const stop = page.getByRole("button", { name: "Stop answer" });
+  const answers = page.getByRole("log").locator(".answer");
+
+  // From the question field.
+  await question.fill("Explain acceleration");
+  await page.keyboard.press("Enter");
+  await expect(stop).toHaveAttribute("aria-keyshortcuts", "Escape");
+  await question.focus();
+  await page.keyboard.press("Escape");
+  await expect(stop).toHaveCount(0);
+  await expect(answers.last()).toContainText("Stopped");
+  await expect(question).toBeFocused();
+
+  // From Stop answer itself, which Send replaces.
+  await question.fill("Explain momentum");
+  await page.keyboard.press("Enter");
+  await stop.focus();
+  await page.keyboard.press("Escape");
+  await expect(stop).toHaveCount(0);
+  await expect(answers).toHaveCount(2);
+  await expect(answers.last()).toContainText("Stopped");
+  await expect(question).toBeFocused();
+
+  // With no answer being written, Escape changes nothing.
+  await question.fill("Draft");
+  await page.keyboard.press("Escape");
+  await expect(question).toHaveValue("Draft");
+  await expect(answers).toHaveCount(2);
+  for (const release of held) release();
+});

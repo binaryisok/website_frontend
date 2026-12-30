@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
+import { keyPress, stopsAnswer } from "../lib/keyboard";
 
 // Controls that replace one another name the next element to receive focus.
 export type FocusTarget = "question" | "stop-answer" | "record" | "pause-audio";
@@ -42,6 +43,13 @@ export function useTutorFocus(writing: boolean) {
     leaveAudioControls() {
       if (audioControls.current?.contains(document.activeElement))
         focusAfterRender("question");
+    },
+    // Escape in the composer stops a streaming answer, like Stop answer.
+    onComposerKey(event: KeyboardEvent, stop: () => void) {
+      if (!stopsAnswer(keyPress(event), writing)) return;
+      event.preventDefault();
+      focusAfterRender("question");
+      stop();
     },
     stopProps: {
       onFocus: () => (stopFocused.current = true),

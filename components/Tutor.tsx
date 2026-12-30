@@ -64,8 +64,9 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
   const writing = last?.status === "writing";
   const slow = useSlowResponse(activity(last));
   const state = phase(last, slow);
+  const tutorFocus = useTutorFocus(writing);
   const { focusAfterRender, audioControls, leaveAudioControls, stopProps } =
-    useTutorFocus(writing);
+    tutorFocus;
   function loadSession() {
     setEmail(undefined);
     checkSession().then(
@@ -431,6 +432,7 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
       <form
         aria-label="Ask the tutor"
         className="composer text-label-sm"
+        onKeyDown={(e) => tutorFocus.onComposerKey(e, stop)}
         onSubmit={(e) => {
           e.preventDefault();
           ask(draft.trim());
@@ -453,6 +455,7 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
             <button
               type="button"
               data-focus="stop-answer"
+              aria-keyshortcuts="Escape"
               {...stopProps}
               onClick={() => {
                 focusAfterRender("question");
