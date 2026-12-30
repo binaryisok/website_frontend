@@ -3,7 +3,7 @@
   "info": {
     "title": "Study API",
     "version": "1.0.0",
-    "description": "Send an optional lowercase UUID in X-Request-Id. Responses echo valid IDs or supply a generated UUID. Job artifacts, transcripts and tutor audio expire after the configured retention period (90 days by default). Chat text stays until deletion."
+    "description": "Send an optional lowercase UUID in X-Request-Id. Responses echo valid IDs or supply a generated UUID. An optional W3C traceparent (with tracestate) is continued on the internal calls a request or job makes; an invalid one starts a new trace. Job artifacts, transcripts and tutor audio expire after the configured retention period (90 days by default). Chat text stays until deletion."
   },
   "components": {
     "securitySchemes": {
@@ -3873,6 +3873,78 @@
         }
       }
     },
+    "/v1/usage/ledger": {
+      "get": {
+        "operationId": "exportUsageLedger",
+        "description": "Signed-in account's usage ledger as a usage-ledger.csv attachment (RFC 4180, CRLF line endings, header row always present). Columns: day, tutor_turns, worksheet_jobs, evaluation_jobs, pdf_jobs, failed_jobs. One row per UTC day with at least one admitted tutor turn or created job, oldest first. tutor_turns are admitted tutor turns. Job counts are jobs created that day by kind, and failed_jobs counts those of them that have failed. Jobs leave the ledger when retention deletes them. Minute model call and token totals are not included; read them from GET /v1/usage.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "usage-ledger.csv attachment",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "attachment; filename=\"usage-ledger.csv\""
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "private, no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "description": "First line: day,tutor_turns,worksheet_jobs,evaluation_jobs,pdf_jobs,failed_jobs"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/analytics/events": {
       "get": {
         "operationId": "listAnalyticsEvents",
@@ -4610,7 +4682,9 @@
                           "status",
                           "created_at",
                           "available_at",
-                          "leased"
+                          "leased",
+                          "failures",
+                          "failure_reason"
                         ],
                         "properties": {
                           "id": {
@@ -4657,6 +4731,29 @@
                           "leased": {
                             "description": "A worker has claimed the job at least once.",
                             "type": "boolean"
+                          },
+                          "failures": {
+                            "minimum": 0,
+                            "description": "Failed attempts: retryable worker failures plus expired leases.",
+                            "type": "integer"
+                          },
+                          "failure_reason": {
+                            "description": "Why the worker gave up on a failed job, or null otherwise.",
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "upstream_unavailable",
+                                  "upstream_failed",
+                                  "invalid_output",
+                                  "internal_error",
+                                  "lease_expired"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }

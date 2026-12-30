@@ -1,5 +1,22 @@
 // Generated from contracts. Do not edit.
 export interface paths {
+  "/v1/usage/ledger": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Signed-in account's usage ledger as a usage-ledger.csv attachment (RFC 4180, CRLF line endings, header row always present). Columns: day, tutor_turns, worksheet_jobs, evaluation_jobs, pdf_jobs, failed_jobs. One row per UTC day with at least one admitted tutor turn or created job, oldest first. tutor_turns are admitted tutor turns. Job counts are jobs created that day by kind, and failed_jobs counts those of them that have failed. Jobs leave the ledger when retention deletes them. Minute model call and token totals are not included; read them from GET /v1/usage. */
+    get: operations["exportUsageLedger"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/analytics/events": {
     parameters: {
       query?: never;
@@ -704,6 +721,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  exportUsageLedger: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description usage-ledger.csv attachment */
+      200: {
+        headers: {
+          "Content-Disposition"?: 'attachment; filename="usage-ledger.csv"';
+          "Cache-Control"?: "private, no-store";
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Default Response */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Default Response */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Default Response */
+      "5XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
   listAnalyticsEvents: {
     parameters: {
       query?: {
@@ -1015,6 +1081,18 @@ export interface operations {
               available_at: string | null;
               /** @description A worker has claimed the job at least once. */
               leased: boolean;
+              /** @description Failed attempts: retryable worker failures plus expired leases. */
+              failures: number;
+              /** @description Why the worker gave up on a failed job, or null otherwise. */
+              failure_reason:
+                | (
+                    | "upstream_unavailable"
+                    | "upstream_failed"
+                    | "invalid_output"
+                    | "internal_error"
+                    | "lease_expired"
+                  )
+                | null;
             }[];
             page: {
               has_more: boolean;
