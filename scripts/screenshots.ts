@@ -1,14 +1,20 @@
-// Capture every screen into docs/screenshots/ and write its README.
-// Usage: npx tsx scripts/screenshots.ts [--no-build]
+// Capture every screen into docs/screenshots/web/ and write its README.
+// Usage: npm run screenshots [-- --no-build]
 // Needs Docker and Chromium, like `npm test`. Set PLATFORM_URL to capture a
 // running stack instead of starting tests/backend.sh.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { readme } from "../e2e/screens/readme";
-import { widths } from "../e2e/screens/screens";
+import { out, widths } from "../e2e/screens/screens";
 
-const out = "docs/screenshots";
 // Files that do not change what the app renders.
 const tooling = [
   "docs/",
@@ -21,6 +27,18 @@ const tooling = [
 
 const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8" }).trim();
+// True when package.json differs from HEAD in the screenshots script alone.
+function onlyScreenshotScript() {
+  const strip = (text: string) => {
+    const json = JSON.parse(text);
+    delete json.scripts?.screenshots;
+    return json;
+  };
+  return isDeepStrictEqual(
+    strip(git("show", "HEAD:package.json")),
+    strip(readFileSync("package.json", "utf8")),
+  );
+}
 const run = (command: string, args: string[]) =>
   execFileSync(command, args, { stdio: "inherit" });
 
@@ -35,7 +53,8 @@ const dirty = execFileSync(
   .split("\n")
   .filter(Boolean)
   .map((line) => line.slice(3))
-  .filter((path) => !tooling.some((t) => path.startsWith(t)));
+  .filter((path) => !tooling.some((t) => path.startsWith(t)))
+  .filter((path) => path !== "package.json" || !onlyScreenshotScript());
 if (dirty.length) {
   console.error(
     "scripts/screenshots.ts: commit or stash these first, so the README names the code that was captured:\n  " +

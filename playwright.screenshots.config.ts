@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { widths } from "./e2e/screens/screens";
-// Screen capture for docs/screenshots/. Run `npx tsx scripts/screenshots.ts`.
+// Screen capture for docs/screenshots/web/. Run `npm run screenshots`.
 // Without PLATFORM_URL it starts the same integration stack as the e2e suite.
 const platform = process.env.PLATFORM_URL;
 const baseURL = platform || "http://127.0.0.1:3100";

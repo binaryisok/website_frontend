@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "generate": "node scripts/generate.mjs && prettier --write lib/api/*.d.ts styles/tokens.css",
-    "prebuild": "npm run generate"
+    "prebuild": "npm run generate",
+    "screenshots": "tsx scripts/screenshots.ts"
   },
   "repository": {
     "type": "git",

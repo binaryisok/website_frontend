@@ -4,9 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readme } from "../e2e/screens/readme";
-import { screens, widths } from "../e2e/screens/screens";
-
-const dir = "docs/screenshots";
+import { out as dir, screens, widths } from "../e2e/screens/screens";
 
 function pages(path = "app", base = ""): string[] {
   return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
@@ -37,7 +35,7 @@ test("both widths are 1440 and 390", () => {
   );
 });
 
-test("docs/screenshots holds exactly one PNG per screen at each width", () => {
+test("docs/screenshots/web holds exactly one PNG per screen at each width", () => {
   for (const { dir: width } of widths) {
     const files = readdirSync(join(dir, width)).sort();
     assert.deepEqual(files, screens.map((s) => s.file + ".png").sort(), width);
@@ -72,6 +70,12 @@ test("the README names each screen, both widths and a real commit", () => {
       assert.ok(text.includes(`(${w.dir}/${s.file}.png)`), w.dir + s.file);
   }
   assert.ok(existsSync("scripts/screenshots.ts"));
+  assert.ok(text.includes("`npm run screenshots`"), "recapture command");
+});
+
+test("npm run screenshots runs the capture script", () => {
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.equal(scripts.screenshots, "tsx scripts/screenshots.ts");
 });
 
 test("readme() renders a row per screen with a link per width", () => {

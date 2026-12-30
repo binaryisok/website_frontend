@@ -1,9 +1,9 @@
-// Every screen captured into docs/screenshots/ by scripts/screenshots.ts.
+// Every screen captured into docs/screenshots/web/ by `npm run screenshots`.
 // tests/screenshots.test.ts checks that each page route in app/ appears here.
 export type Screen = {
   /** Address opened in the browser. */
   path: string;
-  /** File name under docs/screenshots/<width>/. */
+  /** File name under docs/screenshots/web/<width>/. */
   file: string;
   /** Screen name for the README. */
   name: string;
@@ -12,6 +12,9 @@ export type Screen = {
   /** Captured before the account is created. */
   signedOut?: true;
 };
+
+/** Directory the PNGs and their README are written to. */
+export const out = "docs/screenshots/web";
 
 export const widths = [
   { dir: "desktop", width: 1440, height: 900 },

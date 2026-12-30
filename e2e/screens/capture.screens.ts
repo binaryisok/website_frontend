@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { signup } from "../account";
-import { screens, widths } from "./screens";
+import { out, screens, widths } from "./screens";
 
-// Writes docs/screenshots/<width>/<file>.png for every screen. Run it through
-// `npx tsx scripts/screenshots.ts`, which also writes the README.
+// Writes docs/screenshots/web/<width>/<file>.png for every screen. Run it
+// through `npm run screenshots`, which also writes the README.
 test("capture every screen", async ({ page }, info) => {
   test.setTimeout(10 * 60_000);
   const width = widths.find((w) => w.dir === info.project.name);
@@ -30,7 +30,7 @@ test("capture every screen", async ({ page }, info) => {
     await page.mouse.move(0, 0);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
-      path: `docs/screenshots/${width.dir}/${screen.file}.png`,
+      path: `${out}/${width.dir}/${screen.file}.png`,
       fullPage: true,
       animations: "disabled",
       caret: "hide",
