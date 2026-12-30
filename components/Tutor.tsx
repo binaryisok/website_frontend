@@ -210,7 +210,8 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
         setRetryQuestion(question);
         setDraft((current) => current || question);
       }
-      dispatch({ type: "failed", id, message });
+      // A typed question the tutor never took is rolled back to the composer.
+      dispatch({ type: "failed", id, message, rollback: !audio });
     }
     cancel.current = askTutor(
       email,
@@ -219,6 +220,7 @@ export function Tutor({ prompts }: { prompts: TutorPrompt[] }) {
         ? { type: "voice", audio, client_message_id }
         : { type: "text", text: question, client_message_id },
       (frame) => {
+        dispatch({ type: "accepted", id });
         switch (frame.type) {
           case "transcript":
             if (!hasTranscript && !frame.data.trim()) {

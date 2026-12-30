@@ -132,23 +132,34 @@ test("error state shows the failure and retries the question", async ({
 }) => {
   await signup(page);
   let requests = 0;
+  // The tutor accepts the first question, then reports that it failed.
   await page.route("**/tutor/stream", (route) =>
-    requests++ ? route.continue() : route.fulfill({ status: 503 }),
+    requests++
+      ? route.continue()
+      : route.fulfill({
+          body:
+            JSON.stringify({
+              type: "failed",
+              event_id: 1,
+              client_message_id: route.request().postDataJSON().turn
+                .client_message_id,
+            }) + "\n",
+        }),
   );
   await ask(page, "Explain acceleration");
   const answers = page.locator(".answer");
   await expect(answers).toHaveAttribute("data-state", "error");
   await expect(answers).toContainText("Not finished");
   await expect(answers).toContainText(
-    "The tutor is unavailable. Try again in a minute.",
+    "The tutor could not finish this answer. Try again.",
   );
   await expect(page.getByRole("status")).toContainText(
-    "The tutor is unavailable",
+    "The tutor could not finish this answer",
   );
   // The error sits on the error container tint beside a glyph.
   const row = answers.locator('[data-state="turn-error"]');
   await expect(row).toHaveText(
-    "!The tutor is unavailable. Try again in a minute.",
+    "!The tutor could not finish this answer. Try again.",
   );
   await expect(row.locator('[data-glyph="error"]')).toBeVisible();
   const tint = {
@@ -163,6 +174,49 @@ test("error state shows the failure and retries the question", async ({
   await expect(answers.last()).toHaveAttribute("data-state", "complete");
   await expect(answers).toHaveCount(2);
   expect(requests).toBe(2);
+});
+
+// Optimistic sending: the question shows at once and is rolled back, with the
+// draft restored, when the tutor never accepts it.
+test("a question the tutor never accepts is rolled back", async ({ page }) => {
+  await signup(page);
+  let requests = 0;
+  let reject = () => {};
+  await page.route("**/tutor/stream", async (route) => {
+    if (++requests !== 2) return route.continue();
+    await new Promise<void>((done) => (reject = done));
+    await route.fulfill({ status: 503 });
+  });
+  const draft = page.getByLabel("Your question");
+  const questions = page.getByRole("log").locator(".question");
+  const answers = page.getByRole("log").locator(".answer");
+  await ask(page, "Explain acceleration");
+  await expect(answers).toHaveAttribute("data-state", "complete");
+  await expect(questions).not.toHaveAttribute("data-sending", /.*/);
+
+  await ask(page, "Explain momentum");
+  await expect(questions.last()).toHaveText("Explain momentum");
+  await expect(questions.last()).toHaveAttribute("data-sending", "true");
+  await expect(answers.last()).toHaveAttribute("data-state", "loading");
+  await expect(draft).toHaveValue("");
+  reject();
+  await expect(questions).toHaveCount(1);
+  await expect(questions).toHaveText("Explain acceleration");
+  await expect(answers).toHaveText("First step. Second step.");
+  await expect(page.getByRole("log")).not.toContainText("Not finished");
+  await expect(draft).toHaveValue("Explain momentum");
+  const status = page.getByRole("status");
+  await expect(status).toContainText(
+    "The tutor is unavailable. Try again in a minute.",
+  );
+  await expect(status.locator("p.sr-only")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Retry question" }).click();
+  await expect(questions).toHaveCount(2);
+  await expect(answers.last()).toHaveAttribute("data-state", "complete");
+  await expect(questions.last()).toHaveText("Explain momentum");
+  await expect(questions.last()).not.toHaveAttribute("data-sending", /.*/);
+  expect(requests).toBe(3);
 });
 
 test("session check failure can be retried", async ({ page }) => {

@@ -96,8 +96,18 @@ test("F4: follow-up links stay available after a failed turn", async ({
   const links = ["PYQ practice", "Create worksheet", "Evaluate worksheet"];
   for (const name of links)
     await expect(page.getByRole("link", { name })).toBeVisible();
+  // The tutor accepts the question and then fails it. A question it never
+  // accepts is rolled back instead and leaves no failed turn.
   await page.route("**/tutor/stream", (route) =>
-    route.fulfill({ status: 503 }),
+    route.fulfill({
+      body:
+        JSON.stringify({
+          type: "failed",
+          event_id: 1,
+          client_message_id: route.request().postDataJSON().turn
+            .client_message_id,
+        }) + "\n",
+    }),
   );
   await ask(page, "Explain acceleration");
   await expect(page.locator(".answer")).toHaveAttribute("data-state", "error");

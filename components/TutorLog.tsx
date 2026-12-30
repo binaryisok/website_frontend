@@ -52,7 +52,9 @@ export function TutorLog({
       >
         {turns.map((turn) => (
           <article key={turn.id} className="enter">
-            <div className="panel question">{turn.question}</div>
+            <div className="panel question" data-sending={turn.sending}>
+              {turn.question}
+            </div>
             <div
               className="panel answer whitespace-pre-wrap"
               aria-busy={turn.status === "writing"}

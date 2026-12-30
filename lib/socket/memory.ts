@@ -54,7 +54,10 @@ export function recall(email: string): Omit<Saved, "email"> | null {
   if (last.status !== "writing")
     return { turns, conversation: { ...saved.conversation } };
   return {
-    turns: [...turns.slice(0, -1), { ...last, status: "stopped" }],
+    turns: [
+      ...turns.slice(0, -1),
+      { ...last, status: "stopped", sending: undefined },
+    ],
     conversation: { id: "", cursor: 0 },
   };
 }
